@@ -205,8 +205,10 @@ void ScriptConditions::objectTypesFromParam(Parameter *pTypeParm, ObjectTypes *o
 		return;
 	}
 
-	ObjectTypes *types = TheScriptEngine->getObjectTypes(str);
+	const AsciiString sourceId = TheScriptEngine->getCurrentFusionSourceId();
+	ObjectTypes *types = TheScriptEngine->getObjectTypes(str, sourceId);
 	if (!types) {
+		outObjectTypes->setFusionSourceId(sourceId);
 		(*outObjectTypes).addObjectType(str);
 	} else {
 		(*outObjectTypes) = (*types);
