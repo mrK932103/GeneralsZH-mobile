@@ -2,6 +2,21 @@
 
 Last updated: 2026-12-26
 
+### ControlBar override source isolation (2026-12-26)
+
+ControlBar overrides were previously keyed only by slot and CommandSet name. Two mods with the same CommandSet name could therefore overwrite or read each other's AddCommandBarButton / RemoveCommandBarButton changes. The override key now includes a length-prefixed Fusion source ID, and CommandSet::getCommandButton queries overrides with its own source ID. Save-game loading decodes the source ID before resolving the stored CommandButton, so duplicate button names resolve to the owning mod. Existing pre-Fusion save keys remain readable as base-game overrides, without changing the serialized field count or save version.
+
+The two script actions now resolve their object template using the current script player's PlayerTemplate Fusion source when available, then use the resolved ThingTemplate source for CommandSet, CommandButton, and override operations. Scripts with no current player still use the legacy base-game template lookup; a dedicated script/map source identity is still needed for mod-owned global map scripts.
+
+Files changed:
+- `GeneralsMD/Code/GameEngine/Include/GameLogic/GameLogic.h`
+- `GeneralsMD/Code/GameEngine/Source/GameLogic/System/GameLogic.cpp`
+- `GeneralsMD/Code/GameEngine/Source/GameLogic/ScriptEngine/ScriptActions.cpp`
+- `Core/GameEngine/Source/GameClient/GUI/ControlBar/ControlBar.cpp`
+
+Static source checks confirmed the new API, source-qualified lookup, source-aware save restoration, and legacy-key fallback. No native compile, Android build, save/load round-trip, or mixed-mod runtime test has been completed.
+
+
 ### Remaining ControlBar source lookups (2026-12-26)
 
 The source-qualified CommandSet fixes exposed three more hard-coded command-button lookups in object-specific UI paths. The under-construction cancel button now resolves against the selected object's ThingTemplate source. Build-queue cancel-unit and cancel-upgrade buttons now resolve against the producer's source on each call instead of being process-wide static pointers; this avoids permanently binding the queue UI to whichever mod happened to populate it first. The generic base-game shell buttons remain intentionally unqualified.
@@ -113,7 +128,7 @@ A buildable APK alone is not acceptance. Completion requires a successful Androi
 - Working branch: `claude/generals-mod-fusion`
 - Pull request: https://github.com/mrK932103/GeneralsZH-mobile/pull/1
 - PR status at last known check: open draft; not merged.
-- Latest native runtime code commit at this status update: `d39bef14b6a97d956dcb01a643cf594a83fa09a0` (includes separate audio event lookup and resolved-definition ownership for Android/OpenAL, plus the source-isolated animated-sound registry and W3D/HAnim source-isolation changes; native build and mixed-mod gameplay remain unverified).
+- Latest native runtime code commit at this status update: `0e9b47c56fa0dcc6f9470c61bd8a99cf510d9273` (includes source-scoped ControlBar overrides and script action lookups; native build and mixed-mod gameplay remain unverified).
 
 ## Latest continuation — Locomotor source registry
 
