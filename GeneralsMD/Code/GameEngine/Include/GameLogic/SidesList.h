@@ -176,7 +176,7 @@ public:
 	void clear();
 	Bool validateSides();
 
-	void addPlayerByTemplate(AsciiString playerTemplateName);
+	void addPlayerByTemplate(AsciiString playerTemplateName, const AsciiString& factionSourceId = AsciiString::TheEmptyString);
 
 	enum
 	{
