@@ -506,6 +506,11 @@ void Player::init(const PlayerTemplate* pt)
 }
 
 //=============================================================================
+const AsciiString& Player::getFusionSourceId() const
+{
+	return m_playerTemplate ? m_playerTemplate->getFusionSourceId() : AsciiString::TheEmptyString;
+}
+
 Player::~Player()
 {
 	m_defaultTeam = nullptr;
