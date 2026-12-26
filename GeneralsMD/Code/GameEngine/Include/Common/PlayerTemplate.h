@@ -100,6 +100,9 @@ public:
 	const ProductionChangeMap& getProductionCostChanges() const { return m_productionCostChanges; }
 	const ProductionChangeMap& getProductionTimeChanges() const { return m_productionTimeChanges; }
 	const ProductionVeterancyMap& getProductionVeterancyLevels() const { return m_productionVeterancyLevels; }
+	const SourceProductionChangeMap& getSourceProductionCostChanges() const { return m_sourceProductionCostChanges; }
+	const SourceProductionChangeMap& getSourceProductionTimeChanges() const { return m_sourceProductionTimeChanges; }
+	const SourceProductionVeterancyMap& getSourceProductionVeterancyLevels() const { return m_sourceProductionVeterancyLevels; }
 	Bool isObserver() const { return m_observer; }
 	Bool isPlayableSide() const { return m_playableSide; }
 
@@ -162,6 +165,9 @@ private:
 	ProductionChangeMap			m_productionCostChanges;
 	ProductionChangeMap			m_productionTimeChanges;
 	ProductionVeterancyMap	m_productionVeterancyLevels;
+	SourceProductionChangeMap	m_sourceProductionCostChanges;
+	SourceProductionChangeMap	m_sourceProductionTimeChanges;
+	SourceProductionVeterancyMap	m_sourceProductionVeterancyLevels;
 	ScienceVec				m_intrinsicSciences;	///< sciences that this Player will always know
 	AsciiString				m_purchaseScienceCommandSetRank1;		///< the command set we'll use when we want to purchase sciences
 	AsciiString				m_purchaseScienceCommandSetRank3;		///< the command set we'll use when we want to purchase sciences
