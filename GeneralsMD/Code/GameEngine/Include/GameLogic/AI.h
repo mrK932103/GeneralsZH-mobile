@@ -103,10 +103,12 @@ public:
 	AISideInfo() : m_easy(0), m_normal(1), m_hard(2), m_next(nullptr)
 	{
 		m_side.clear();
+		m_fusionSourceId.clear();
 		m_baseDefenseStructure1.clear();
 	}
 
 	AsciiString m_side;						///< Name of the side
+	AsciiString m_fusionSourceId;		///< Owning Fusion source for side-specific AI data
 	Int					m_easy;						///< Number of gatherers to use in easy, normal & hard
 	Int					m_normal;
 	Int					m_hard;
@@ -124,13 +126,14 @@ class AISideBuildList : public MemoryPoolObject
 {
 	MEMORY_POOL_GLUE_WITH_USERLOOKUP_CREATE(AISideBuildList, "AISideBuildList")
 public:
-	AISideBuildList( AsciiString side );
+	AISideBuildList( AsciiString side, AsciiString sourceId = AsciiString::TheEmptyString );
 	//~AISideBuildList();
 
 	void addInfo(BuildListInfo *info);
 
 public:
 	AsciiString				m_side;						///< Name of the faction.
+	AsciiString				m_fusionSourceId;		///< Owning Fusion source for this faction build list.
 	BuildListInfo*		m_buildList;				///< Build list for the faction.
 	AISideBuildList*	m_next;
 };
