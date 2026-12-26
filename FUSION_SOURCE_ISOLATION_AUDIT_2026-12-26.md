@@ -643,3 +643,21 @@ The script-engine audit found two more name-only paths that could bind to the wr
 Changed in both engine trees: `ScriptEngine.cpp` and `ScriptActions.cpp`.
 
 Verification: source-level parity and serialization-layout inspection only. Legacy save/replay load, version-2 round-trip, and in-game script tests remain outstanding.
+
+
+### Script ObjectTypes lists are now source-qualified (2026-12-26)
+
+The script-engine audit found that mutable `ObjectTypes` lists were still stored and looked up only by list name. Two mods defining or mutating a same-named list could therefore overwrite or reuse each other's object membership, and the list's ThingTemplate helpers performed base-only lookups.
+
+Implemented source ownership in both engine variants:
+
+- `ObjectTypes` stores a Fusion source ID, exposes it, and persists it in snapshot format v2; v1 snapshots remain readable as base-source lists.
+- `ScriptEngine::getObjectTypes(name, sourceId)` returns an exact-source list first and only the untagged base list as fallback. It never selects a sibling mod list.
+- Script-driven list add/remove resolves the active script source. If a mod mutates a base list, it first copies the base list into a separate source-owned list, then applies the mutation; the base and other mods remain unchanged.
+- `setPriorityThing` resolves named ObjectTypes lists in the active script source.
+- `isInSet(ThingTemplate*)`, `prepForPlayerCounting` and `canBuildAny` resolve list members in the list's own source namespace.
+- ObjectTypes CRC now includes list name, source ID and member names so source-owned list divergence is visible to deterministic multiplayer checksums.
+
+Changed in both engine trees: `Include/GameLogic/ObjectTypes.h`, `Source/GameLogic/Object/ObjectTypes.cpp`, `Include/GameLogic/ScriptEngine.h`, and `Source/GameLogic/ScriptEngine/ScriptEngine.cpp`.
+
+Verification: source-level parity, call-site and snapshot-layout inspection only. Native/Android build, old/new save round-trip and multiplayer script tests remain outstanding.
