@@ -775,3 +775,8 @@ A final review of the GeneralsMD script-action paths corrected two team-scoped `
 Changed: `GeneralsMD/Code/GameEngine/Source/GameLogic/ScriptEngine/ScriptActions.cpp`.
 
 Verification: source-level scope and lookup inspection only. Native/Android build and runtime script tests remain outstanding.
+
+
+### Legacy TeamPrototype snapshot reset
+
+TeamPrototype snapshot loading now explicitly clears the attack-priority name when reading pre-version-2 saves, and clears the source ID for pre-version-3 saves. This prevents a reused prototype from retaining stale source metadata when loading older snapshots. Both Generals and GeneralsMD implementations were updated; runtime legacy-save validation remains pending.
