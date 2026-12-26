@@ -511,3 +511,12 @@ Commits:
 - `ffe865bd89bcebcd9e9b0feda85bc04c7a6ffff5` — validate optional source-slot entries before applying them.
 
 Remaining: confirm the source identity is identical on every peer through the Fusion mod-selection/load plan; verify source IDs on map-authored Skirmish-side dictionaries; inspect GameSpy/WOL framing and LAN packet-size limits with the added extension. No native or Android build, multiplayer lockstep, legacy replay, or mixed-mod runtime test has been run.
+
+
+### Skirmish script fallback for mod-owned factions (2026-12-26)
+
+Map-authored Skirmish side dictionaries commonly have no Fusion source field. The runtime matcher now prefers an exact source-owned Skirmish template, but may use a source-less base-game side as a generic script-side fallback when the selected faction belongs to a Fusion source. It does not accept a side explicitly tagged to a different mod. This applies to Skirmish-side detection, the human player's Civilian script lookup, and the AI script lookup.
+
+Commit: `d8777ef3a10e5776e8f5060fac20c73585f69b53` — source-safe base-map Skirmish script fallback.
+
+Remaining: verify this fallback against mods that ship their own source-specific SkirmishScripts and maps; inspect whether their side dictionaries need explicit source tags. No build or gameplay test has been run.
