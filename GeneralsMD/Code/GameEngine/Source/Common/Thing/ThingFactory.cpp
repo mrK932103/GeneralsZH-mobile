@@ -504,7 +504,7 @@ AsciiString TheThingTemplateBeingParsedName;
 	if (reskinFrom.isNotEmpty())
 	{
 		const ThingTemplate* reskinTmpl = sourceId.isNotEmpty()
-			? TheThingFactory->findTemplateExact(reskinFrom, sourceId, FALSE)
+			? TheThingFactory->findTemplate(reskinFrom, sourceId, FALSE)
 			: TheThingFactory->findTemplate(reskinFrom);
 		if (reskinTmpl)
 		{
