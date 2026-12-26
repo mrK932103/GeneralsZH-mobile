@@ -64,7 +64,7 @@ void UpgradeDie::onDie( const DamageInfo *damageInfo )
 	if( producer )
 	{
 		//Okay, we found our parent... now look for the upgrade.
-		const UpgradeTemplate *upgrade = TheUpgradeCenter->findUpgrade( getUpgradeDieModuleData()->m_upgradeName, producer->getTemplate()->getFusionSourceId() );
+		const UpgradeTemplate *upgrade = TheUpgradeCenter->findUpgrade( getUpgradeDieModuleData()->m_upgradeName, producer->getControllingPlayer() ? producer->getControllingPlayer()->getFusionSourceId() : producer->getTemplate()->getFusionSourceId() );
 
 		if( upgrade )
 		{
