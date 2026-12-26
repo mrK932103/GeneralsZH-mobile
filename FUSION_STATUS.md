@@ -641,3 +641,8 @@ Both desktop Generals and GeneralsMD now maintain per-Fusion-source `TAiData` sn
 ### Script source lookup and priority snapshot parity
 
 Attack-priority snapshot format is now v2 and carries each ThingTemplate's Fusion source ID; v1 data remains readable. Script-driven priority assignment, cameo flashing and team target searches use the active player/object/team source instead of name-only cross-mod lookup. Desktop Generals team target lookup now matches GeneralsMD. Runtime script and save compatibility tests remain pending.
+
+
+### Source-qualified script ObjectTypes lists
+
+Mutable script object-type lists now have source IDs, v2 snapshot persistence, source-aware lookup and source-aware ThingTemplate resolution. Mod mutations clone base lists before changing them, avoiding changes to base or sibling mod lists. List contents and source identity participate in CRC. Build and save/network tests remain pending.
