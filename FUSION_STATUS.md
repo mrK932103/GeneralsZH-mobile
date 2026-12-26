@@ -4,7 +4,7 @@ Last updated: 2026-12-26
 
 ### Weapon snapshot source identity (2026-12-26)
 
-`Weapon::xfer` now writes the owning `WeaponTemplate` Fusion source ID alongside its name using snapshot version 4. On load, version-4 snapshots resolve the weapon through the source-qualified `WeaponStore` lookup with the explicit base-game fallback; versions 2 and 3 retain the legacy name-only lookup because they do not contain a source field. This prevents a same-named weapon from a sibling selected mod from being substituted when restoring a current Fusion snapshot, without changing the serialized layout of older snapshots.
+`Weapon::xfer` now writes the owning `WeaponTemplate` Fusion source ID alongside its name using snapshot version 4. On load, version-4 snapshots resolve the weapon through the source-qualified `WeaponStore` lookup with the explicit base-game fallback; versions 2 and 3 retain the legacy name-only lookup because they do not contain a source field. The load path initializes the absent source as empty rather than inheriting the constructor template's source; follow-up commit `a8dd6e2707bb142b0d34c61b571cd24a7493e4e4` makes this legacy behavior explicit. This prevents a same-named weapon from a sibling selected mod from being substituted when restoring a current Fusion snapshot, without changing the serialized layout of older snapshots.
 
 File changed:
 - `GeneralsMD/Code/GameEngine/Source/GameLogic/Object/Weapon.cpp`
