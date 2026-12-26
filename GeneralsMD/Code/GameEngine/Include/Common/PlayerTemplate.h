@@ -75,6 +75,8 @@ public:
 	PlayerTemplate();
 
 	void setNameKey(NameKeyType namekey) { m_nameKey = namekey; }
+	void setFusionSourceId(const AsciiString& sourceId) { m_fusionSourceId = sourceId; }
+	const AsciiString& getFusionSourceId() const { return m_fusionSourceId; }
 
 	NameKeyType getNameKey() const { DEBUG_ASSERTCRASH(m_nameKey != NAMEKEY_INVALID, ("bad namekey")); return m_nameKey; }
 	AsciiString getName() const { return KEYNAME(m_nameKey); }
@@ -149,6 +151,7 @@ protected:
 private:
 
 	NameKeyType			m_nameKey;
+	AsciiString			m_fusionSourceId;		///< owning Fusion mod; empty for legacy/base-game factions
 	UnicodeString		m_displayName;
 	AsciiString			m_side, m_baseSide;
 	Handicap				m_handicap;						///< initial baseline for Player capabilities
@@ -215,8 +218,10 @@ public:
 
 	const PlayerTemplate* getNthPlayerTemplate(Int i) const;
 	const PlayerTemplate* findPlayerTemplate(NameKeyType namekey) const;
+	const PlayerTemplate* findPlayerTemplate(NameKeyType namekey, const AsciiString& sourceId, Bool allowBaseFallback) const;
 	Int getPlayerTemplateCount() const { return m_playerTemplates.size(); }
 	Int getTemplateNumByName(AsciiString name) const;
+	Int getTemplateNumByName(AsciiString name, const AsciiString& sourceId) const;
 
 	// This function will fill outStringList with all the sides found in all the templates
 	void getAllSideStrings(AsciiStringList *outStringList);
