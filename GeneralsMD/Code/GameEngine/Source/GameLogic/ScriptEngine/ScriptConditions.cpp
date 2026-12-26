@@ -2713,10 +2713,11 @@ Bool ScriptConditions::evaluatePlayerLostObjectType(Parameter *pPlayerParm, Para
 	}
 
 	Int sumOfObjs = rts::sum(counts);
-	Int currentCount = TheScriptEngine->getObjectCount(player->getPlayerIndex(), pTypeParm->getString());
+	const AsciiString sourceId = objs.m_types->getFusionSourceId();
+	Int currentCount = TheScriptEngine->getObjectCount(player->getPlayerIndex(), pTypeParm->getString(), sourceId);
 
 	if (sumOfObjs != currentCount) {
-		TheScriptEngine->setObjectCount(player->getPlayerIndex(), pTypeParm->getString(), sumOfObjs);
+		TheScriptEngine->setObjectCount(player->getPlayerIndex(), pTypeParm->getString(), sourceId, sumOfObjs);
 	}
 
 	return (sumOfObjs < currentCount);
