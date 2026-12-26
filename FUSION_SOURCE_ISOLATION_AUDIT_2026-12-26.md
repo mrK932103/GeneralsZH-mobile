@@ -610,3 +610,22 @@ Hardened the receiver: each slot may now appear at most once in the `FS=` list, 
 Changed: `Core/GameEngine/Source/GameNetwork/GameInfo.cpp`.
 
 Verification: source inspection only. Network interoperability, malformed-packet tests, native build and LAN runtime tests remain outstanding.
+
+
+### Global AI tuning is now source-isolated (2026-12-26)
+
+A cross-mod audit found that `TAiData` global scalar tuning was still a single last-loaded override chain, even though side-specific `AISideInfo` and faction `AISideBuildList` records already carried source IDs. This meant a later mod could change AI timings, guard scan/chase behavior, formation thresholds, resource thresholds and other global AI parameters used by every faction.
+
+Implemented per-source AI snapshots in both desktop Generals and GeneralsMD:
+
+- `TAiData` now carries its owning Fusion source ID, included in its deterministic CRC.
+- `AI::newOverride(sourceId)` clones the most recent snapshot for that exact source, or the base-game snapshot when the source has no prior definition. It links the new snapshot to the previous chain head so snapshots for all loaded sources remain available and reset can discard map overrides while retaining the base snapshot.
+- `parseAiDataDefinition` creates a source snapshot not only for explicit override loads but also when parsing switches from one source namespace to another.
+- `AI::getAiData(sourceId)` performs exact-source lookup and base-only fallback. `getAiDataForObject(object)` derives the source from the owning ThingTemplate.
+- `findSideInfo` and `findFactionBuildList` now query the selected source snapshot rather than only the current chain head. Each source snapshot contains the base defaults plus that source's own side/build-list overrides.
+- AIPlayer and AISkirmishPlayer now read timings, resource modifiers, supply safety radius, recruit distance and skirmish-base parameters from their player's faction source.
+- Object AIUpdate/DozerAIUpdate, guard/retaliate/tunnel guard states, AI target selection/vision, movement grouping and group formation thresholds now resolve tuning from the source of the owning unit or group member.
+
+Changed in both engine trees: `AI.h`, `AI.cpp`, `AIPlayer.cpp`, `AISkirmishPlayer.cpp`, `AIGroup.cpp`, `AIGuard.cpp`, `AITNGuard.cpp`, `AIStates.cpp`, `Object/Update/AIUpdate.cpp`, and `Object/Update/AIUpdate/DozerAIUpdate.cpp`; GeneralsMD additionally has `AIGuardRetaliate.cpp`.
+
+Verification: source-level call-site and parity inspection only. Native/Android compilation, save/replay CRC validation and mixed-mod skirmish runtime tests are still required. Other AI-adjacent source files were sampled; no remaining unqualified `TheAI->getAiData()` calls were found in the audited AI and AIUpdate implementation set.
