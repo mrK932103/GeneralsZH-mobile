@@ -780,3 +780,12 @@ Verification: source-level scope and lookup inspection only. Native/Android buil
 ### Legacy TeamPrototype snapshot reset
 
 TeamPrototype snapshot loading now explicitly clears the attack-priority name when reading pre-version-2 saves, and clears the source ID for pre-version-3 saves. This prevents a reused prototype from retaining stale source metadata when loading older snapshots. Both Generals and GeneralsMD implementations were updated; runtime legacy-save validation remains pending.
+
+
+### Desktop Generals object-list script parity
+
+The desktop Generals implementation previously handled only a direct ThingTemplate name in three nearest-target actions, while GeneralsMD also supported source-owned ObjectTypes lists. Desktop Generals now resolves the requested target as a ThingTemplate first and, if absent, resolves it as an ObjectTypes list using the controlling team's or unit's Fusion source. It evaluates list members using the same-map and trigger/command-target filters and selects the nearest valid candidate. This closes a behavioral gap for mod scripts that use named target lists and keeps list resolution isolated to the active faction source.
+
+Changed: `Generals/Code/GameEngine/Source/GameLogic/ScriptEngine/ScriptActions.cpp`.
+
+Verification: source-level review only. The Android build workflow triggered by the first commit was queued at the time checked; its run targets the earlier commit, not the latest follow-up. No successful native/Android build or mixed-mod runtime test is claimed.
