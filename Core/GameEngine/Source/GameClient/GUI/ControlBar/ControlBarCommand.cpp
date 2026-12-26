@@ -851,9 +851,11 @@ void ControlBar::resetBuildQueueData()
 void ControlBar::populateBuildQueue( Object *producer )
 {
 /// @todo srj -- remove hard-coding here, please
-	static const CommandButton *cancelUnitCommand = findCommandButton( "Command_CancelUnitCreate" );
-/// @todo srj -- remove hard-coding here, please
-	static const CommandButton *cancelUpgradeCommand = findCommandButton( "Command_CancelUpgradeCreate" );
+	// Resolve these against the producer's mod, rather than caching the
+	// first source's definitions process-wide.
+	const AsciiString producerSourceId = producer->getTemplate()->getSourceId();
+	const CommandButton *cancelUnitCommand = findCommandButton( "Command_CancelUnitCreate", producerSourceId );
+	const CommandButton *cancelUpgradeCommand = findCommandButton( "Command_CancelUpgradeCreate", producerSourceId );
 	static NameKeyType buildQueueIDs[ MAX_BUILD_QUEUE_BUTTONS ];
 	static Bool idsInitialized = FALSE;
 	Int i;

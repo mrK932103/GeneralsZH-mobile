@@ -88,7 +88,7 @@ void ControlBar::populateUnderConstruction( Object *objectUnderConstruction )
 
 	// set the cancel construction button
 /// @todo srj -- remove hard-coding here, please
-	const CommandButton *commandButton = findCommandButton( "Command_CancelConstruction" );
+	const CommandButton *commandButton = findCommandButton( "Command_CancelConstruction", objectUnderConstruction->getTemplate()->getSourceId() );
 	NameKeyType id;
 	id = TheNameKeyGenerator->nameToKey( "ControlBar.wnd:ButtonCancelConstruction" );
 	GameWindow *win = TheWindowManager->winGetWindowFromId( parent, id );
