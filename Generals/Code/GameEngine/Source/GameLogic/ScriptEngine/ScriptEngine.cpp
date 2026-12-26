@@ -5054,6 +5054,18 @@ Player *ScriptEngine::getCurrentPlayer()
 	return m_currentPlayer;
 }
 
+AsciiString ScriptEngine::getCurrentFusionSourceId() const
+{
+	if (m_currentPlayer && m_currentPlayer->getPlayerTemplate())
+		return m_currentPlayer->getPlayerTemplate()->getFusionSourceId();
+	if (m_callingObject && m_callingObject->getTemplate())
+		return m_callingObject->getTemplate()->getFusionSourceId();
+	if (m_callingTeam && m_callingTeam->getControllingPlayer() &&
+		m_callingTeam->getControllingPlayer()->getPlayerTemplate())
+		return m_callingTeam->getControllingPlayer()->getPlayerTemplate()->getFusionSourceId();
+	return AsciiString::TheEmptyString;
+}
+
 //-------------------------------------------------------------------------------------------------
 /** clearFlag */
 //-------------------------------------------------------------------------------------------------
