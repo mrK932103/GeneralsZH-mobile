@@ -615,7 +615,9 @@ static void parseArbitraryFXIntoMap( INI* ini, void *instance, void* /* store */
 	PerUnitFXMap* mapFX = (PerUnitFXMap*)instance;
 	const char* name = (const char*)userData;
 	const char* token = ini->getNextToken();
-	const FXList* fxl = TheFXListStore->findFXList(token);	// could be null!
+	const FXList* fxl = ini->getSourceId().isNotEmpty()
+		? TheFXListStore->findFXList(token, ini->getSourceId())
+		: TheFXListStore->findFXList(token);	// could be null!
 	DEBUG_ASSERTCRASH(fxl != nullptr || stricmp(token, "None") == 0, ("FXList %s not found!",token));
 	mapFX->insert(std::make_pair(AsciiString(name), fxl));
 }
