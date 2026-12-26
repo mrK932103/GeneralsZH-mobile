@@ -46,6 +46,7 @@ private:
 	// Note, there is no direct access to m_objectTypes. Please endeavor to keep it this way, and
 	// add any functions you might need to this class.
 	AsciiString m_listName;
+	AsciiString m_fusionSourceId;
 	AsciiStringVec m_objectTypes;
 
 protected:
@@ -56,7 +57,7 @@ protected:
 
 public:
 	ObjectTypes();
-	ObjectTypes(const AsciiString& listName);
+	ObjectTypes(const AsciiString& listName, const AsciiString& sourceId = AsciiString::TheEmptyString);
 
 public:
 	// Maintenance
@@ -65,6 +66,7 @@ public:
 
 	// Which list is this again?
 	const AsciiString& getListName() const;
+	const AsciiString& getFusionSourceId() const;
 	void setListName(const AsciiString& listName);
 
 	// Equivalence testing
