@@ -3978,17 +3978,18 @@ void ScriptActions::doNamedFireSpecialPowerAtWaypoint( const AsciiString& unit, 
 //-------------------------------------------------------------------------------------------------
 /** doNamedFireSpecialPowerAtArea */
 //-------------------------------------------------------------------------------------------------
-void ScriptActions::doSkirmishFireSpecialPowerAtMostCost( const AsciiString &player, const AsciiString& specialPower )
+
+
+	const SpecialPowerTemplate *power = TheSpecialPowerStore->findSpecialPowerTemplate(specialPower, pPlayer ? pPlayer->getFusionSourceId() : AsciiString::TheEmptyString);
+	if (power==nullptr)
+		return;void ScriptActions::doSkirmishFireSpecialPowerAtMostCost( const AsciiString &player, const AsciiString& specialPower )
 {
 	Int enemyNdx;
 	Player *enemyPlayer = TheScriptEngine->getSkirmishEnemyPlayer();
 	if (enemyPlayer == nullptr) return;
 	enemyNdx = enemyPlayer->getPlayerIndex();
 
-	const SpecialPowerTemplate *power = TheSpecialPowerStore->findSpecialPowerTemplate(specialPower, theObj ? theObj->getTemplate()->getFusionSourceId() : AsciiString::TheEmptyString);
-	if (power==nullptr)
-		return;
-	Real radius = 50.0f;
+		Real radius = 50.0f;
 	if (power->getRadiusCursorRadius()>radius) {
 		radius = power->getRadiusCursorRadius();
 	}
