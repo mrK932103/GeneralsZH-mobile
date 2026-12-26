@@ -169,8 +169,8 @@ public:
 	void setBuildableStatusOverride(const ThingTemplate* tt, BuildableStatus bs);
 	Bool findBuildableStatusOverride(const ThingTemplate* tt, BuildableStatus& bs) const;
 
-	void setControlBarOverride(const AsciiString& commandSetName, Int slot, ConstCommandButtonPtr commandButton);
-	Bool findControlBarOverride(const AsciiString& commandSetName, Int slot, ConstCommandButtonPtr& commandButton) const;
+	void setControlBarOverride(const AsciiString& commandSetName, const AsciiString& sourceId, Int slot, ConstCommandButtonPtr commandButton);
+	Bool findControlBarOverride(const AsciiString& commandSetName, const AsciiString& sourceId, Int slot, ConstCommandButtonPtr& commandButton) const;
 
 	//-----------------------------------------------------------------------------------------------
 	/// create an object given the thing template. (Only for use by ThingFactory.)

@@ -928,7 +928,7 @@ const CommandButton* CommandSet::getCommandButton(Int i) const
 #endif
 	const CommandButton* button;
   // Check for TheGameLogic == null, cause it is in Worldbuilder, and wb gets command bar info. jba.
-	if (TheGameLogic && TheGameLogic->findControlBarOverride(m_name, i, button))
+	if (TheGameLogic && TheGameLogic->findControlBarOverride(m_name, m_fusionSourceId, i, button))
 		return button;
 
 	return m_command[i];
