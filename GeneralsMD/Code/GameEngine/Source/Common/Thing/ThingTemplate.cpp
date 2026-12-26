@@ -671,7 +671,7 @@ static void parsePrerequisiteScience( INI* ini, void *instance, void * /*store*/
 	std::vector<ProductionPrerequisite>* v = (std::vector<ProductionPrerequisite>*)instance;
 
 	ProductionPrerequisite prereq;
-	prereq.addSciencePrereq(INI::scanScience(ini->getNextToken()));
+	prereq.addSciencePrereq(INI::scanScience(ini->getNextToken(), ini->getSourceId()));
 
 	v->push_back(prereq);
 }
