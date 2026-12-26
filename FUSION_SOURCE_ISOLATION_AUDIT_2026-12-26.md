@@ -590,3 +590,12 @@ The shared W3D library already uses source-qualified prototype keys, source-awar
 Files changed: `Generals/Code/GameEngineDevice/Source/W3DDevice/GameClient/W3DAssetManager.cpp` and `GeneralsMD/Code/GameEngineDevice/Source/W3DDevice/GameClient/W3DAssetManager.cpp`.
 
 Verification: source inspection only. No visual asset test, native build, Android build, or mixed-mod runtime test has been completed.
+
+
+### Scaled W3D model fallback parity correction (2026-12-26)
+
+While comparing both W3DAssetManager variants, found one additional discrepancy: GeneralsMD's scaled/HSV model path falls back to an untagged base-game prototype when no prototype exists in the active mod source, but desktop Generals returned null after the exact-source lookup. Added the same base-only fallback to desktop Generals. It does not search another selected mod's namespace. The source scope added in the preceding change then follows the actual prototype owner (mod source or base source) while cloning it.
+
+Changed: `Generals/Code/GameEngineDevice/Source/W3DDevice/GameClient/W3DAssetManager.cpp`.
+
+Verification: source inspection only; build and model rendering tests remain outstanding.
