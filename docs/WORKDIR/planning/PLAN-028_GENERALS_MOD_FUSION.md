@@ -583,3 +583,15 @@ The following source inspection was performed against the current Generals nativ
 - Generic OCL fade-in/fade-out sounds now inherit the owning OCL source in both `GeneralsMD` and desktop `Generals` trees. OCL bounce sounds already use `INI::parseAudioEventRTS()` and preserve the source in the stored AudioEventRTS.
 - These changes close several delayed/generated reference paths. They do not isolate the physical audio asset paths or every script/legacy name-only lookup; VFS/archive namespacing and further call-site audit remain necessary.
 - No native compile, Android NDK build, APK build, unit test, or device test was run.
+
+
+### Continuation update — AI and script runtime source isolation (26 December 2026)
+
+The native source-isolation work now also covers faction-specific AI and script paths:
+
+- AI SideInfo and SkirmishBuildList records store the defining Fusion source. Same-named Side entries in separate mods no longer overwrite each other. AI lookups prefer the exact faction source and then the base-game record only.
+- AI build/rebuild plans, team-prototype unit references and base-defense templates resolve through the controlling Player source.
+- Script execution preserves the current player through object scripts and nested subroutines. Unit/team script actions and conditions use the owning unit/team/player source where context exists.
+- Zero Hour now serializes/parses the optional `FS=` slot-source extension; it is no longer limited to the original Generals target. LAN option serialization rejects oversized Fusion source extensions rather than overflowing the fixed packet buffer.
+
+Remaining native/runtime blockers include source-less global map scripts, desktop Generals Add/RemoveCommandBarButton parity, global scalar AIData settings that still share one override chain, full W3D nested material/effect call-site validation, network packet interoperability/stress tests, and remaining script/AI consumers not yet proven source-aware. No native or Android build, JUnit run, LAN round-trip, or mixed-mod gameplay test has been completed.
