@@ -5829,6 +5829,10 @@ AsciiString ScriptEngine::getCurrentFusionSourceId() const
 {
 	if (m_currentPlayer && m_currentPlayer->getPlayerTemplate())
 		return m_currentPlayer->getPlayerTemplate()->getFusionSourceId();
+	// Script actions can run for a base-game fallback unit owned by a mod
+	// faction. In that case the owning player's source is authoritative.
+	if (m_callingObject && m_callingObject->getControllingPlayer())
+		return m_callingObject->getControllingPlayer()->getFusionSourceId();
 	if (m_callingObject && m_callingObject->getTemplate())
 		return m_callingObject->getTemplate()->getFusionSourceId();
 	if (m_callingTeam && m_callingTeam->getControllingPlayer() &&
