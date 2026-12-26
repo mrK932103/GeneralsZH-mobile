@@ -496,3 +496,18 @@ Additional files changed:
 - GeneralsMD/Code/GameEngine/Source/GameNetwork/GUIUtil.cpp
 
 Remaining: the LAN/GameSpy textual slot protocol still carries numeric faction indices only and requires peers to use the same deterministic Fusion mod selection/order. Mod-owned map Skirmish-side dictionaries need an end-to-end check for source tagging. Native/Android build, multiplayer lockstep, legacy save/map compatibility, and mixed-mod runtime tests remain unverified.
+
+
+### LAN/GameSpy faction-source transport follow-up (2026-12-26)
+
+The textual GameInfo slot protocol now carries an optional `FS=` extension after the unchanged legacy `S=` slot list. Each entry binds a slot number to its percent-encoded stable Fusion source identity. The parser applies these entries after the legacy slot list is decoded, validates the slot number and occupied state, and leaves source IDs empty when the extension is absent. This preserves the old slot record layout and allows older parsers to ignore the additional key.
+
+The source field now uses the single declared `playerFusionSource` well-known Dict key consistently in `GameLogic::startNewGame`, `Player::initFromDict`, and `SidesList::addPlayerByTemplate`.
+
+Commits:
+- `a2a5f30ca90b547f29f07e6abff31d2bac9564f8` — add the optional LAN/GameSpy `FS=` source extension.
+- `1738c86faf6153e943415de48be76c9e97825ddf` — use the canonical player source Dict key in the slot-to-player conversion.
+- `be851a7fa76018de02669904302c91b564b7001b` and `a13fb438640f1403a98f509ddac53174fbb23f7a` — use the declared well-known key in SidesList and Player runtime lookup.
+- `ffe865bd89bcebcd9e9b0feda85bc04c7a6ffff5` — validate optional source-slot entries before applying them.
+
+Remaining: confirm the source identity is identical on every peer through the Fusion mod-selection/load plan; verify source IDs on map-authored Skirmish-side dictionaries; inspect GameSpy/WOL framing and LAN packet-size limits with the added extension. No native or Android build, multiplayer lockstep, legacy replay, or mixed-mod runtime test has been run.
