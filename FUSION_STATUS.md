@@ -461,3 +461,25 @@ Inspected files:
 Next implementation work: define source-aware W3D file requests and source-qualified prototype/texture/animation cache identity, then trace nested W3D material texture references and load-on-demand paths. Keep explicit base-game fallback separate from sibling-mod lookup. No code change was made in this audit because the global W3D cache and file-factory ownership must be handled together.
 
 Verification: source inspection only. No native build, Android build, W3D asset load test, duplicate-name collision test, or mixed-mod Skirmish was run.
+
+### Mobile faction source propagation (2026-12-26)
+
+The `GeneralsMD` mobile engine now has source-isolated PlayerTemplate parsing and a stable combined faction selector: base-game factions retain their legacy enumeration, while Fusion-owned factions are appended in deterministic order. Legacy name-only lookups are restricted to base-game templates; source-qualified lookups resolve the requested mod first and can explicitly fall back to base-game definitions without ever selecting a sibling mod's template.
+
+Skirmish preferences persist faction name + source ID alongside the legacy numeric index. GameSlot captures the source identity from the combined selector, and Skirmish snapshot versions now serialize current/original faction source IDs (Generals v3, Online v5); older snapshots load with empty source fields. The actual slot-to-player conversion in `GameLogic::startNewGame` now uses the combined selector index and writes `playerFusionSource` into the runtime player dictionary. Player initialization and Skirmish/civilian/AI matching use source-qualified faction resolution. `SidesList::addPlayerByTemplate` also accepts an optional source identity.
+
+Files changed:
+- GeneralsMD/Code/GameEngine/Include/Common/PlayerTemplate.h
+- GeneralsMD/Code/GameEngine/Source/Common/RTS/PlayerTemplate.cpp
+- GeneralsMD/Code/GameEngine/Source/Common/RTS/Player.cpp
+- GeneralsMD/Code/GameEngine/Include/Common/WellKnownKeys.h
+- GeneralsMD/Code/GameEngine/Include/GameLogic/SidesList.h
+- GeneralsMD/Code/GameEngine/Source/GameLogic/Map/SidesList.cpp
+- GeneralsMD/Code/GameEngine/Source/GameLogic/System/GameLogic.cpp
+- GeneralsMD/Code/GameEngine/Source/GameClient/GUI/GUICallbacks/Menus/SkirmishGameOptionsMenu.cpp
+- Core/GameEngine/Include/GameNetwork/GameInfo.h
+- Core/GameEngine/Source/GameNetwork/GameInfo.cpp
+
+Remaining: verify `PopulatePlayerTemplateComboBox` and every LAN/online slot protocol caller use the combined selector consistently; current textual network slot protocol sends the numeric index and therefore requires identical deterministic Fusion mod selection/order across peers. Confirm mod-owned map Skirmish side dictionaries carry `playerFusionSource`. Upgrade clone/mask semantics and SpecialPower runtime call sites remain under audit.
+
+Verification is source-level only. Native/Android builds, multiplayer lockstep, legacy-map compatibility, and mixed-mod runtime tests have not been run.
