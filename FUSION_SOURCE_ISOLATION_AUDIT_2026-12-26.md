@@ -125,3 +125,17 @@ Remaining checks:
 - Continue the Upgrade mask/clone audit and SpecialPower runtime caller audit.
 
 Verification: source inspection only. No native build, Android build, multiplayer lockstep test, map compatibility test, or mixed-mod runtime test has been run.
+
+
+### Skirmish selector wiring and snapshot compatibility follow-up
+
+- The shared `PopulatePlayerTemplateComboBox` helper was the remaining reason Fusion factions were not visible in the actual Skirmish menu. It previously enumerated only legacy templates. It now accepts an explicit `allowFusionFactions` option, uses the combined selector when enabled, keeps same-Side factions from different source IDs distinct, and labels Fusion entries with their source name. Only the Skirmish menu opts in; existing LAN/WOL callers retain legacy behavior through the default `FALSE`.
+- The Skirmish menu now opts into Fusion factions. Its saved preference resolution uses the stable faction name/source pair first and falls back to the old numeric preference for older configuration files.
+- A final review found the last AI script-side matcher still compared only the Side string. It now also compares the resolved faction source, matching the source checks in the other two Skirmish/civilian paths.
+- Snapshot version compatibility was corrected after tracing the existing Online-only superweapon/start-cash fields. Generals snapshot version 3 is source identity only; it must not enter the Online field block. That block now starts at Generals version 4 / Online version 3, preserving both prior layouts.
+
+Additional files changed:
+- `GeneralsMD/Code/GameEngine/Include/GameNetwork/GUIUtil.h`
+- `GeneralsMD/Code/GameEngine/Source/GameNetwork/GUIUtil.cpp`
+
+The LAN/GameSpy textual slot protocol still transmits numeric faction indices only and relies on identical deterministic mod selection/order across peers. Mod-owned map Skirmish-side dictionaries also still need end-to-end verification that their optional `playerFusionSource` is populated before AI side matching.
