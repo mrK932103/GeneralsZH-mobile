@@ -82,6 +82,7 @@ public:
 	Int getPlayerTemplate() const { return m_playerTemplate; }
 	const AsciiString& getPlayerTemplateSourceId() const { return m_playerTemplateSourceId; }
 	const AsciiString& getOriginalPlayerTemplateSourceId() const { return m_origPlayerTemplateSourceId; }
+	void setPlayerTemplateSourceId(const AsciiString& sourceId) { m_playerTemplateSourceId = sourceId; }
 
 	void setTeamNumber( Int teamNumber ) { m_teamNumber = teamNumber; }
 	Int getTeamNumber() const { return m_teamNumber; }
