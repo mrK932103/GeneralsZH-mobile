@@ -323,16 +323,18 @@ UpgradeTemplate *UpgradeCenter::findNonConstUpgradeByKey( NameKeyType key )
 UpgradeTemplate *UpgradeCenter::findNonConstUpgradeByKey(
 	NameKeyType key, const AsciiString& sourceId )
 {
-	if (sourceId.isNotEmpty())
+	if (sourceId.isEmpty())
+		return findNonConstUpgradeByKey(key);
+
+	// Parsing a Fusion definition must never return a base-game or sibling-mod
+	// object for mutation. The parser will create a source-owned copy if absent.
+	for (UpgradeTemplate *upgrade = m_upgradeList; upgrade; upgrade = upgrade->friend_getNext())
 	{
-		for (UpgradeTemplate *upgrade = m_upgradeList; upgrade; upgrade = upgrade->friend_getNext())
-		{
-			if (upgrade->getUpgradeNameKey() == key &&
-				upgrade->getFusionSourceId() == sourceId)
-				return upgrade;
-		}
+		if (upgrade->getUpgradeNameKey() == key &&
+			upgrade->getFusionSourceId().compareNoCase(sourceId) == 0)
+			return upgrade;
 	}
-	return findNonConstUpgradeByKey(key);
+	return nullptr;
 }
 
 // ------------------------------------------------------------------------------------------------
@@ -436,9 +438,15 @@ UpgradeTemplate *UpgradeCenter::newUpgrade(
 		return newUpgrade(name);
 
 	UpgradeTemplate *newUpgrade = newInstance(UpgradeTemplate);
-	const UpgradeTemplate *defaultUpgrade = findUpgrade("DefaultUpgrade", sourceId);
-	if (defaultUpgrade != nullptr)
-		*newUpgrade = *defaultUpgrade;
+
+	// If this mod defines a same-named base upgrade, clone its fields into a
+	// source-owned template instead of mutating the shared base definition.
+	// Otherwise inherit the source's DefaultUpgrade (with base fallback).
+	const UpgradeTemplate *templateToClone = findUpgrade(name, sourceId);
+	if (templateToClone == nullptr)
+		templateToClone = findUpgrade("DefaultUpgrade", sourceId);
+	if (templateToClone != nullptr)
+		*newUpgrade = *templateToClone;
 
 	newUpgrade->setUpgradeName(name);
 	newUpgrade->setUpgradeNameKey(TheNameKeyGenerator->nameToKey(name));
