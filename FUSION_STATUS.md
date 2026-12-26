@@ -676,3 +676,8 @@ Attack-priority CRC no longer iterates the pointer-keyed ThingTemplate map direc
 ### AI source lookup call-site sweep
 
 The remaining global AI setting reads in object initialization (`m_enableRepulsors`) and player-type selection (`m_forceSkirmishAI`) now use the owning object's/player's Fusion source. Targeted source scans across AI, Object, Object/Update and Common/RTS found no remaining no-argument `TheAI->getAiData()` calls. Full compile/runtime verification is still pending.
+
+
+### Owning-faction source in script target selection
+
+Script target selection and relevant booby-trap actions now resolve target definitions from the controlling faction source even when the caller is a base-game fallback unit. GeneralsMD object-type list lookups are source-qualified. Desktop Generals nearest-target lookup follows the same rule. Runtime tests remain pending.
