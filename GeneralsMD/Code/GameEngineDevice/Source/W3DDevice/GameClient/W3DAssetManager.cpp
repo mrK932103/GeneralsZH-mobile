@@ -183,9 +183,14 @@ TextureClass *	W3DAssetManager::Get_Texture
 		WWASSERT_PRINT(tex->Get_Texture_Format() == texture_format, ("Texture %s has already been loaded with different format", filename));
 	if (!tex)
 	{
-		if (type != TextureBaseClass::TEX_REGULAR)
-			return WW3DAssetManager::Get_Texture(filename, mip_level_count, texture_format, allow_compression, type, allow_reduction);
-		tex = NEW_REF(TextureClass, (lowerCaseName, nullptr, mip_level_count, texture_format, allow_compression, allow_reduction, sourceId.str()));
+		if (type == TextureBaseClass::TEX_REGULAR)
+			tex = NEW_REF(TextureClass, (lowerCaseName, nullptr, mip_level_count, texture_format, allow_compression, allow_reduction, sourceId.str()));
+		else if (type == TextureBaseClass::TEX_CUBEMAP)
+			tex = NEW_REF(CubeTextureClass, (lowerCaseName, nullptr, mip_level_count, texture_format, allow_compression, allow_reduction, sourceId.str()));
+		else if (type == TextureBaseClass::TEX_VOLUME)
+			tex = NEW_REF(VolumeTextureClass, (lowerCaseName, nullptr, mip_level_count, texture_format, allow_compression, allow_reduction, sourceId.str()));
+		else
+			return nullptr;
 		tex->Set_Cache_Key(cacheKey);
 		TextureHash.Insert(cacheKey, tex);
 	}

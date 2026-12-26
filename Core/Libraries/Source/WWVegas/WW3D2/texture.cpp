@@ -1494,10 +1494,12 @@ CubeTextureClass::CubeTextureClass
 	MipCountType mip_level_count,
 	WW3DFormat texture_format,
 	bool allow_compression,
-	bool allow_reduction
+	bool allow_reduction,
+	const char* source_id
 )
 :	TextureClass(0,0,mip_level_count, POOL_MANAGED, false, texture_format)
 {
+	Set_Source_Id(source_id);
 	IsCompressionAllowed=allow_compression;
 	InactivationTime=DEFAULT_INACTIVATION_TIME;		// Default inactivation time 30 seconds
 
@@ -1778,11 +1780,13 @@ VolumeTextureClass::VolumeTextureClass
 	MipCountType mip_level_count,
 	WW3DFormat texture_format,
 	bool allow_compression,
-	bool allow_reduction
+	bool allow_reduction,
+	const char* source_id
 )
 :	TextureClass(0,0,mip_level_count, POOL_MANAGED, false, texture_format),
 	Depth(0)
 {
+	Set_Source_Id(source_id);
 	IsCompressionAllowed=allow_compression;
 	InactivationTime=DEFAULT_INACTIVATION_TIME;		// Default inactivation time 30 seconds
 

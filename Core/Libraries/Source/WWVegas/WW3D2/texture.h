@@ -409,7 +409,8 @@ public:
 		MipCountType mip_level_count=MIP_LEVELS_ALL,
 		WW3DFormat texture_format=WW3D_FORMAT_UNKNOWN,
 		bool allow_compression=true,
-		bool allow_reduction=true
+		bool allow_reduction=true,
+		const char* source_id=nullptr
 	);
 
 	// Create texture from a surface.
@@ -455,7 +456,8 @@ public:
 		MipCountType mip_level_count=MIP_LEVELS_ALL,
 		WW3DFormat texture_format=WW3D_FORMAT_UNKNOWN,
 		bool allow_compression=true,
-		bool allow_reduction=true
+		bool allow_reduction=true,
+		const char* source_id=nullptr
 	);
 
 	// Create texture from a surface.

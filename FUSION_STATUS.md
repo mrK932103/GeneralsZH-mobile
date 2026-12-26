@@ -12,6 +12,15 @@ Files changed in this correction:
 
 HTree lifecycle audit also found a compaction ownership defect in `Free_All_Trees_With_Exclusion_List`: when a retained tree moved to a lower array slot, its old slot kept the same pointer. Later full cleanup could visit and delete that pointer twice. The compaction now nulls the moved-from slot, preserving one owning array entry per tree while the source-qualified cache is rebuilt. This is a cleanup correctness fix; it has not yet been exercised by a runtime exclusion-list test.
 
+### Cube/volume texture cache isolation (2026-12-26)
+
+The Generals W3D texture manager previously source-qualified only regular textures. Cube-map and volume texture requests fell back to the legacy base manager, whose cache was keyed only by the lower-case filename. They now use the same source-qualified cache key as regular textures and are created through their concrete texture classes. The cube/volume file constructors accept an optional source ID and store it before their synchronous initialization or asynchronous load can begin, so the texture loader can restore the correct file-source scope. Existing constructor call sites remain source-compatible through the default argument. The runtime change has been inspected but not compiled or exercised in-game.
+
+Files changed:
+- `Core/Libraries/Source/WWVegas/WW3D2/texture.h`
+- `Core/Libraries/Source/WWVegas/WW3D2/texture.cpp`
+- `GeneralsMD/Code/GameEngineDevice/Source/W3DDevice/GameClient/W3DAssetManager.cpp`
+
 This is a targeted source-propagation fix, not proof that every W3D asset family is isolated. HAnim/HTree lifecycle, cube/volume textures, material/effect sub-assets, and end-to-end faction-to-renderable source propagation still require call-site audits. No native or Android build, nor mixed-mod gameplay test, has been run for this correction.
 
 
