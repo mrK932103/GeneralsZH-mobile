@@ -705,7 +705,7 @@ Bool SidesList::validateAllyEnemyList(const AsciiString& tname, AsciiString& all
 	return modified;
 }
 
-void SidesList::addPlayerByTemplate(AsciiString playerTemplateName)
+void SidesList::addPlayerByTemplate(AsciiString playerTemplateName, const AsciiString& factionSourceId)
 {
 	AsciiString playerName;
 	UnicodeString playerDisplayName;
@@ -742,6 +742,8 @@ void SidesList::addPlayerByTemplate(AsciiString playerTemplateName)
 	d.setBool(TheKey_playerIsHuman, isHuman);
 	d.setUnicodeString(TheKey_playerDisplayName, playerDisplayName);
 	d.setAsciiString(TheKey_playerFaction, playerTemplateName);
+	if (factionSourceId.isNotEmpty())
+		d.setAsciiString(TheKey_playerFactionSource, factionSourceId);
 	d.setAsciiString(TheKey_playerAllies, AsciiString::TheEmptyString);
 	d.setAsciiString(TheKey_playerEnemies, AsciiString::TheEmptyString);
 
