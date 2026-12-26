@@ -419,6 +419,36 @@ void AI::newOverride()
 	m_aiData->m_next = cur;
 }
 
+const AISideInfo *AI::findSideInfo(const AsciiString& side, const AsciiString& sourceId) const
+{
+	const AISideInfo *baseFallback = nullptr;
+	for (const AISideInfo *info = m_aiData ? m_aiData->m_sideInfo : nullptr; info; info = info->m_next)
+	{
+		if (info->m_side != side)
+			continue;
+		if (info->m_fusionSourceId == sourceId)
+			return info;
+		if (sourceId.isNotEmpty() && info->m_fusionSourceId.isEmpty())
+			baseFallback = info;
+	}
+	return baseFallback;
+}
+
+const AISideBuildList *AI::findFactionBuildList(const AsciiString& side, const AsciiString& sourceId) const
+{
+	const AISideBuildList *baseFallback = nullptr;
+	for (const AISideBuildList *info = m_aiData ? m_aiData->m_sideBuildLists : nullptr; info; info = info->m_next)
+	{
+		if (info->m_side != side)
+			continue;
+		if (info->m_fusionSourceId == sourceId)
+			return info;
+		if (sourceId.isNotEmpty() && info->m_fusionSourceId.isEmpty())
+			baseFallback = info;
+	}
+	return baseFallback;
+}
+
 void AI::addSideInfo(AISideInfo *infoToAdd)
 {
 	m_aiData->addSideInfo(infoToAdd);
