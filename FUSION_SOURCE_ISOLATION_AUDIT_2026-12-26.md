@@ -268,3 +268,18 @@ Correction in `Core/GameEngine/Source/GameNetwork/GameInfo.cpp`:
 - This avoids duplicate source encoding and ensures name truncation accounts for the extension's real byte length.
 
 The existing final `m_lanMaxOptionsLength` debug assertion remains as a guard for any other fixed-field overflow. The change does not alter the legacy slot-list syntax or the source-ID parser. Multiplayer packet compatibility and mixed-version behavior still require runtime testing.
+
+
+### Production modifier lifecycle cleanup — neutral Player initialization
+
+Follow-up review of the completed source-aware production modifier implementation found one lifecycle gap in both engine trees: the neutral-player (`Player::init(nullptr)`) branch cleared the three legacy production modifier maps but did not clear the three new source-indexed maps. Although normal player construction initializes these maps once, leaving stale source buckets during reinitialization could allow a neutral/reused Player instance to retain faction-owned production modifiers.
+
+Correction:
+- The Generals and GeneralsMD neutral-player initialization branches now clear `m_sourceProductionCostChanges`, `m_sourceProductionTimeChanges`, and `m_sourceProductionVeterancyLevels` alongside the legacy maps.
+- The selected PlayerTemplate (`pt != nullptr`) path already replaces all six maps by assignment from the selected template, so no additional reset is needed there.
+
+Commits:
+- `21bdcfa6e6aee3117984fe01f9b05ed06aa207f7` — Generals Player reset.
+- `2a30a09be2663e0b95aa23353ba4a6f79743d9a3` — GeneralsMD Player reset.
+
+Verification: source-level diff and call-site inspection only. No compiler, native/Android build, or in-game mixed-mod test has been run.
