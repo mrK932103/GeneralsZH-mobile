@@ -827,3 +827,12 @@ Together with the preceding source-owned partial-override clone, these changes k
 Changed in both engines: `Generals/Code/GameEngine/Source/Common/Thing/ThingFactory.cpp` and `GeneralsMD/Code/GameEngine/Source/Common/Thing/ThingFactory.cpp`.
 
 Verification: source-level parity review only. Native/Android build, ObjectReskin scenarios, map.ini overrides and mixed-mod runtime tests remain outstanding.
+
+
+### ObjectReskin override lifetime preservation
+
+A follow-up lifecycle check found that ThingTemplate::copyFrom also copies the Overridable bookkeeping flags. In an ObjectReskin parse, copying the final source template could therefore clear the destination's m_isOverride flag (or inherit its bookkeeping state), causing a temporary map/source override to survive ThingFactory::reset() or otherwise be cleaned up incorrectly. After copying effective reskin values, both engine variants now detach the copied override state and explicitly mark the destination as an override exactly when the current INI load type is INI_LOAD_CREATE_OVERRIDES. This preserves the destination's own lifetime and chain ownership while retaining the source template's effective data.
+
+Changed in both engines: Generals/Code/GameEngine/Source/Common/Thing/ThingFactory.cpp and GeneralsMD/Code/GameEngine/Source/Common/Thing/ThingFactory.cpp.
+
+Verification: source-level lifecycle review only. Map reload/reset, ObjectReskin, native/Android build and mixed-mod runtime tests remain outstanding.
