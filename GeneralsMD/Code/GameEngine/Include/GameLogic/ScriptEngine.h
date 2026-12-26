@@ -133,11 +133,15 @@ public:
 	void setPriority(const ThingTemplate *tThing, Int priority);
 	Int getPriority(const ThingTemplate *tThing) const;
 	AsciiString getName() const {return m_name;}
+	const AsciiString& getFusionSourceId() const { return m_fusionSourceId; }
+	Int getDefaultPriority() const { return m_defaultPriority; }
 #ifdef RTS_DEBUG
 	void dumpPriorityInfo();
 #endif
 
 	void friend_setName(const AsciiString& n) { m_name = n; }
+	void friend_setName(const AsciiString& n, const AsciiString& sourceId) { m_name = n; m_fusionSourceId = sourceId; }
+	void cloneFrom(const AttackPriorityInfo& source, const AsciiString& sourceId);
 	void friend_setDefaultPriority(Int n) { m_defaultPriority = n; }
 
 	void reset();
@@ -150,6 +154,7 @@ protected:
 	virtual void loadPostProcess() override;
 
 	AsciiString m_name;
+	AsciiString m_fusionSourceId;
 	Int	m_defaultPriority;
 	AttackPriorityMap *m_priorityMap;
 
@@ -332,7 +337,7 @@ public:
 
 	/// Attack priority stuff.
 	const AttackPriorityInfo *getDefaultAttackInfo();
-	const AttackPriorityInfo *getAttackInfo(const AsciiString& name);
+	const AttackPriorityInfo *getAttackInfo(const AsciiString& name, const AsciiString& sourceId = AsciiString::TheEmptyString);
 
 	const TCounter *getCounter(const AsciiString& counterName);
 
@@ -405,7 +410,7 @@ protected:
 	void particleEditorUpdate();
 	void updateFades();
 
-	AttackPriorityInfo *findAttackInfo(const AsciiString& name, Bool addIfNotFound);
+	AttackPriorityInfo *findAttackInfo(const AsciiString& name, const AsciiString& sourceId, Bool addIfNotFound);
 
 protected:
 	/// Stuff to execute scripts sequentially
