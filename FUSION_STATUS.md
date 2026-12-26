@@ -520,3 +520,16 @@ Map-authored Skirmish side dictionaries commonly have no Fusion source field. Th
 Commit: `d8777ef3a10e5776e8f5060fac20c73585f69b53` — source-safe base-map Skirmish script fallback.
 
 Remaining: verify this fallback against mods that ship their own source-specific SkirmishScripts and maps; inspect whether their side dictionaries need explicit source tags. No build or gameplay test has been run.
+
+
+### Upgrade and SpecialPower source-resolution follow-up (2026-12-26)
+
+Upgrade templates already allocate a unique UpgradeMask bit for every source-owned copy. A source-owned upgrade clones the same-name base template when available, otherwise the source-aware DefaultUpgrade (with base fallback), then receives its own mask. Player snapshot version 9 carries each upgrade instance's source ID; `INI::parseUpgradeTemplate` resolves references in the current INI source; `GrantUpgradeCreate` and object-granted upgrades now resolve through the owning ThingTemplate source. Player snapshot restore already uses the saved source ID.
+
+The SpecialPower runtime references are stored as template pointers during INI parsing. `INI::parseSpecialPowerTemplate` already resolves the current source first, then base-game. The audit found a creation-path defect: ordinary non-override Fusion SpecialPower definitions were copied from the base DefaultSpecialPower but were not tagged with their source ID, and the default lookup did not prefer a source-local DefaultSpecialPower. This is now corrected: ordinary Fusion definitions resolve source-aware defaults and set their own Fusion source identity before entering the store.
+
+Commits:
+- `f83cc0c6013124936815ac2ecb3a3fef6b567425` — resolve object-granted upgrades using the owning ThingTemplate source.
+- `eb614174bcc3b4cd7871e4e841323c7cd28ffbf8` — tag ordinary Fusion SpecialPower definitions and resolve source-aware defaults.
+
+Remaining: audit all object upgrade grant and special-power call sites beyond the inspected paths; verify upgrade mask uniqueness under the full mod load order; test same-named upgrades and SpecialPowers across two mods and the base game. No native/Android build or runtime test has been run.
