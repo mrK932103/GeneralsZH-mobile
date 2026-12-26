@@ -230,7 +230,7 @@ Bool AITNGuardMachine::lookForInnerTarget()
 					if (info->out.m_noEffect) {
 						continue;
 					}
-					if (body->getLastDamageTimestamp() + TheAI->getAiDataForObject(getMachineOwner())->m_guardEnemyScanRate > TheGameLogic->getFrame()) {
+					if (body->getLastDamageTimestamp() + TheAI->getAiDataForObject(owner)->m_guardEnemyScanRate > TheGameLogic->getFrame()) {
 						// winner.
 						ObjectID attackerID = info->in.m_sourceID;
 						Object *attacker = TheGameLogic->findObjectByID(attackerID);
