@@ -151,7 +151,8 @@ public:
 	virtual void setPreferredProvider(AsciiString provider) { m_pref3DProvider = provider; }
 	virtual void setPreferredSpeaker(AsciiString speakerType) { m_prefSpeaker = speakerType; }
 
-	virtual Real getFileLengthMS(AsciiString strToLoad) const;
+	virtual Real getFileLengthMS(AsciiString strToLoad) const override;
+	virtual Real getFileLengthMS(const AudioEventRTS *event) const override;
 
 	virtual void closeAnySamplesUsingFile(const void *fileToClose) override;
 
