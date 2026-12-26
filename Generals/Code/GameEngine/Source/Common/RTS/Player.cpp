@@ -418,6 +418,9 @@ void Player::init(const PlayerTemplate* pt)
 		m_productionCostChanges = pt->getProductionCostChanges();
 		m_productionTimeChanges = pt->getProductionTimeChanges();
 		m_productionVeterancyLevels = pt->getProductionVeterancyLevels();
+		m_sourceProductionCostChanges = pt->getSourceProductionCostChanges();
+		m_sourceProductionTimeChanges = pt->getSourceProductionTimeChanges();
+		m_sourceProductionVeterancyLevels = pt->getSourceProductionVeterancyLevels();
 		m_color = pt->getPreferredColor()->getAsInt() | 0xff000000;
 		m_nightColor = m_color;
 
@@ -1902,6 +1905,54 @@ VeterancyLevel Player::getProductionVeterancyLevel( AsciiString buildTemplateNam
 }
 
 //=============================================================================
+//=============================================================================
+Real Player::getProductionCostChangePercent( AsciiString buildTemplateName, const AsciiString& sourceId ) const
+{
+	if (sourceId.isNotEmpty())
+	{
+		SourceProductionChangeMap::const_iterator sourceIt = m_sourceProductionCostChanges.find(NAMEKEY(sourceId.str()));
+		if (sourceIt != m_sourceProductionCostChanges.end())
+		{
+			ProductionChangeMap::const_iterator it = sourceIt->second.find(NAMEKEY(buildTemplateName));
+			if (it != sourceIt->second.end())
+				return it->second;
+		}
+	}
+	return getProductionCostChangePercent(buildTemplateName);
+}
+
+//=============================================================================
+Real Player::getProductionTimeChangePercent( AsciiString buildTemplateName, const AsciiString& sourceId ) const
+{
+	if (sourceId.isNotEmpty())
+	{
+		SourceProductionChangeMap::const_iterator sourceIt = m_sourceProductionTimeChanges.find(NAMEKEY(sourceId.str()));
+		if (sourceIt != m_sourceProductionTimeChanges.end())
+		{
+			ProductionChangeMap::const_iterator it = sourceIt->second.find(NAMEKEY(buildTemplateName));
+			if (it != sourceIt->second.end())
+				return it->second;
+		}
+	}
+	return getProductionTimeChangePercent(buildTemplateName);
+}
+
+//=============================================================================
+VeterancyLevel Player::getProductionVeterancyLevel( AsciiString buildTemplateName, const AsciiString& sourceId ) const
+{
+	if (sourceId.isNotEmpty())
+	{
+		SourceProductionVeterancyMap::const_iterator sourceIt = m_sourceProductionVeterancyLevels.find(NAMEKEY(sourceId.str()));
+		if (sourceIt != m_sourceProductionVeterancyLevels.end())
+		{
+			ProductionVeterancyMap::const_iterator it = sourceIt->second.find(NAMEKEY(buildTemplateName));
+			if (it != sourceIt->second.end())
+				return it->second;
+		}
+	}
+	return getProductionVeterancyLevel(buildTemplateName);
+}
+
 void Player::friend_setSkillset(Int skillSet)
 {
 	if (m_ai) {
