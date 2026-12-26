@@ -789,3 +789,18 @@ The desktop Generals implementation previously handled only a direct ThingTempla
 Changed: `Generals/Code/GameEngine/Source/GameLogic/ScriptEngine/ScriptActions.cpp`.
 
 Verification: source-level review only. The Android build workflow triggered by the first commit was queued at the time checked; its run targets the earlier commit, not the latest follow-up. No successful native/Android build or mixed-mod runtime test is claimed.
+
+
+### ThingTemplate and ObjectTypes namespace audit
+
+The follow-up audit of ThingFactory::parseObjectDefinition confirms that a mod-owned object with the same name as a base object is created in its own source namespace rather than attached to the base override chain. Subsequent overrides are found only with findTemplateInSource, and newOverride extends that exact source-owned template. ObjectReskin preserves the destination template's source ID during copyFrom; its source lookup prefers the same mod and permits only base fallback. newTemplate similarly initializes from the source-owned DefaultThingTemplate when present, otherwise the base default, then explicitly restores the new template's source ID.
+
+The build-variation lookup for source-owned objects is deliberately strict (findTemplateExact), preventing a same-named sibling mod variant from being selected. Missing source-owned variants are not silently replaced by another mod's variant.
+
+ObjectTypes lists are also source-owned: lookup prefers exact source then untagged base only; script mutations clone base list contents into a source-owned list before editing; membership/counting resolves ThingTemplates in the list's source namespace; and snapshot version 2 persists the source ID. This was verified in both engine trees.
+
+A defensive correction was made in the new desktop Generals team command-button list path: it now always returns when no valid target is found before issuing the group command, avoiding a possible null target in retail-compatible builds.
+
+Changed: Generals/Code/GameEngine/Source/GameLogic/ScriptEngine/ScriptActions.cpp.
+
+Verification: static source inspection and Generals/GeneralsMD parity review only. No compiler, Android package, or mixed-mod runtime test has completed.
