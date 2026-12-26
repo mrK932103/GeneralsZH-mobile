@@ -30,6 +30,8 @@
 #include "PreRTS.h"	// This must go first in EVERY cpp file in the GameEngine
 
 #ifndef _WIN32
+#include <stdlib.h>
+#include <string.h>
 #include <fenv.h>
 #if defined(__SSE__) || defined(__x86_64__)
 #include <xmmintrin.h>
