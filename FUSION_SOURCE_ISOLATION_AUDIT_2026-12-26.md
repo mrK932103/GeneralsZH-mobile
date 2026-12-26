@@ -50,3 +50,25 @@ Additional caller trace:
 ## Verification limits
 
 This is a source-level audit only. No native build, Android build, save/load round-trip, or in-game mixed-mod test was run for these findings.
+
+
+### Lobby / Skirmish faction selection — source identity is lost at the player-dictionary boundary
+
+Further trace of the selection path:
+
+- The Skirmish options UI stores the selected faction as an integer in `GameSlot::m_playerTemplate`; `handlePlayerTemplateSelection` calls `GameSlot::setPlayerTemplate(index)`. The LAN preferences path also stores an integer selection. This means the UI's immediate selection is index-based, not name-based.
+- `GameSlot` currently stores only `m_playerTemplate` and `m_origPlayerTemplate` integer indices. It has no explicit source ID. Those indices are only meaningful against the exact ordered PlayerTemplate list loaded on that peer.
+- `GameSlot::getApparentPlayerTemplateDisplayName` resolves the integer through `PlayerTemplateStore`, confirming that the UI depends on this shared list.
+- At game start, `PlayerList::newGame` reads each `SidesInfo` dictionary and passes it to `Player::initFromDict`. That dictionary currently contains a faction name, and `Player::initFromDict` resolves it by name only. The source-qualified identity from the lobby selection is therefore not represented in the runtime player dictionary.
+- Map-authored Sides chunks serialize complete Dict objects, so a new optional source field can be backward-compatible for new Fusion-generated maps/sides while old maps naturally omit it. However, the network GameSlot protocol and the path that converts lobby slots into side dictionaries still need coordinated changes; changing only the GUI index or PlayerTemplateStore is insufficient.
+- Skirmish AI templates are separately held in `TheSidesList->getSkirmishSideInfo()`; all three matching paths in `Player::initFromDict` currently resolve those faction names without source identity. The selected source must be preserved through AI/civilian side matching as well as the human slot.
+
+Implementation consequence:
+
+1. Keep the current integer index as the local UI selection, but bind it to a stable `FactionSourceId` + faction key in the selected PlayerTemplate. Do not treat the vector index as a cross-peer or persisted identity.
+2. Add source identity to the player/AI side Dicts at the point where lobby slots and skirmish definitions become runtime sides. Use an optional key so legacy maps remain base-game/name-only.
+3. Add source-aware PlayerTemplate lookup and use it in the initial player resolution and every skirmish/civilian matching branch.
+4. Ensure lobby/network serialization carries the stable source identity, or deterministically reconstructs it from a synchronized Fusion load plan. A raw per-process source index is not safe for multiplayer/lockstep.
+5. Preserve old faction aliases only for legacy dictionaries that do not provide a source ID; a source-qualified lookup must not silently collapse a mod faction onto a base-game alias.
+
+No runtime code was changed in this audit step because the exact slot-to-side conversion and network serialization boundary must be modified together to avoid a UI-only implementation that still launches the wrong faction.
