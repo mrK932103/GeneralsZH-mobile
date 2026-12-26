@@ -86,7 +86,9 @@ void TeamRelationMap::crc( Xfer *xfer )
 // ------------------------------------------------------------------------------------------------
 /** Xfer method
 	* Version Info;
-	* 1: Initial version */
+	* 1: Initial version
+	* 2: Persist attack-priority set name
+	* 3: Persist attack-priority source ID */
 // ------------------------------------------------------------------------------------------------
 void TeamRelationMap::xfer( Xfer *xfer )
 {
