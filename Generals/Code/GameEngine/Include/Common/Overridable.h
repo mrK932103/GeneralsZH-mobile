@@ -99,6 +99,14 @@ class Overridable : public MemoryPoolObject
 			m_isOverride = true;
 		}
 
+		// Detach a copied template from its original override chain. Used when a
+		// Fusion source needs an independent copy of a base-game definition.
+		void resetOverrideState()
+		{
+			m_nextOverride = nullptr;
+			m_isOverride = false;
+		}
+
 		// used in factory reset() calls at the end of a game to clean up overrides.  Can return nullptr
 		// if the first Overridable is itself an override
 		Overridable *deleteOverrides()
