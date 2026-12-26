@@ -317,3 +317,17 @@ Commits:
 - `13eef9aa8f5b1c0c5863a8e664c95b1dbdc7b930` — GeneralsMD SpecialPower override isolation.
 
 Verification: source-level comparison of both parser implementations and Core's SpecialPower reference parser. Native/Android build and mixed-mod runtime tests remain outstanding.
+
+
+### Weapon save/load source identity parity — strict source restoration
+
+A parity check of `Weapon::xfer` found that Generals restored version-4 Fusion weapons using the exact `(template name, source ID)` lookup, while GeneralsMD passed `allowBaseFallback = TRUE`. A serialized source-owned weapon must be restored from that exact source: silently substituting a same-named base weapon when the source definition is missing can change weapon behavior and conceal an incomplete mod load. Older save versions (before source IDs were serialized) still use the legacy base lookup.
+
+Correction:
+- GeneralsMD now uses the same strict two-argument source-aware lookup as Generals for version-4 snapshots.
+- Base fallback remains available to INI dependency references that intentionally share base-game weapon definitions; it is no longer used to restore a serialized object whose owning source was explicitly recorded.
+
+Commit:
+- `3abb18dc2c29c48a40a6dde8e2954e413c3e5fc1` — require exact source when restoring serialized Fusion weapons.
+
+Verification: compared both engine `Weapon::xfer` implementations and confirmed matching version-4 source-aware lookup behavior. No build or save/load runtime test has been run.
