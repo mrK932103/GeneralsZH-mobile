@@ -267,7 +267,9 @@ void AttackPriorityInfo::crc( Xfer *xfer )
 // ------------------------------------------------------------------------------------------------
 /** Xfer method
 	* Version Info:
-	* 1: Initial version */
+	* 1: Initial version
+	* 2: Preserve source identity for referenced ThingTemplates
+	* 3: Preserve source identity for the named attack-priority set */
 // ------------------------------------------------------------------------------------------------
 void AttackPriorityInfo::xfer( Xfer *xfer )
 {
@@ -5928,7 +5930,7 @@ const AttackPriorityInfo *ScriptEngine::getDefaultAttackInfo()
 //-------------------------------------------------------------------------------------------------
 const AttackPriorityInfo *ScriptEngine::getAttackInfo(const AsciiString& name, const AsciiString& sourceId)
 {
-	if (AttackPriorityInfo *info = const_cast<ScriptEngine*>(this)->findAttackInfo(name, sourceId, FALSE))
+	if (AttackPriorityInfo *info = findAttackInfo(name, sourceId, FALSE))
 		return info;
 	// Note - m_attackPriorityInfo[0] is the default info, with an empty name.
 	return &m_attackPriorityInfo[0];
