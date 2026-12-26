@@ -37,6 +37,7 @@
 #include "Common/MessageStream.h"
 #include "Common/PerfTimer.h"
 #include "Common/Player.h"
+#include "Common/PlayerTemplate.h"
 #include "Common/PlayerList.h"
 #include "Common/Team.h"
 #include "Common/ThingFactory.h"
