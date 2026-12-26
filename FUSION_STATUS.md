@@ -533,3 +533,8 @@ Commits:
 - `eb614174bcc3b4cd7871e4e841323c7cd28ffbf8` — tag ordinary Fusion SpecialPower definitions and resolve source-aware defaults.
 
 Remaining: audit all object upgrade grant and special-power call sites beyond the inspected paths; verify upgrade mask uniqueness under the full mod load order; test same-named upgrades and SpecialPowers across two mods and the base game. No native/Android build or runtime test has been run.
+
+
+A further runtime caller was found in `UpgradeDie::onDie`: the producer now resolves the upgrade name using the producer ThingTemplate's Fusion source, so same-named upgrades from sibling mods are not confused when a spawned object dies. This closes another name-only upgrade path alongside `Object::initFromProperties`, `GrantUpgradeCreate`, and player snapshot restoration.
+
+Commit: `85361bd1ca6b5405f961d46430d4fdb1bf073f7d` — source-aware UpgradeDie lookup.
