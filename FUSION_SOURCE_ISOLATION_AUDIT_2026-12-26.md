@@ -568,3 +568,12 @@ Closed the previously recorded desktop/Android parity gap for script-driven AddC
 Files changed: `Generals/Code/GameEngine/Include/GameLogic/GameLogic.h`, `Generals/Code/GameEngine/Source/GameLogic/System/GameLogic.cpp`, and `Generals/Code/GameEngine/Source/GameLogic/ScriptEngine/ScriptActions.cpp`.
 
 Verification: source-level parity inspection only. No C++ compile, Android build, save/load round-trip, or in-game command-bar test has been run.
+
+
+### GeneralsMD ScriptEngine source-context API parity fix (2026-12-26)
+
+A final declaration/definition parity check found that `getCurrentFusionSourceId() const` was declared in both ScriptEngine headers and implemented in desktop Generals, but its GeneralsMD definition was missing. Added the matching GeneralsMD implementation. It resolves the active PlayerTemplate source first, then the calling object's ThingTemplate source, then the calling team's controlling PlayerTemplate source, and otherwise returns the empty/base source. This closes a potential Android/GeneralsMD linker failure and gives both engine variants the same script-source query behavior.
+
+Changed: `GeneralsMD/Code/GameEngine/Source/GameLogic/ScriptEngine/ScriptEngine.cpp`.
+
+Verification: declaration/definition source inspection only. CI is queued/pending; no successful link or Android build has yet been observed.
