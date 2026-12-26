@@ -55,6 +55,17 @@
 #include "wwmemlog.h"
 #include "w3dexclusionlist.h"
 #include "animatedsoundmgr.h"
+#include "ffactory.h"
+
+static StringClass makeSourceAnimationKey(const char* name)
+{
+	const StringClass& sourceId = FileFactoryClass::GetCurrentSource();
+	if (sourceId.Is_Empty()) return StringClass(name);
+	StringClass key(sourceId);
+	key += "::";
+	key += name;
+	return key;
+}
 
 
 /***********************************************************************************************
@@ -161,6 +172,7 @@ int HAnimManagerClass::Load_Morph_Anim(ChunkLoadClass & cload)
 	SET_REF_OWNER( newanim );
 
 	if (newanim->Load_W3D(cload) != HMorphAnimClass::OK) {
+	newanim->Set_Source_Id(FileFactoryClass::GetCurrentSource().str());
 		// load failed!
 		newanim->Release_Ref();
 		goto Error;
@@ -204,6 +216,7 @@ int HAnimManagerClass::Load_Raw_Anim(ChunkLoadClass & cload)
 	SET_REF_OWNER( newanim );
 
 	if (newanim->Load_W3D(cload) != HRawAnimClass::OK) {
+	newanim->Set_Source_Id(FileFactoryClass::GetCurrentSource().str());
 		// load failed!
 		newanim->Release_Ref();
 		goto Error;
@@ -247,6 +260,7 @@ int HAnimManagerClass::Load_Compressed_Anim(ChunkLoadClass & cload)
 	SET_REF_OWNER( newanim );
 
 	if (newanim->Load_W3D(cload) != HCompressedAnimClass::OK) {
+	newanim->Set_Source_Id(FileFactoryClass::GetCurrentSource().str());
 		// load failed!
 		newanim->Release_Ref();
 		goto Error;
@@ -280,7 +294,8 @@ Error:
  *=============================================================================================*/
 HAnimClass * HAnimManagerClass::Peek_Anim(const char * name)
 {
-	return (HAnimClass*)AnimPtrTable->Find( name );
+	StringClass cacheKey = makeSourceAnimationKey(name);
+	return (HAnimClass*)AnimPtrTable->Find(cacheKey.str());
 }
 
 
@@ -425,12 +440,14 @@ bool HAnimManagerClass::Add_Anim(HAnimClass *new_anim)
 */
 void	HAnimManagerClass::Register_Missing( const char * name )
 {
-	MissingAnimTable->Add( W3DNEW MissingAnimClass( name ) );
+	StringClass cacheKey = makeSourceAnimationKey(name);
+	MissingAnimTable->Add( W3DNEW MissingAnimClass(cacheKey.str()) );
 }
 
 bool	HAnimManagerClass::Is_Missing( const char * name )
 {
-	return ( MissingAnimTable->Find( name ) != nullptr );
+	StringClass cacheKey = makeSourceAnimationKey(name);
+	return ( MissingAnimTable->Find(cacheKey.str()) != nullptr );
 }
 
 void	HAnimManagerClass::Reset_Missing()

@@ -81,7 +81,15 @@ public:
 	virtual const char *		Get_Name() const = 0;
 	virtual const char *		Get_HName() const = 0;
 
-	virtual const char *		Get_Key() override						{ return Get_Name(); }
+	virtual const char * Get_Key() override { return SourceKey.Is_Empty() ? Get_Name() : SourceKey.str(); }
+	void Set_Source_Id(const char* sourceId)
+	{
+		SourceId = sourceId ? sourceId : "";
+		SourceKey = SourceId;
+		if (!SourceKey.Is_Empty()) SourceKey += "::";
+		SourceKey += Get_Name();
+	}
+	const StringClass& Get_Source_Id() const { return SourceId; }
 
 	virtual int					Get_Num_Frames() = 0;
 	virtual float				Get_Frame_Rate() = 0;
@@ -111,6 +119,8 @@ public:
 
 protected:
 	int EmbeddedSoundBoneIndex;
+	StringClass SourceId;
+	StringClass SourceKey;
 };
 
 
