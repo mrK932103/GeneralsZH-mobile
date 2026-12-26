@@ -361,3 +361,15 @@ Reviewed the shared Core audio implementation:
 Open limitation found (not patched): `AudioEventRTS::adjustForLocalization` deliberately skips the global localized-file probe for Fusion-owned audio because that probe can select a sibling mod's file. However, the normal audio filename is still opened through the merged virtual filesystem using a relative path. If two selected mods ship different audio assets under the same relative path, metadata can be source-correct while the VFS may still return the wrong mod's asset depending on archive precedence. Fixing this safely requires a source-aware archive/file lookup contract, not another name-map change. This is recorded as a remaining isolation task; no speculative filesystem change was made.
 
 Verification: source-level inspection of `AudioEventRTS.h/.cpp`, `GameAudio.cpp`, `INIAudioEventInfo.cpp`, and FXList sound nugget source propagation. Audio playback with colliding filenames has not been runtime-tested.
+
+
+### DamageFX nested FX references — source ownership verified
+
+Reviewed Generals and GeneralsMD `DamageFXStore` and the `DamageFX` field parsers:
+
+- DamageFX definitions are stored in separate base and source-qualified maps; a same-named DamageFX in another selected mod is not reused.
+- `INI::parseDamageFX` resolves a referenced DamageFX using the active INI source and allows only the documented base fallback.
+- `DamageFX::parseMajorFXList` and `parseMinorFXList` delegate to `INI::parseFXList` while the source INI is active. The stored FXList pointers therefore resolve to the owning mod's FXList first (or an intentional base-game effect), and the runtime `doDamageFX` executes those already-resolved pointers rather than performing a name-only lookup.
+- The two engine trees use the same source-aware store and parser behavior; no parity patch was needed.
+
+Verification: source-level inspection of both `DamageFX.cpp` and `INIDamageFX.cpp`, plus the shared Core `INI::parseFXList` path. No code change required; runtime collision testing remains outstanding.
