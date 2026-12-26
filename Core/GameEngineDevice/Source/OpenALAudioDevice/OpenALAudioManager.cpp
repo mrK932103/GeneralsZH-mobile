@@ -3010,6 +3010,44 @@ Real OpenALAudioManager::getFileLengthMS(AsciiString strToLoad) const
 }
 
 //-------------------------------------------------------------------------------------------------
+// Resolve duration through the AudioEventRTS so the audio cache can select the
+// exact archive belonging to the definition's Fusion source.
+Real OpenALAudioManager::getFileLengthMS(const AudioEventRTS *event) const
+{
+	if (event == nullptr || event->getAudioEventInfo() == nullptr)
+		return 0.0f;
+
+	Real totalLength = 0.0f;
+#ifdef SAGE_USE_FFMPEG
+	const PortionToPlay portions[] = { PP_Attack, PP_Sound, PP_Decay };
+	for (size_t i = 0; i < ARRAY_SIZE(portions); ++i)
+	{
+		AudioEventRTS portionEvent = *event;
+		portionEvent.setNextPlayPortion(portions[i]);
+
+		AsciiString filename;
+		switch (portions[i])
+		{
+		case PP_Attack: filename = portionEvent.getAttackFilename(); break;
+		case PP_Sound: filename = portionEvent.getFilename(); break;
+		case PP_Decay: filename = portionEvent.getDecayFilename(); break;
+		case PP_Done: break;
+		}
+		if (filename.isEmpty())
+			continue;
+
+		ALuint handle = m_audioCache->getBufferForFile(OpenFileInfo(&portionEvent));
+		if (handle != 0)
+		{
+			totalLength += m_audioCache->getBufferLength(handle);
+			m_audioCache->closeBuffer(handle);
+		}
+	}
+#endif
+	return totalLength;
+}
+
+//-------------------------------------------------------------------------------------------------
 void OpenALAudioManager::closeAnySamplesUsingFile(const void* fileToClose)
 {
 	ALuint bufferHandle = (ALuint)(uintptr_t)fileToClose;
