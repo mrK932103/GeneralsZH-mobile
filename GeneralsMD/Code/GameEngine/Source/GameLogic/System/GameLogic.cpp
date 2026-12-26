@@ -1529,7 +1529,7 @@ void GameLogic::tryStartNewGame( Bool loadingSaveGame )
 				d.setAsciiString(TheKey_playerFaction, KEYNAME(pt->getNameKey()));
 				const AsciiString& factionSourceId = slot->getPlayerTemplateSourceId();
 				if (factionSourceId.isNotEmpty())
-					d.setAsciiString(NAMEKEY("playerFusionSource"), factionSourceId);
+					d.setAsciiString(TheKey_playerFactionSource, factionSourceId);
 			}
 
 			if (TheGameInfo->isPlayerPreorder(i))
