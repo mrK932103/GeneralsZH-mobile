@@ -722,3 +722,17 @@ A follow-up scan outside the dedicated AI directories found two remaining no-arg
 Changed in both engine trees: `GameLogic/Object/Object.cpp` and `Common/RTS/Player.cpp`.
 
 Verification: static source scan only. Full repository-wide compiler and runtime verification remains pending.
+
+
+### Script target selection uses the owning faction source (2026-12-26)
+
+A follow-up call-site audit found that nearest-target and booby-trap script actions were still deriving lookup source from the ThingTemplate itself. A mod-owned player can control a base-game fallback unit, so that source is empty even though target selection should prefer the controlling faction's own definitions. Both engine variants now resolve the active script source from the current player, then the calling object's controlling player, before falling back to the object's template or calling team.
+
+- GeneralsMD target-type list lookups in `doMoveUnitTowardsNearest`, `doMoveTeamTowardsNearest`, and `doUseCommandButtonOnNearest` now pass the controlling faction source to `getObjectTypes`.
+- GeneralsMD target ThingTemplate and booby-trap lookups use the controlling player's source when available, retaining the original base-template fallback when no player/template is available.
+- Desktop Generals `doMoveUnitTowardsNearest` now uses the same controlling-player-first source rule.
+- `ScriptEngine::getCurrentFusionSourceId` in both engines now checks the calling object's controlling player before falling back to its ThingTemplate source.
+
+Changed in both engine trees: `ScriptEngine.cpp`; GeneralsMD `ScriptActions.cpp`; desktop Generals `ScriptActions.cpp`.
+
+Verification: source-level call-site and parity review only. Target selection, booby-trap behavior, save/load and mixed-mod runtime tests remain outstanding.
