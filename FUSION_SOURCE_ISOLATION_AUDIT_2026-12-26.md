@@ -661,3 +661,21 @@ Implemented source ownership in both engine variants:
 Changed in both engine trees: `Include/GameLogic/ObjectTypes.h`, `Source/GameLogic/Object/ObjectTypes.cpp`, `Include/GameLogic/ScriptEngine.h`, and `Source/GameLogic/ScriptEngine/ScriptEngine.cpp`.
 
 Verification: source-level parity, call-site and snapshot-layout inspection only. Native/Android build, old/new save round-trip and multiplayer script tests remain outstanding.
+
+
+### AttackPriorityInfo and team attack-priority assignments are source-isolated (2026-12-26)
+
+A deeper script audit found that named attack-priority sets were still keyed only by their display name. Same-named sets from two mods could overwrite each other, and AIUpdate save/load restored a set by name alone.
+
+Implemented in both desktop Generals and GeneralsMD:
+
+- `AttackPriorityInfo` now stores its Fusion source ID. `findAttackInfo(name, sourceId)` resolves exact source first and only the base set as fallback. When a mod mutates a base set, it receives a source-owned copy; copied ThingTemplate priority entries are remapped into that source namespace.
+- `setPriorityThing`, `setPriorityKind` and `setPriorityDefault` all use the current script source. `setPriorityKind` applies only to base and current-source templates, never sibling mod templates.
+- `getAttackInfo` resolves by source. Named unit/team script actions now pass the unit or controlling team's source.
+- `TeamPrototype` stores the attack-priority source beside the name, includes both in CRC and persists the source in snapshot version 3. Older versions load with the legacy empty/base source.
+- `AttackPriorityInfo` snapshot version 3 persists the set's source ID; version 2 per-entry ThingTemplate source IDs and version 1 legacy layouts remain supported.
+- `AIUpdateInterface` restores a saved attack-priority set using its owning ThingTemplate source, so no additional binary field was needed in the AIUpdate snapshot.
+
+Changed in both engine trees: `ScriptEngine.h`, `ScriptEngine.cpp`, `ScriptActions.cpp`, `Team.h`, `Team.cpp`, and `Object/Update/AIUpdate.cpp`.
+
+Verification: source-level call-site, version-layout and parity inspection only. Native/Android build, legacy save load, new save round-trip and mixed-mod AI runtime tests remain outstanding.
