@@ -96,7 +96,7 @@ m_curWarehouseID(INVALID_ID)
 	m_baseCenter.zero();
 	m_baseCenterSet = false;
 	m_difficulty = TheScriptEngine->getGlobalDifficulty();
-	m_teamSeconds = TheAI->getAiData()->m_teamSeconds;
+	m_teamSeconds = TheAI->getAiData(m_player->getFusionSourceId())->m_teamSeconds;
 }
 
 // ------------------------------------------------------------------------------------------------
@@ -765,7 +765,7 @@ void AIPlayer::processBaseBuilding()
 			if (info->getObjectID()==INVALID_ID && info->getObjectTimestamp()>0) {
 				// this object was built at some time, and got destroyed at or near objectTimestamp.
 				// Wait a few seconds before initiating a rebuild.
-				if (info->getObjectTimestamp()+TheAI->getAiData()->m_rebuildDelaySeconds*LOGICFRAMES_PER_SECOND > TheGameLogic->getFrame()) {
+				if (info->getObjectTimestamp()+TheAI->getAiData(m_player->getFusionSourceId())->m_rebuildDelaySeconds*LOGICFRAMES_PER_SECOND > TheGameLogic->getFrame()) {
 					continue;
 				}	else {
 					DEBUG_LOG(("Enabling rebuild for %s", info->getTemplateName().str()));
@@ -791,11 +791,11 @@ void AIPlayer::processBaseBuilding()
 						info->decrementNumRebuilds();
 
 						m_readyToBuildStructure = false;
-						m_structureTimer = TheAI->getAiData()->m_structureSeconds*LOGICFRAMES_PER_SECOND;
-						if (m_player->getMoney()->countMoney() < TheAI->getAiData()->m_resourcesPoor) {
-							m_structureTimer = m_structureTimer/TheAI->getAiData()->m_structuresPoorMod;
-						}	else if (m_player->getMoney()->countMoney() > TheAI->getAiData()->m_resourcesWealthy) {
-							m_structureTimer = m_structureTimer/TheAI->getAiData()->m_structuresWealthyMod;
+						m_structureTimer = TheAI->getAiData(m_player->getFusionSourceId())->m_structureSeconds*LOGICFRAMES_PER_SECOND;
+						if (m_player->getMoney()->countMoney() < TheAI->getAiData(m_player->getFusionSourceId())->m_resourcesPoor) {
+							m_structureTimer = m_structureTimer/TheAI->getAiData(m_player->getFusionSourceId())->m_structuresPoorMod;
+						}	else if (m_player->getMoney()->countMoney() > TheAI->getAiData(m_player->getFusionSourceId())->m_resourcesWealthy) {
+							m_structureTimer = m_structureTimer/TheAI->getAiData(m_player->getFusionSourceId())->m_structuresWealthyMod;
 						}
 						m_frameLastBuildingBuilt = TheGameLogic->getFrame();
 						// only build one building per delay loop
@@ -827,11 +827,11 @@ void AIPlayer::processBaseBuilding()
 								info->decrementNumRebuilds();
 
 								m_readyToBuildStructure = false;
-								m_structureTimer = TheAI->getAiData()->m_structureSeconds*LOGICFRAMES_PER_SECOND;
-								if (m_player->getMoney()->countMoney() < TheAI->getAiData()->m_resourcesPoor) {
-									m_structureTimer = m_structureTimer/TheAI->getAiData()->m_structuresPoorMod;
-								}	else if (m_player->getMoney()->countMoney() > TheAI->getAiData()->m_resourcesWealthy) {
-									m_structureTimer = m_structureTimer/TheAI->getAiData()->m_structuresWealthyMod;
+								m_structureTimer = TheAI->getAiData(m_player->getFusionSourceId())->m_structureSeconds*LOGICFRAMES_PER_SECOND;
+								if (m_player->getMoney()->countMoney() < TheAI->getAiData(m_player->getFusionSourceId())->m_resourcesPoor) {
+									m_structureTimer = m_structureTimer/TheAI->getAiData(m_player->getFusionSourceId())->m_structuresPoorMod;
+								}	else if (m_player->getMoney()->countMoney() > TheAI->getAiData(m_player->getFusionSourceId())->m_resourcesWealthy) {
+									m_structureTimer = m_structureTimer/TheAI->getAiData(m_player->getFusionSourceId())->m_structuresWealthyMod;
 								}
 								m_frameLastBuildingBuilt = TheGameLogic->getFrame();
 								// only build one building per delay loop
@@ -996,7 +996,7 @@ Bool AIPlayer::isLocationSafe(const Coord3D *pos, const ThingTemplate *tthing )
 	if (tthing == nullptr) return 0;
 
 	// See if we have enemies.
-	Real radius = TheAI->getAiData()->m_supplyCenterSafeRadius;
+	Real radius = TheAI->getAiData(m_player->getFusionSourceId())->m_supplyCenterSafeRadius;
 	radius += tthing->getTemplateGeometryInfo().getBoundingCircleRadius();
 
 	// only consider enemies.
@@ -1360,7 +1360,7 @@ Bool AIPlayer::isPossibleToBuildTeam( TeamPrototype *proto, Bool requireIdleFact
 			cost += thingCost * ((unitInfo[i].maxUnits+unitInfo[i].minUnits)/2.0f);
 		}
 	}
-	cost *= TheAI->getAiData()->m_teamResourcesToBuild;
+	cost *= TheAI->getAiData(m_player->getFusionSourceId())->m_teamResourcesToBuild;
 	if (m_player->getMoney()->countMoney() < cost)	{
 		notEnoughMoney = true;
 		return false; // too expensive
@@ -1505,7 +1505,7 @@ Bool AIPlayer::selectTeamToReinforce( Int minPriority )
 		{
 			origin = *curTeam->getFirstItemIn_TeamMemberList()->getPosition();
 		}
-		Object *unit = curTeam->tryToRecruit(curThing, &origin, TheAI->getAiData()->m_maxRecruitDistance);
+		Object *unit = curTeam->tryToRecruit(curThing, &origin, TheAI->getAiData(m_player->getFusionSourceId())->m_maxRecruitDistance);
 		if (unit)
 		{
 			order->m_numCompleted = 1;
@@ -1613,10 +1613,10 @@ Bool AIPlayer::selectTeamToBuild()
 		buildSpecificAITeam(teamProto, false);
 		m_readyToBuildTeam = false;
 		m_teamTimer = m_teamSeconds*LOGICFRAMES_PER_SECOND;
-		if (m_player->getMoney()->countMoney() < TheAI->getAiData()->m_resourcesPoor) {
-			m_teamTimer = m_teamTimer/TheAI->getAiData()->m_teamPoorMod;
-		}	else if (m_player->getMoney()->countMoney() > TheAI->getAiData()->m_resourcesWealthy) {
-			m_teamTimer = m_teamTimer/TheAI->getAiData()->m_teamWealthyMod;
+		if (m_player->getMoney()->countMoney() < TheAI->getAiData(m_player->getFusionSourceId())->m_resourcesPoor) {
+			m_teamTimer = m_teamTimer/TheAI->getAiData(m_player->getFusionSourceId())->m_teamPoorMod;
+		}	else if (m_player->getMoney()->countMoney() > TheAI->getAiData(m_player->getFusionSourceId())->m_resourcesWealthy) {
+			m_teamTimer = m_teamTimer/TheAI->getAiData(m_player->getFusionSourceId())->m_teamWealthyMod;
 		}
 		return true;
 	}
@@ -2361,7 +2361,7 @@ void AIPlayer::queueUnits()
 			}
 			while (order->isWaitingToBuild()) {
 
-				Object *unit = team->m_team->tryToRecruit(order->m_thing, &home, TheAI->getAiData()->m_maxRecruitDistance);
+				Object *unit = team->m_team->tryToRecruit(order->m_thing, &home, TheAI->getAiData(m_player->getFusionSourceId())->m_maxRecruitDistance);
 				if (unit)
 				{
 					order->m_numCompleted++;
