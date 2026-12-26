@@ -811,7 +811,9 @@ void Player::initFromDict(const Dict* d)
 			AsciiString spTemplateName = skirmishDict->getAsciiString(TheKey_playerFaction);
 			AsciiString spSourceId = skirmishDict->getAsciiString(TheKey_playerFusionSource);
 			const PlayerTemplate* spt = ThePlayerTemplateStore->findPlayerTemplate(NAMEKEY(spTemplateName), spSourceId, TRUE);
-			if (spt && spt->getFusionSourceId().compareNoCase(playerFusionSourceId) == 0 && spt->getSide() == getSide())
+			if (spt && (spt->getFusionSourceId().compareNoCase(playerFusionSourceId) == 0 ||
+				(spSourceId.isEmpty() && playerFusionSourceId.isNotEmpty() && spt->getFusionSourceId().isEmpty())) &&
+				spt->getSide() == getSide())
 			{
 				skirmish = true;
 				break;
@@ -842,7 +844,9 @@ void Player::initFromDict(const Dict* d)
 				AsciiString templateName = skirmishDict->getAsciiString(TheKey_playerFaction);
 				AsciiString sourceId = skirmishDict->getAsciiString(TheKey_playerFusionSource);
 				pt = ThePlayerTemplateStore->findPlayerTemplate(NAMEKEY(templateName), sourceId, TRUE);
-				if (pt && pt->getFusionSourceId().compareNoCase(playerFusionSourceId) == 0 && pt->getSide() == mySide) {
+				if (pt && (pt->getFusionSourceId().compareNoCase(playerFusionSourceId) == 0 ||
+					(sourceId.isEmpty() && playerFusionSourceId.isNotEmpty() && pt->getFusionSourceId().isEmpty())) &&
+					pt->getSide() == mySide) {
 					qualTemplatePlayerName.format("%s%d", TheSidesList->getSkirmishSideInfo(i)->getDict()->getAsciiString(TheKey_playerName).str(), m_mpStartIndex);
 					found = true;
 					break;
@@ -890,7 +894,9 @@ void Player::initFromDict(const Dict* d)
 			AsciiString templateName = skirmishDict->getAsciiString(TheKey_playerFaction);
 			AsciiString sourceId = skirmishDict->getAsciiString(TheKey_playerFusionSource);
 			pt = ThePlayerTemplateStore->findPlayerTemplate(NAMEKEY(templateName), sourceId, TRUE);
-			if (pt && pt->getFusionSourceId().compareNoCase(playerFusionSourceId) == 0 && pt->getSide() == mySide) {
+			if (pt && (pt->getFusionSourceId().compareNoCase(playerFusionSourceId) == 0 ||
+					(sourceId.isEmpty() && playerFusionSourceId.isNotEmpty() && pt->getFusionSourceId().isEmpty())) &&
+					pt->getSide() == mySide) {
 				qualTemplatePlayerName.format("%s%d", TheSidesList->getSkirmishSideInfo(skirmishNdx)->getDict()->getAsciiString(TheKey_playerName).str(), m_mpStartIndex);
 				found = true;
 				break;
