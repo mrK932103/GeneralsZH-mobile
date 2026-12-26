@@ -529,7 +529,7 @@ AsciiString TheThingTemplateBeingParsedName;
 			: TheThingFactory->findTemplate(reskinFrom);
 		if (reskinTmpl)
 		{
-			thingTemplate->copyFrom(reskinTmpl);
+			thingTemplate->copyFrom(static_cast<const ThingTemplate*>(reskinTmpl->getFinalOverride()));
 			thingTemplate->setCopiedFromDefault();
 			thingTemplate->setReskinnedFrom(reskinTmpl);
 			ini->initFromINI( thingTemplate, thingTemplate->getReskinFieldParse() );
