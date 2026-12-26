@@ -1190,7 +1190,7 @@ void WW3DAssetManager::Release_Unused_Textures()
 			temp_textures[count++]=tex;
 			if (count==256) {
 				for (unsigned i=0;i<256;++i) {
-					TextureHash.Remove(temp_textures[i]->Get_Texture_Name());
+					TextureHash.Remove(temp_textures[i]->Get_Cache_Key());
 					temp_textures[i]->Release_Ref();
 				}
 				count=0;
@@ -1200,7 +1200,7 @@ void WW3DAssetManager::Release_Unused_Textures()
 		}
 	}
 	for (unsigned i=0;i<count;++i) {
-		TextureHash.Remove(temp_textures[i]->Get_Texture_Name());
+		TextureHash.Remove(temp_textures[i]->Get_Cache_Key());
 		temp_textures[i]->Release_Ref();
 	}
 }
@@ -1223,7 +1223,7 @@ void WW3DAssetManager::Release_Texture(TextureClass *tex)
 	** Try to find the texture in the list, if found release it and remove it from the list.
 	*/
 
-	TextureHash.Remove(tex->Get_Texture_Name());
+	TextureHash.Remove(tex->Get_Cache_Key());
 	tex->Release_Ref();
 }
 

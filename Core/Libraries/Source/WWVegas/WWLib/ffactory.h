@@ -54,6 +54,17 @@ class	FileClass;
 class	FileFactoryClass {
 
 public:
+	class ScopedSource
+	{
+	public:
+		explicit ScopedSource(const char* sourceId);
+		~ScopedSource();
+	private:
+		StringClass m_previousSource;
+		ScopedSource(const ScopedSource&) = delete;
+		ScopedSource& operator=(const ScopedSource&) = delete;
+	};
+	static const StringClass& GetCurrentSource();
 	virtual ~FileFactoryClass(){};
 	virtual FileClass * Get_File( char const *filename ) = 0;
 	virtual void Return_File( FileClass *file ) = 0;

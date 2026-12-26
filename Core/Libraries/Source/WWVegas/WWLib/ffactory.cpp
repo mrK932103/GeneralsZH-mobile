@@ -34,6 +34,11 @@
  * - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - */
 
 #include	"ffactory.h"
+
+static thread_local StringClass s_fileFactorySource;
+const StringClass& FileFactoryClass::GetCurrentSource() { return s_fileFactorySource; }
+FileFactoryClass::ScopedSource::ScopedSource(const char* sourceId) : m_previousSource(s_fileFactorySource) { s_fileFactorySource = sourceId ? sourceId : ""; }
+FileFactoryClass::ScopedSource::~ScopedSource() { s_fileFactorySource = m_previousSource; }
 #include "RAWFILE.h"
 #include "bufffile.h"
 #include "realcrc.h"

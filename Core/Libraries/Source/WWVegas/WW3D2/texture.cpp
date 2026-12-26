@@ -357,6 +357,7 @@ bool TextureBaseClass::Is_Missing_Texture()
 void TextureBaseClass::Set_Texture_Name(const char * name)
 {
 	Name=name;
+	if (CacheKey.Is_Empty()) CacheKey=Name;
 }
 
 
@@ -737,13 +738,15 @@ TextureClass::TextureClass
 	MipCountType mip_level_count,
 	WW3DFormat texture_format,
 	bool allow_compression,
-	bool allow_reduction
+	bool allow_reduction,
+	const char* source_id
 )
 :	TextureBaseClass(0, 0, mip_level_count),
 	Filter(mip_level_count),
 	TextureFormat(texture_format)
 {
 	IsCompressionAllowed=allow_compression;
+	Set_Source_Id(source_id);
 	InactivationTime=DEFAULT_INACTIVATION_TIME;		// Default inactivation time 30 seconds
 	IsReducible=allow_reduction;
 

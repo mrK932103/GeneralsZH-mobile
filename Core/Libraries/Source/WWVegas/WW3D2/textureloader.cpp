@@ -994,6 +994,7 @@ void TextureLoader::Begin_Load_And_Queue(TextureLoadTaskClass *task)
 
 void TextureLoader::Load_Thumbnail(TextureBaseClass *tc)
 {
+	FileFactoryClass::ScopedSource sourceScope(tc->Get_Source_Id().str());
 	// All D3D operations must run from main thread
 	WWASSERT(Is_DX8_Thread());
 
@@ -1231,6 +1232,7 @@ void TextureLoadTaskClass::Deinit()
 
 bool TextureLoadTaskClass::Begin_Load()
 {
+	FileFactoryClass::ScopedSource sourceScope(Texture->Get_Source_Id().str());
 	WWASSERT(TextureLoader::Is_DX8_Thread());
 
 	bool loaded = false;
@@ -1268,6 +1270,7 @@ bool TextureLoadTaskClass::Begin_Load()
 // ----------------------------------------------------------------------------
 bool TextureLoadTaskClass::Load()
 {
+	FileFactoryClass::ScopedSource sourceScope(Texture->Get_Source_Id().str());
 	WWMEMLOG(MEM_TEXTURE);
 	WWASSERT(Peek_D3D_Texture());
 
@@ -1302,6 +1305,7 @@ void TextureLoadTaskClass::End_Load()
 
 void TextureLoadTaskClass::Finish_Load()
 {
+	FileFactoryClass::ScopedSource sourceScope(Texture->Get_Source_Id().str());
 	switch (State) {
 		// NOTE: fall-through below is intentional.
 

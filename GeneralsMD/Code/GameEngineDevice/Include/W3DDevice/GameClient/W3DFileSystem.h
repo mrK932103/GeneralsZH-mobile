@@ -93,7 +93,7 @@ public:
 		explicit ScopedSource(const AsciiString& sourceId);
 		~ScopedSource();
 	private:
-		AsciiString m_previousSource;
+		FileFactoryClass::ScopedSource m_scope;
 		ScopedSource(const ScopedSource&) = delete;
 		ScopedSource& operator=(const ScopedSource&) = delete;
 	};
@@ -105,8 +105,6 @@ public:
 	virtual void Return_File( FileClass *file ) override;
 
 private:
-	static thread_local AsciiString s_currentSource;
-
 	static void reprioritizeTexturesBySize();
 	static void reprioritizeTexturesBySize(ArchivedDirectoryInfo& dirInfo);
 };

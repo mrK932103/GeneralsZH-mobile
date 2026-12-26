@@ -522,17 +522,13 @@ void GameFileClass::Close()
 // W3DFileSystem Class ////////////////////////////////////////////////////////////////////////////
 ///////////////////////////////////////////////////////////////////////////////////////////////////
 W3DFileSystem *TheW3DFileSystem = nullptr;
-thread_local AsciiString W3DFileSystem::s_currentSource;
-
 W3DFileSystem::ScopedSource::ScopedSource(const AsciiString& sourceId)
-	: m_previousSource(W3DFileSystem::s_currentSource)
+	: m_scope(sourceId.str())
 {
-	W3DFileSystem::s_currentSource = sourceId;
 }
 
 W3DFileSystem::ScopedSource::~ScopedSource()
 {
-	W3DFileSystem::s_currentSource = m_previousSource;
 }
 
 //-------------------------------------------------------------------------------------------------
@@ -562,7 +558,7 @@ W3DFileSystem::~W3DFileSystem()
 //-------------------------------------------------------------------------------------------------
 FileClass * W3DFileSystem::Get_File( char const *filename )
 {
-	return NEW GameFileClass( filename, s_currentSource );	// poolify
+	return NEW GameFileClass( filename, AsciiString(FileFactoryClass::GetCurrentSource().str()) );	// poolify
 }
 
 //-------------------------------------------------------------------------------------------------

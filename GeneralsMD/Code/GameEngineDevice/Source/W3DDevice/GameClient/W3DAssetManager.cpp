@@ -70,6 +70,12 @@
 #include "Common/GameCommon.h"
 
 
+static StringClass makeSourceTextureCacheKey(const StringClass& sourceId, const StringClass& name)
+{
+	if (sourceId.Is_Empty()) return name;
+	StringClass key(sourceId); key += "::"; key += name; return key;
+}
+
 //---------------------------------------------------------------------
 // Constants
 //---------------------------------------------------------------------
@@ -165,19 +171,25 @@ TextureClass *	W3DAssetManager::Get_Texture
 		bool allow_reduction
 	)
 {
-	//Just call the base implementation after adjusting reduction to deal
-	//with our special types.
-
-	if (filename && *filename && _strnicmp(filename,"ZHC",3) == 0)
-		allow_reduction = false;	//don't allow reduction on our infantry textures.
-
-	return WW3DAssetManager::Get_Texture(	filename,
-		mip_level_count,
-		texture_format,
-		allow_compression,
-		type,
-		allow_reduction
-	);
+	if (!filename || !*filename) return nullptr;
+	if (_strnicmp(filename, "ZHC", 3) == 0) allow_reduction = false;
+	StringClass lowerCaseName(filename, true);
+	_strlwr(lowerCaseName.Peek_Buffer());
+	const StringClass& sourceId = FileFactoryClass::GetCurrentSource();
+	StringClass cacheKey = makeSourceTextureCacheKey(sourceId, lowerCaseName);
+	TextureClass* tex = TextureHash.Get(cacheKey);
+	if (tex && tex->Is_Initialized() && texture_format != WW3D_FORMAT_UNKNOWN)
+		WWASSERT_PRINT(tex->Get_Texture_Format() == texture_format, ("Texture %s has already been loaded with different format", filename));
+	if (!tex)
+	{
+		if (type != TextureBaseClass::TEX_REGULAR)
+			return WW3DAssetManager::Get_Texture(filename, mip_level_count, texture_format, allow_compression, type, allow_reduction);
+		tex = NEW_REF(TextureClass, (lowerCaseName, nullptr, mip_level_count, texture_format, allow_compression, allow_reduction, sourceId.str()));
+		tex->Set_Cache_Key(cacheKey);
+		TextureHash.Insert(cacheKey, tex);
+	}
+	tex->Add_Ref();
+	return tex;
 }
 
 #if 0	//this function is obsolete in latest C&C3 drop.  Use the one above.
@@ -214,7 +226,7 @@ TextureClass *W3DAssetManager::Get_Texture(
 	/*
 	** See if the texture has already been loaded.
 	*/
-	TextureClass* tex = TextureHash.Get(lower_case_name);
+	TextureClass* tex = TextureHash.Get(makeSourceTextureCacheKey(FileFactoryClass::GetCurrentSource(), StringClass(lower_case_name)));
 	if (tex && texture_format != WW3D_FORMAT_UNKNOWN)
 	{
 		WWASSERT_PRINT(tex->Get_Texture_Format() == texture_format, ("Texture %s has already been loaded with different format",filename));
@@ -371,7 +383,7 @@ TextureClass * W3DAssetManager::Find_Texture(const char * name, const int color)
 	Munge_Texture_Name(newname, ARRAY_SIZE(newname), name, color);
 
 	// see if we have a cached copy
-	TextureClass *newtex = TextureHash.Get(newname);
+	TextureClass *newtex = TextureHash.Get(makeSourceTextureCacheKey(FileFactoryClass::GetCurrentSource(), StringClass(newname)));
 	if (newtex) {
 		newtex->Add_Ref();
 	}
@@ -689,7 +701,9 @@ TextureClass * W3DAssetManager::Recolor_Texture_One_Time(TextureClass *texture, 
 	Munge_Texture_Name(newname, ARRAY_SIZE(newname), name, color);
 	newtex->Set_Texture_Name(newname);
 
-	TextureHash.Insert(newtex->Get_Texture_Name(), newtex);
+	newtex->Set_Source_Id(texture->Get_Source_Id().str());
+	newtex->Set_Cache_Key(makeSourceTextureCacheKey(texture->Get_Source_Id(), StringClass(newtex->Get_Texture_Name())));
+	TextureHash.Insert(newtex->Get_Cache_Key(), newtex);
 	newtex->Add_Ref();
 
 	REF_PTR_RELEASE(oldsurf);
@@ -1209,7 +1223,7 @@ void W3DAssetManager::Report_Used_Textures()
 	/*		temp_textures[count++]=tex;
 			if (count==256) {
 				for (unsigned i=0;i<256;++i) {
-					TextureHash.Remove(temp_textures[i]->Get_Texture_Name());
+					TextureHash.Remove(temp_textures[i]->Get_Cache_Key());
 					temp_textures[i]->Release_Ref();
 				}
 				count=0;
@@ -1223,7 +1237,7 @@ void W3DAssetManager::Report_Used_Textures()
 		}
 	}
 /*	for (unsigned i=0;i<count;++i) {
-		TextureHash.Remove(temp_textures[i]->Get_Texture_Name());
+		TextureHash.Remove(temp_textures[i]->Get_Cache_Key());
 		temp_textures[i]->Release_Ref();
 	}*/
 }
@@ -1455,10 +1469,10 @@ TextureClass * W3DAssetManager::Get_Texture_With_HSV_Shift(const char * filename
 			char lower_case_name[255];
 			strlcpy(lower_case_name, filename, ARRAY_SIZE(lower_case_name));
 			_strlwr(lower_case_name);
-			TextureClass *oldtex = TextureHash.Get(lower_case_name);
+			TextureClass *oldtex = TextureHash.Get(makeSourceTextureCacheKey(FileFactoryClass::GetCurrentSource(), StringClass(lower_case_name)));
 			if (!oldtex) {
 				oldtex = NEW_REF(TextureClass,(lower_case_name, nullptr, mip_level_count));
-				TextureHash.Insert(oldtex->Get_Texture_Name(), oldtex);
+				TextureHash.Insert(oldtex->Get_Cache_Key(), oldtex);
 			}
 
 			newtex = Recolor_Texture_One_Time(oldtex, hsv_shift);
@@ -1563,7 +1577,9 @@ TextureClass * W3DAssetManager::Recolor_Texture_One_Time(TextureClass *texture, 
 	Munge_Texture_Name(newname, name, hsv_shift);
 	newtex->Set_Texture_Name(newname);
 
-	TextureHash.Insert(newtex->Get_Texture_Name(), newtex);
+	newtex->Set_Source_Id(texture->Get_Source_Id().str());
+	newtex->Set_Cache_Key(makeSourceTextureCacheKey(texture->Get_Source_Id(), StringClass(newtex->Get_Texture_Name())));
+	TextureHash.Insert(newtex->Get_Cache_Key(), newtex);
 	newtex->Add_Ref();
 
 	REF_PTR_RELEASE(oldsurf);
@@ -1578,7 +1594,7 @@ TextureClass * W3DAssetManager::Find_Texture(const char * name, const Vector3 &h
 	Munge_Texture_Name(newname, name, hsv_shift);
 
 	// see if we have a cached copy
-	TextureClass *newtex = TextureHash.Get(newname);
+	TextureClass *newtex = TextureHash.Get(makeSourceTextureCacheKey(FileFactoryClass::GetCurrentSource(), StringClass(newname)));
 	if (newtex) {
 		newtex->Add_Ref();
 	}

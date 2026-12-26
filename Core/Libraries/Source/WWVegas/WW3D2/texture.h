@@ -103,6 +103,10 @@ public:
 	// Names
 	void	Set_Texture_Name(const char * name);
 	void	Set_Full_Path(const char * path)			{ FullPath = path; }
+	void	Set_Source_Id(const char* sourceId) { SourceId = sourceId ? sourceId : ""; }
+	const StringClass& Get_Source_Id() const { return SourceId; }
+	void	Set_Cache_Key(const StringClass& cacheKey) { CacheKey = cacheKey; }
+	const StringClass& Get_Cache_Key() const { return CacheKey.Is_Empty() ? Name : CacheKey; }
 	const StringClass& Get_Texture_Name() const		{ return Name; }
 	const StringClass& Get_Full_Path() const			{ if (FullPath.Is_Empty ()) return Name; return FullPath; }
 
@@ -235,6 +239,8 @@ private:
 	// Name
 	StringClass Name;
 	StringClass	FullPath;
+	StringClass	SourceId;
+	StringClass	CacheKey;
 
 	// Unique id
 	unsigned texture_id;
@@ -290,7 +296,8 @@ public:
 		MipCountType mip_level_count=MIP_LEVELS_ALL,
 		WW3DFormat texture_format=WW3D_FORMAT_UNKNOWN,
 		bool allow_compression=true,
-		bool allow_reduction=true
+		bool allow_reduction=true,
+		const char* source_id=nullptr
 	);
 
 	// Create texture from a surface.
