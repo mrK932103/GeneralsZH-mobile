@@ -139,3 +139,16 @@ Additional files changed:
 - `GeneralsMD/Code/GameEngine/Source/GameNetwork/GUIUtil.cpp`
 
 The LAN/GameSpy textual slot protocol still transmits numeric faction indices only and relies on identical deterministic mod selection/order across peers. Mod-owned map Skirmish-side dictionaries also still need end-to-end verification that their optional `playerFusionSource` is populated before AI side matching.
+
+
+## Follow-up audit — lobby protocol and source-dependent runtime references
+
+The original lobby-to-player source-loss gap has been addressed in the current branch. `GameSlot` stores current and original source IDs; Skirmish snapshot versions serialize them; the LAN/GameSpy textual GameInfo protocol now adds an optional percent-encoded `FS=` slot-source extension after the legacy `S=` slot list. Parsing the old format leaves source IDs empty, preserving base-game legacy behavior. `GameLogic::startNewGame` writes the stable source to the player Dict under the declared `playerFusionSource` key. The same key is used by `Player::initFromDict` and `SidesList::addPlayerByTemplate`.
+
+Skirmish script matching now prefers the selected source's own side template and permits a source-less base-map side as a generic fallback for a mod-owned faction. A side explicitly tagged to a different mod is not accepted as a fallback.
+
+Upgrade audit findings: source-owned UpgradeTemplate copies receive unique mask bits; the default/template clone path is source-aware; Player snapshot v9 serializes upgrade source IDs; INI upgrade references and GrantUpgradeCreate are source-aware; Object grant-upgrade and UpgradeDie runtime paths now resolve through the owning ThingTemplate/producer source. SpecialPower INI references were already source-aware, but ordinary non-override Fusion SpecialPower creation failed to tag the new template and used only the base DefaultSpecialPower. This is corrected: the default lookup is source-aware and the created template receives its source ID.
+
+Recent implementation commits include `a2a5f30ca90b547f29f07e6abff31d2bac9564f8`, `d8777ef3a10e5776e8f5060fac20c73585f69b53`, `f83cc0c6013124936815ac2ecb3a3fef6b567425`, `eb614174bcc3b4cd7871e4e841323c7cd28ffbf8`, and `85361bd1ca6b5405f961d46430d4fdb1bf073f7d`.
+
+Remaining: inspect all multiplayer packet paths and packet-size bounds; validate source IDs and mod-load-plan agreement across peers; verify source tags on mod-owned map/Skirmish script dictionaries; inspect every remaining upgrade grant path and SpecialPower creation path. Native/Android builds, lockstep tests, duplicate-name cross-mod tests, and mixed-mod gameplay remain unverified.
