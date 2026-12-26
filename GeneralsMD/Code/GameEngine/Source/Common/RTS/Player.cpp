@@ -783,7 +783,7 @@ void Player::deletePlayerAI()
 void Player::initFromDict(const Dict* d)
 {
 	AsciiString tmplname = d->getAsciiString(TheKey_playerFaction);
-	AsciiString factionSourceId = d->getAsciiString(NAMEKEY("playerFusionSource"));
+	AsciiString factionSourceId = d->getAsciiString(TheKey_playerFusionSource);
 	const PlayerTemplate* pt = ThePlayerTemplateStore->findPlayerTemplate(NAMEKEY(tmplname), factionSourceId, TRUE);
 	const AsciiString playerFusionSourceId = pt ? pt->getFusionSourceId() : factionSourceId;
 	DEBUG_ASSERTCRASH(pt != nullptr, ("PlayerTemplate %s not found -- this is an obsolete map (please open and resave in WB)",tmplname.str()));
@@ -809,7 +809,7 @@ void Player::initFromDict(const Dict* d)
 		{
 			const Dict* skirmishDict = TheSidesList->getSkirmishSideInfo(spIdx)->getDict();
 			AsciiString spTemplateName = skirmishDict->getAsciiString(TheKey_playerFaction);
-			AsciiString spSourceId = skirmishDict->getAsciiString(NAMEKEY("playerFusionSource"));
+			AsciiString spSourceId = skirmishDict->getAsciiString(TheKey_playerFusionSource);
 			const PlayerTemplate* spt = ThePlayerTemplateStore->findPlayerTemplate(NAMEKEY(spTemplateName), spSourceId, TRUE);
 			if (spt && spt->getFusionSourceId().compareNoCase(playerFusionSourceId) == 0 && spt->getSide() == getSide())
 			{
@@ -840,7 +840,7 @@ void Player::initFromDict(const Dict* d)
 			for (i=0; i<TheSidesList->getNumSkirmishSides(); i++) {
 				const Dict* skirmishDict = TheSidesList->getSkirmishSideInfo(i)->getDict();
 				AsciiString templateName = skirmishDict->getAsciiString(TheKey_playerFaction);
-				AsciiString sourceId = skirmishDict->getAsciiString(NAMEKEY("playerFusionSource"));
+				AsciiString sourceId = skirmishDict->getAsciiString(TheKey_playerFusionSource);
 				pt = ThePlayerTemplateStore->findPlayerTemplate(NAMEKEY(templateName), sourceId, TRUE);
 				if (pt && pt->getFusionSourceId().compareNoCase(playerFusionSourceId) == 0 && pt->getSide() == mySide) {
 					qualTemplatePlayerName.format("%s%d", TheSidesList->getSkirmishSideInfo(i)->getDict()->getAsciiString(TheKey_playerName).str(), m_mpStartIndex);
@@ -888,7 +888,7 @@ void Player::initFromDict(const Dict* d)
 		for (skirmishNdx=0; skirmishNdx<TheSidesList->getNumSkirmishSides(); skirmishNdx++) {
 			const Dict* skirmishDict = TheSidesList->getSkirmishSideInfo(skirmishNdx)->getDict();
 			AsciiString templateName = skirmishDict->getAsciiString(TheKey_playerFaction);
-			AsciiString sourceId = skirmishDict->getAsciiString(NAMEKEY("playerFusionSource"));
+			AsciiString sourceId = skirmishDict->getAsciiString(TheKey_playerFusionSource);
 			pt = ThePlayerTemplateStore->findPlayerTemplate(NAMEKEY(templateName), sourceId, TRUE);
 			if (pt && pt->getFusionSourceId().compareNoCase(playerFusionSourceId) == 0 && pt->getSide() == mySide) {
 				qualTemplatePlayerName.format("%s%d", TheSidesList->getSkirmishSideInfo(skirmishNdx)->getDict()->getAsciiString(TheKey_playerName).str(), m_mpStartIndex);
