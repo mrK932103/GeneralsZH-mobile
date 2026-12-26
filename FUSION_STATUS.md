@@ -2,6 +2,17 @@
 
 Last updated: 2026-12-26
 
+### Remaining ControlBar source lookups (2026-12-26)
+
+The source-qualified CommandSet fixes exposed three more hard-coded command-button lookups in object-specific UI paths. The under-construction cancel button now resolves against the selected object's ThingTemplate source. Build-queue cancel-unit and cancel-upgrade buttons now resolve against the producer's source on each call instead of being process-wide static pointers; this avoids permanently binding the queue UI to whichever mod happened to populate it first. The generic base-game shell buttons remain intentionally unqualified.
+
+Files changed:
+- `Core/GameEngine/Source/GameClient/GUI/ControlBar/ControlBarUnderConstruction.cpp`
+- `Core/GameEngine/Source/GameClient/GUI/ControlBar/ControlBarCommand.cpp`
+
+The audit also confirmed that `CommandSet::parseCommandButton` already resolves each button name using its owning CommandSet's source ID, and that normal and multi-select command-set lookups now pass the owning object's source. Source inspection only; no native/Android build or mixed-mod UI test has been run. Other command consumers outside these audited ControlBar paths remain to be checked.
+
+
 ### CommandSet caller source-context fix (2026-12-26)
 
 The source-qualified CommandSet registry and parser were already present, but two live UI paths still looked up an object's CommandSet by name only: normal command-bar population and multi-selection common-command calculation. Both now pass the owning object's ThingTemplate source ID. The three purchase-science rank CommandSet lookups in normal command population also now pass the active PlayerTemplate source ID, matching the source-aware lookups already used by the science panel and special-power shortcut panel. This prevents a same-named CommandSet from a different selected mod being selected by global list order in these paths. Base-game-only utility buttons continue to use the unqualified overload intentionally.
@@ -102,7 +113,7 @@ A buildable APK alone is not acceptance. Completion requires a successful Androi
 - Working branch: `claude/generals-mod-fusion`
 - Pull request: https://github.com/mrK932103/GeneralsZH-mobile/pull/1
 - PR status at last known check: open draft; not merged.
-- Latest native runtime code commit at this status update: `dcf39953715cbc43687eb45be6903e6f4f23ea4a` (includes separate audio event lookup and resolved-definition ownership for Android/OpenAL, plus the source-isolated animated-sound registry and W3D/HAnim source-isolation changes; native build and mixed-mod gameplay remain unverified).
+- Latest native runtime code commit at this status update: `d39bef14b6a97d956dcb01a643cf594a83fa09a0` (includes separate audio event lookup and resolved-definition ownership for Android/OpenAL, plus the source-isolated animated-sound registry and W3D/HAnim source-isolation changes; native build and mixed-mod gameplay remain unverified).
 
 ## Latest continuation — Locomotor source registry
 
