@@ -269,8 +269,8 @@ ALuint OpenALAudioFileCache::getBufferForFile(const OpenFileInfo &fileInfo)
 	AsciiString cacheKey = strToFind;
 	FileInstance sourceInstance = 0;
 	Bool sourceQualified = FALSE;
-	if (eventToOpenFrom && eventToOpenFrom->getFusionSourceId().isNotEmpty()) {
-		const AsciiString sourceId = eventToOpenFrom->getFusionSourceId();
+	if (eventToOpenFrom && eventToOpenFrom->getAudioDefinitionSourceId().isNotEmpty()) {
+		const AsciiString sourceId = eventToOpenFrom->getAudioDefinitionSourceId();
 		const std::string source(sourceId.str());
 		const std::string::size_type separator = source.find('!');
 		if (separator == std::string::npos || separator == 0) {

@@ -1037,12 +1037,10 @@ Bool AudioManager::isMusicAlreadyLoaded() const
 
 		foundMusicDefinition = TRUE;
 		AudioEventRTS aud;
-		aud.setAudioEventInfo(eventInfo);
-		// Keep filename generation in the same source namespace as the
-		// availability check below. In particular, Fusion events must not
-		// run the legacy global localization probe, which can select a
-		// same-named localized track from a different mod.
+		// setFusionSourceId invalidates any cached definition, so establish
+		// the event namespace before attaching the resolved definition.
 		aud.setFusionSourceId(eventInfo->m_fusionSourceId);
+		aud.setAudioEventInfo(eventInfo);
 		aud.generateFilename();
 		const AsciiString filename = aud.getFilename();
 		const AsciiString sourceId = eventInfo->m_fusionSourceId;

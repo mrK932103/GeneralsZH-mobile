@@ -220,6 +220,7 @@ AudioEventRTS::AudioEventRTS( const AudioEventRTS& right )
 	m_killThisHandle			= right.m_killThisHandle;
 	m_eventName						= right.m_eventName;
 	m_fusionSourceId		= right.m_fusionSourceId;
+	m_audioDefinitionSourceId = right.m_audioDefinitionSourceId;
 	m_priority						= right.m_priority;
 	m_volume							= right.m_volume;
 	m_timeOfDay						= right.m_timeOfDay;
@@ -262,6 +263,7 @@ AudioEventRTS& AudioEventRTS::operator=( const AudioEventRTS& right )
 	m_killThisHandle			= right.m_killThisHandle;
 	m_eventName						= right.m_eventName;
 	m_fusionSourceId		= right.m_fusionSourceId;
+	m_audioDefinitionSourceId = right.m_audioDefinitionSourceId;
 	m_priority						= right.m_priority;
 	m_volume							= right.m_volume;
 	m_timeOfDay						= right.m_timeOfDay;
@@ -519,6 +521,13 @@ Bool AudioEventRTS::hasMoreLoops() const
 void AudioEventRTS::setAudioEventInfo( const AudioEventInfo *eventInfo ) const
 {
 	m_eventInfo = eventInfo;
+	if (eventInfo) {
+		// A mod event may resolve to a base-game definition. Track the
+		// definition owner separately from the event's lookup namespace.
+		m_audioDefinitionSourceId = eventInfo->m_fusionSourceId;
+	} else {
+		m_audioDefinitionSourceId.clear();
+	}
 }
 
 //-------------------------------------------------------------------------------------------------
@@ -529,7 +538,7 @@ const AudioEventInfo *AudioEventRTS::getAudioEventInfo() const
 		// define the same audio event name with different sound lists.
 		// Never reuse cached metadata owned by another source.
 		if (m_eventInfo->m_audioName == m_eventName
-			&& m_eventInfo->m_fusionSourceId == m_fusionSourceId) {
+			&& m_eventInfo->m_fusionSourceId == m_audioDefinitionSourceId) {
 			return m_eventInfo;
 		} else {
 			m_eventInfo = nullptr;
@@ -807,7 +816,7 @@ void AudioEventRTS::adjustForLocalization(AsciiString &strToAdjust)
 	// different mod when two archives contain the same relative path.
 	// Keep the source event's non-localized path until the archive layer can
 	// resolve localized files by FusionSourceId as well.
-	if (m_fusionSourceId.isNotEmpty()) {
+	if (m_audioDefinitionSourceId.isNotEmpty()) {
 		return;
 	}
 

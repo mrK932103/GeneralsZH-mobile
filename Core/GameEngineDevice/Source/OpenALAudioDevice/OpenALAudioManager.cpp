@@ -877,7 +877,7 @@ void OpenALAudioManager::playAudioEvent(AudioEventRTS* event)
 		}
 
 		File* file = nullptr;
-		const AsciiString sourceId = event->getFusionSourceId();
+		const AsciiString sourceId = event->getAudioDefinitionSourceId();
 		if (sourceId.isNotEmpty()) {
 			const std::string source(sourceId.str());
 			const std::string::size_type separator = source.find('!');

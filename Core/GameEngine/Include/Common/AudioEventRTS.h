@@ -74,8 +74,9 @@ public:
 
 	void setEventName( AsciiString name );
 	const AsciiString& getEventName() const { return m_eventName; }
-	void setFusionSourceId(const AsciiString& sourceId) { m_fusionSourceId = sourceId; m_eventInfo = nullptr; }
+	void setFusionSourceId(const AsciiString& sourceId) { m_fusionSourceId = sourceId; m_eventInfo = nullptr; m_audioDefinitionSourceId.clear(); }
 	const AsciiString& getFusionSourceId() const { return m_fusionSourceId; }
+	const AsciiString& getAudioDefinitionSourceId() const { return m_audioDefinitionSourceId; }
 
 	// generateFilename is separate from generatePlayInfo because generatePlayInfo should only be called once
 	// per triggered event. generateFilename will be called once per loop, or once to get each filename if 'all' is
@@ -170,6 +171,7 @@ protected:
 
 	AsciiString m_eventName;				///< This should correspond with an entry in Dialog.ini, Speech.ini, or Audio.ini
 	AsciiString m_fusionSourceId;	///< Source namespace for Fusion-owned audio events
+	mutable AsciiString m_audioDefinitionSourceId;	///< Source that owns the resolved AudioEventInfo and its files
 	AsciiString m_attackName;				///< This is the filename that should be used during the attack.
 	AsciiString m_decayName;				///< This is the filename that should be used during the decay.
 
