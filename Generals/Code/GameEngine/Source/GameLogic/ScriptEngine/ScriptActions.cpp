@@ -4926,23 +4926,48 @@ void ScriptActions::doMoveUnitTowardsNearest( const AsciiString& unitName, const
 		return;
 	}
 
-	const ThingTemplate *templ = TheThingFactory->findTemplate(objectType, obj->getControllingPlayer() && obj->getControllingPlayer()->getFusionSourceId().isNotEmpty() ? obj->getControllingPlayer()->getFusionSourceId() : (obj->getTemplate() ? obj->getTemplate()->getFusionSourceId() : AsciiString::TheEmptyString), FALSE);
-	if (!templ) {
-		return;
-	}
+	const AsciiString sourceId = obj->getControllingPlayer() && obj->getControllingPlayer()->getFusionSourceId().isNotEmpty()
+		? obj->getControllingPlayer()->getFusionSourceId()
+		: (obj->getTemplate() ? obj->getTemplate()->getFusionSourceId() : AsciiString::TheEmptyString);
+	const ThingTemplate *templ = TheThingFactory->findTemplate(objectType, sourceId, FALSE);
 
 	PolygonTrigger *trig = TheScriptEngine->getQualifiedTriggerAreaByName(triggerName);
 	if (!trig) {
 		return;
 	}
 
-	PartitionFilterThing thingsToAccept(templ, true);
-	PartitionFilterPolygonTrigger acceptWithin(trig);
-	PartitionFilterSameMapStatus filterMapStatus(obj);
-
-	PartitionFilter *filters[] = { &thingsToAccept, &acceptWithin, &filterMapStatus, nullptr };
-
-	Object *dest = ThePartitionManager->getClosestObject(obj->getPosition(), REALLY_FAR, FROM_CENTER_2D, filters);
+	Object *dest = nullptr;
+	if (templ) {
+		PartitionFilterThing thingsToAccept(templ, true);
+		PartitionFilterPolygonTrigger acceptWithin(trig);
+		PartitionFilterSameMapStatus filterMapStatus(obj);
+		PartitionFilter *filters[] = { &thingsToAccept, &acceptWithin, &filterMapStatus, nullptr };
+		dest = ThePartitionManager->getClosestObject(obj->getPosition(), REALLY_FAR, FROM_CENTER_2D, filters);
+	} else {
+		// ObjectType names may refer to a source-owned list, not a ThingTemplate.
+		ObjectTypes *objectTypes = TheScriptEngine->getObjectTypes(objectType, sourceId);
+		if (!objectTypes) {
+			return;
+		}
+		PartitionFilterPolygonTrigger acceptWithin(trig);
+		PartitionFilterSameMapStatus filterMapStatus(obj);
+		Real closestDist = REALLY_FAR;
+		for (size_t typeIndex = 0; typeIndex < objectTypes->getListSize(); ++typeIndex) {
+			const AsciiString typeName = objectTypes->getNthInList(typeIndex);
+			const ThingTemplate *typeTemplate = TheThingFactory->findTemplate(typeName, sourceId);
+			if (!typeTemplate) {
+				continue;
+			}
+			PartitionFilterThing thingsToAccept(typeTemplate, true);
+			PartitionFilter *filters[] = { &thingsToAccept, &acceptWithin, &filterMapStatus, nullptr };
+			Real dist = REALLY_FAR;
+			Object *candidate = ThePartitionManager->getClosestObject(obj->getPosition(), REALLY_FAR, FROM_CENTER_2D, filters, &dist);
+			if (candidate && (!dest || dist < closestDist)) {
+				dest = candidate;
+				closestDist = dist;
+			}
+		}
+	}
 	if (!dest) {
 		return;
 	}
@@ -4961,8 +4986,10 @@ void ScriptActions::doMoveTeamTowardsNearest( const AsciiString& teamName, const
 		return;
 	}
 
-	const ThingTemplate *templ = TheThingFactory->findTemplate(objectType, team->getControllingPlayer() ? team->getControllingPlayer()->getFusionSourceId() : AsciiString::TheEmptyString, FALSE);
-	if (!templ) {
+	const AsciiString sourceId = team->getControllingPlayer() ? team->getControllingPlayer()->getFusionSourceId() : AsciiString::TheEmptyString;
+	const ThingTemplate *templ = TheThingFactory->findTemplate(objectType, sourceId, FALSE);
+	ObjectTypes *objectTypes = templ ? nullptr : TheScriptEngine->getObjectTypes(objectType, sourceId);
+	if (!templ && !objectTypes) {
 		return;
 	}
 
@@ -4971,8 +4998,7 @@ void ScriptActions::doMoveTeamTowardsNearest( const AsciiString& teamName, const
 		return;
 	}
 
-	for (DLINK_ITERATOR<Object> iter = team->iterate_TeamMemberList(); !iter.done(); iter.advance())
-	{
+	for (DLINK_ITERATOR<Object> iter = team->iterate_TeamMemberList(); !iter.done(); iter.advance()) {
 		Object *obj = iter.cur();
 		if (!obj) {
 			continue;
@@ -4982,15 +5008,35 @@ void ScriptActions::doMoveTeamTowardsNearest( const AsciiString& teamName, const
 			continue;
 		}
 
-		PartitionFilterThing thingsToAccept(templ, true);
-		PartitionFilterPolygonTrigger acceptWithin(trig);
-		PartitionFilterSameMapStatus filterMapStatus(obj);
-
-		PartitionFilter *filters[] = { &thingsToAccept, &acceptWithin, &filterMapStatus, nullptr };
-
-		Object *dest = ThePartitionManager->getClosestObject(obj->getPosition(), REALLY_FAR, FROM_CENTER_2D, filters);
+		Object *dest = nullptr;
+		if (templ) {
+			PartitionFilterThing thingsToAccept(templ, true);
+			PartitionFilterPolygonTrigger acceptWithin(trig);
+			PartitionFilterSameMapStatus filterMapStatus(obj);
+			PartitionFilter *filters[] = { &thingsToAccept, &acceptWithin, &filterMapStatus, nullptr };
+			dest = ThePartitionManager->getClosestObject(obj->getPosition(), REALLY_FAR, FROM_CENTER_2D, filters);
+		} else {
+			PartitionFilterPolygonTrigger acceptWithin(trig);
+			PartitionFilterSameMapStatus filterMapStatus(obj);
+			Real closestDist = REALLY_FAR;
+			for (size_t typeIndex = 0; typeIndex < objectTypes->getListSize(); ++typeIndex) {
+				const AsciiString typeName = objectTypes->getNthInList(typeIndex);
+				const ThingTemplate *typeTemplate = TheThingFactory->findTemplate(typeName, sourceId);
+				if (!typeTemplate) {
+					continue;
+				}
+				PartitionFilterThing thingsToAccept(typeTemplate, true);
+				PartitionFilter *filters[] = { &thingsToAccept, &acceptWithin, &filterMapStatus, nullptr };
+				Real dist = REALLY_FAR;
+				Object *candidate = ThePartitionManager->getClosestObject(obj->getPosition(), REALLY_FAR, FROM_CENTER_2D, filters, &dist);
+				if (candidate && (!dest || dist < closestDist)) {
+					dest = candidate;
+					closestDist = dist;
+				}
+			}
+		}
 		if (!dest) {
-			return;
+			continue;
 		}
 
 		ai->chooseLocomotorSet( LOCOMOTORSET_NORMAL );
