@@ -559,15 +559,10 @@ Player *AISkirmishPlayer::getAiEnemy()
 */
 void AISkirmishPlayer::buildAIBaseDefense(Bool flank)
 {
-	const AISideInfo *resInfo = TheAI->getAiData()->m_sideInfo;
+	const AISideInfo *resInfo = TheAI->findSideInfo(m_player->getSide(), m_player->getFusionSourceId());
 	AsciiString defenseTemplateName;
-	while (resInfo) {
-		if (resInfo->m_side == m_player->getSide() && resInfo->m_fusionSourceId == m_player->getFusionSourceId()) {
-			defenseTemplateName = resInfo->m_baseDefenseStructure1;
-			break;
-		}
-		resInfo = resInfo->m_next;
-	}
+	if (resInfo)
+		defenseTemplateName = resInfo->m_baseDefenseStructure1;
 	if (resInfo) {
 		buildAIBaseDefenseStructure(resInfo->m_baseDefenseStructure1, flank);
 	}
@@ -1075,16 +1070,12 @@ void AISkirmishPlayer::newMap()
 	/* Get our proper build list. */
 	AsciiString mySide = m_player->getSide();
 	DEBUG_LOG(("AI Player side is %s", mySide.str()));
-	const AISideBuildList *build = TheAI->getAiData()->m_sideBuildLists;
-	while (build) {
-		if (build->m_side == mySide && build->m_fusionSourceId == m_player->getFusionSourceId()) {
-			BuildListInfo *buildList = build->m_buildList->duplicate();
-			adjustBuildList(buildList); // adjust to  our start position.
-			m_player->setBuildList(buildList);
-			computeCenterAndRadiusOfBase(&m_baseCenter, &m_baseRadius);
-			break;
-		}
-		build = build->m_next;
+	const AISideBuildList *build = TheAI->findFactionBuildList(mySide, m_player->getFusionSourceId());
+	if (build) {
+		BuildListInfo *buildList = build->m_buildList->duplicate();
+		adjustBuildList(buildList); // adjust to our start position.
+		m_player->setBuildList(buildList);
+		computeCenterAndRadiusOfBase(&m_baseCenter, &m_baseRadius);
 	}
 	DEBUG_ASSERTLOG(build!=nullptr, ("Couldn't find build list for skirmish player."));
 
