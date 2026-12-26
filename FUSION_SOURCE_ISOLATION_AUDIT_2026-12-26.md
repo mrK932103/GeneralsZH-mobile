@@ -402,3 +402,13 @@ The next dependency audit found a real isolation bug in `LocomotorStore::parseLo
 Files changed: `Generals/Code/GameEngine/Include/Common/Overridable.h`, `GeneralsMD/Code/GameEngine/Include/Common/Overridable.h`, and both `GameLogic/Object/Locomotor.cpp` files.
 
 Verification: source-level review of the parser, source-qualified runtime lookup, `AIUpdateModuleData::parseLocomotorSet`, and LocomotorSet snapshot serialization in both engines. No build or in-game mixed-mod test has yet confirmed this change.
+
+
+### Armor and weapon projectile dependency cross-check
+
+After the Locomotor fix, checked the dependent unit/weapon paths in both Generals and GeneralsMD:
+
+- `ThingTemplate::parseArmorTemplateSet` parses `Armor` and `DamageFX` fields while the owning ThingTemplate INI source is active. `INI::parseArmorTemplate` resolves a same-source armor first and then permits only the base-game fallback; `ArmorStore::parseArmorDefinition` creates a distinct source-keyed armor definition rather than modifying the base map.
+- `AIUpdateModuleData::parseLocomotorSet` resolves each referenced locomotor with the owning INI source. After the parser fix above, a mod's explicit same-named definition is now source-local, while a mod that does not define one can still use the base locomotor.
+- `WeaponTemplate::resolveNames` resolves projectile ThingTemplates, fire/detonation OCLs, projectile exhaust ParticleSystems, projectile FXLists, and laser objects with the weapon's Fusion source ID and the documented base fallback. Weapon snapshots retain the source ID for restoration.
+- The corresponding source-aware paths are present in both engine trees. No further code changes were needed in Armor/Weapon dependency resolution in this pass.
