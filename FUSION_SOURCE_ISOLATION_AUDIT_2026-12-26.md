@@ -692,7 +692,7 @@ Verification: source-level call-chain inspection only. LAN lobby selection, Game
 
 ### Script lost-object counters are source-qualified (2026-12-26)
 
-The `PlayerLostObjectType` script condition cached previous counts per player but keyed them only by the supplied object-type/list name. Same-named lists from different mod sources could therefore share the previous-count baseline and trigger false lost-object results. `ScriptEngine` now has source-aware object-count accessors; source-owned counters use a length-prefixed `(source ID, name)` key, while base-source counters retain the legacy plain-name key. The condition passes the source ID carried by its resolved `ObjectTypes` list. Old saves with unqualified counter keys continue to load as base-source history, and mod queries may use that base history only as fallback.
+The `PlayerLostObjectType` script condition cached previous counts per player but keyed them only by the supplied object-type/list name. Same-named lists from different mod sources could therefore share the previous-count baseline and trigger false lost-object results. `ScriptEngine` now has source-aware object-count accessors; source-owned counters use a length-prefixed `(source ID, name)` key, while base-source counters retain the legacy plain-name key. The condition passes the source ID carried by its resolved `ObjectTypes` list. Old saves with unqualified counter keys continue to load as base-source history; source-owned lists do not borrow that baseline, preventing false transitions when names collide.
 
 Changed in both engine trees: `ScriptEngine.h`, `ScriptEngine.cpp`, and `ScriptConditions.cpp`.
 
