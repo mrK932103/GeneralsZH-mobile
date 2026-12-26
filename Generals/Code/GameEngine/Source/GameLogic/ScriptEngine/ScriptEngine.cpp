@@ -150,6 +150,7 @@ static const Int ATTACK_PRIORITY_DEFAULT = 1;
 AttackPriorityInfo::AttackPriorityInfo() :m_defaultPriority(ATTACK_PRIORITY_DEFAULT), m_priorityMap(nullptr)
 {
 	m_name.clear();
+	m_fusionSourceId.clear();
 }
 
 //-------------------------------------------------------------------------------------------------
@@ -208,14 +209,30 @@ void AttackPriorityInfo::dumpPriorityInfo()
 }
 #endif
 
+void AttackPriorityInfo::cloneFrom(const AttackPriorityInfo& source, const AsciiString& sourceId)
+{
+	reset();
+	m_name = source.m_name;
+	m_fusionSourceId = sourceId;
+	m_defaultPriority = source.m_defaultPriority;
+	if (source.m_priorityMap) {
+		for (AttackPriorityMap::const_iterator it = source.m_priorityMap->begin(); it != source.m_priorityMap->end(); ++it) {
+			const ThingTemplate *sourceTemplate = it->first;
+			const ThingTemplate *resolvedTemplate = TheThingFactory->findTemplate(sourceTemplate->getName(), sourceId);
+			setPriority(resolvedTemplate ? resolvedTemplate : sourceTemplate, it->second);
+		}
+	}
+}
+
 // ------------------------------------------------------------------------------------------------
 /** Reset to default state */
 // ------------------------------------------------------------------------------------------------
 void AttackPriorityInfo::reset()
 {
 
-	// clear name just to be clean
+	// clear name and source just to be clean
 	m_name.clear();
+	m_fusionSourceId.clear();
 
 	// go back to default priority
 	m_defaultPriority = ATTACK_PRIORITY_DEFAULT;
@@ -230,7 +247,21 @@ void AttackPriorityInfo::reset()
 // ------------------------------------------------------------------------------------------------
 void AttackPriorityInfo::crc( Xfer *xfer )
 {
-
+	xfer->xferAsciiString(&m_name);
+	xfer->xferAsciiString(&m_fusionSourceId);
+	xfer->xferInt(&m_defaultPriority);
+	UnsignedShort count = m_priorityMap ? static_cast<UnsignedShort>(m_priorityMap->size()) : 0;
+	xfer->xferUnsignedShort(&count);
+	if (m_priorityMap) {
+		for (AttackPriorityMap::const_iterator it = m_priorityMap->begin(); it != m_priorityMap->end(); ++it) {
+			AsciiString templateName = it->first->getName();
+			AsciiString templateSourceId = it->first->getFusionSourceId();
+			Int priority = it->second;
+			xfer->xferAsciiString(&templateName);
+			xfer->xferAsciiString(&templateSourceId);
+			xfer->xferInt(&priority);
+		}
+	}
 }
 
 // ------------------------------------------------------------------------------------------------
@@ -242,12 +273,16 @@ void AttackPriorityInfo::xfer( Xfer *xfer )
 {
 
 	// version
-	XferVersion currentVersion = 2;
+	XferVersion currentVersion = 3;
 	XferVersion version = currentVersion;
 	xfer->xferVersion( &version, currentVersion );
 
-	// name
+	// name and source namespace
 	xfer->xferAsciiString( &m_name );
+	if (version >= 3)
+		xfer->xferAsciiString(&m_fusionSourceId);
+	else
+		m_fusionSourceId.clear();
 
 	xfer->xferInt( &m_defaultPriority );
 
@@ -5850,21 +5885,31 @@ void ScriptEngine::setFlag( ScriptAction *pAction )
 //-------------------------------------------------------------------------------------------------
 /** Finds a named attack info.  Note - may return null. */
 //-------------------------------------------------------------------------------------------------
-AttackPriorityInfo * ScriptEngine::findAttackInfo(const AsciiString& name, Bool addIfNotFound)
+AttackPriorityInfo * ScriptEngine::findAttackInfo(const AsciiString& name, const AsciiString& sourceId, Bool addIfNotFound)
 {
 	// Note - m_attackPriorityInfo[0] is the default info, with an empty name.
-	Int i;
-	for (i=1; i<m_numAttackInfo; i++) {
-		if (m_attackPriorityInfo[i].getName() == name) {
-			return &m_attackPriorityInfo[i];
-		}
+	AttackPriorityInfo *baseFallback = nullptr;
+	for (Int i = 1; i < m_numAttackInfo; ++i) {
+		AttackPriorityInfo *info = &m_attackPriorityInfo[i];
+		if (info->getName() != name)
+			continue;
+		if (info->getFusionSourceId() == sourceId)
+			return info;
+		if (sourceId.isNotEmpty() && info->getFusionSourceId().isEmpty())
+			baseFallback = info;
 	}
-	if (addIfNotFound && m_numAttackInfo<MAX_ATTACK_PRIORITIES) {
-		m_attackPriorityInfo[m_numAttackInfo].friend_setName(name);
-		m_numAttackInfo++;
-		return &m_attackPriorityInfo[m_numAttackInfo-1];
+	if (!addIfNotFound)
+		return baseFallback;
+	if (m_numAttackInfo >= MAX_ATTACK_PRIORITIES)
+		return nullptr;
+	AttackPriorityInfo *newInfo = &m_attackPriorityInfo[m_numAttackInfo++];
+	if (baseFallback)
+		newInfo->cloneFrom(*baseFallback, sourceId);
+	else {
+		newInfo->reset();
+		newInfo->friend_setName(name, sourceId);
 	}
-	return nullptr;
+	return newInfo;
 }
 
 /// Attack priority stuff.
@@ -5881,14 +5926,10 @@ const AttackPriorityInfo *ScriptEngine::getDefaultAttackInfo()
 /** Returns the named attack info, if non-existent returns default attack priority info.
 		Never returns null. */
 //-------------------------------------------------------------------------------------------------
-const AttackPriorityInfo *ScriptEngine::getAttackInfo(const AsciiString& name)
+const AttackPriorityInfo *ScriptEngine::getAttackInfo(const AsciiString& name, const AsciiString& sourceId)
 {
-	Int i;
-	for (i=1; i<m_numAttackInfo; i++) {
-		if (m_attackPriorityInfo[i].getName() == name) {
-			return &m_attackPriorityInfo[i];
-		}
-	}
+	if (AttackPriorityInfo *info = const_cast<ScriptEngine*>(this)->findAttackInfo(name, sourceId, FALSE))
+		return info;
 	// Note - m_attackPriorityInfo[0] is the default info, with an empty name.
 	return &m_attackPriorityInfo[0];
 }
@@ -5916,7 +5957,7 @@ void ScriptEngine::setPriorityThing( ScriptAction *pAction )
 			AppendDebugMessage(pAction->getParameter(0)->getString(), false);
 			return;
 		}
-		AttackPriorityInfo *info = findAttackInfo(pAction->getParameter(0)->getString(), true);
+		AttackPriorityInfo *info = findAttackInfo(pAction->getParameter(0)->getString(), getCurrentFusionSourceId(), true);
 		if (info==nullptr) {
 			AppendDebugMessage("***Error allocating attack priority set - fix or raise limit. ***", false);
 			return;
@@ -5983,10 +6024,14 @@ void ScriptEngine::setPriorityKind( ScriptAction *pAction )
 	KindOfType kind = (KindOfType)pAction->getParameter(1)->getInt();
 	Int priority = pAction->getParameter(2)->getInt();
 	const ThingTemplate *tTemplate;
+	const AsciiString sourceId = getCurrentFusionSourceId();
 	for( tTemplate = TheThingFactory->firstTemplate();
 			 tTemplate;
 			 tTemplate = tTemplate->friend_getNextTemplate() )
 	{
+				 const AsciiString templateSourceId = tTemplate->getFusionSourceId();
+				 if (templateSourceId != sourceId && !(sourceId.isNotEmpty() && templateSourceId.isEmpty()))
+					 continue;
 				 if (tTemplate->isKindOf(kind)) {
 					 info->setPriority(tTemplate, priority);
 				 }
