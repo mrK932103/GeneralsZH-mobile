@@ -2911,6 +2911,8 @@ static Bool turretNamesDiffer(const ModelConditionInfo* a, const ModelConditionI
 void W3DModelDraw::setModelState(const ModelConditionInfo* newState)
 {
 	DEBUG_ASSERTCRASH(newState, ("invalid state in W3DModelDraw::setModelState"));
+	const ThingTemplate* sourceTemplate = getDrawable() ? getDrawable()->getTemplate() : nullptr;
+	W3DFileSystem::ScopedSource sourceScope(sourceTemplate ? sourceTemplate->getSourceId() : AsciiString());
 
 #ifdef DEBUG_OBJECT_ID_EXISTS
 	if (getDrawable() && getDrawable()->getObject() && getDrawable()->getObject()->getID() == TheObjectIDToDebug)
@@ -3023,8 +3025,6 @@ void W3DModelDraw::setModelState(const ModelConditionInfo* newState)
 		Matrix3D transform;
 		nukeCurrentRender(&transform);
 		Drawable* draw = getDrawable();
-		const ThingTemplate* tmplate = draw->getTemplate();
-		W3DFileSystem::ScopedSource sourceScope(tmplate ? tmplate->getSourceId() : AsciiString());
 
 		// create a new render object and set into drawable
 		if (newState->m_modelName.isEmpty())
