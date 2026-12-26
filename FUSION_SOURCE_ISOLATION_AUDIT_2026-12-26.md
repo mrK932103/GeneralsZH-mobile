@@ -72,3 +72,24 @@ Implementation consequence:
 5. Preserve old faction aliases only for legacy dictionaries that do not provide a source ID; a source-qualified lookup must not silently collapse a mod faction onto a base-game alias.
 
 No runtime code was changed in this audit step because the exact slot-to-side conversion and network serialization boundary must be modified together to avoid a UI-only implementation that still launches the wrong faction.
+
+
+## Implementation checkpoint — PlayerTemplate source namespace
+
+Committed on the Fusion branch after the audit:
+
+- `PlayerTemplate` now carries a `m_fusionSourceId` identity with accessors.
+- `PlayerTemplateStore` now has source-qualified lookup and source-qualified name-to-index lookup. Source-qualified lookup checks the exact source first and optionally falls back only to a base-game template; it never falls through to another Fusion mod. Legacy alias normalization remains confined to the old name-only/base-game path.
+- `parsePlayerTemplateDefinition` now reuses definitions only inside the current INI source namespace. A same-named faction from a different selected mod is stored as a separate template instead of mutating the first one.
+- Added optional `playerFactionSource` to player dictionaries.
+- `SidesList::addPlayerByTemplate` accepts an optional stable source ID and writes it into the generated side dictionary when supplied. Existing callers remain source-compatible through the default empty argument.
+- `Player::initFromDict` now resolves the selected faction using the dictionary source ID. All three skirmish-side matching paths (skirmish detection, civilian script lookup, and AI script lookup) now use each side's own source ID.
+
+### Remaining work in this path
+
+- The current Skirmish/LAN `GameSlot` still stores only a numeric PlayerTemplate index. The stable source ID must be added to the slot selection state and carried through network serialization/lockstep setup; a local index must not be treated as a synchronized identity.
+- The UI that builds the available faction list and the code that turns GameSlots into runtime Sides dictionaries still need to pass the selected template's source ID. The new SidesList overload is the injection point, but it is not yet wired to every lobby/start-game path.
+- Map-authored old dictionaries without `playerFactionSource` continue through legacy lookup. Source-qualified dictionaries resolve exact source first and base-game fallback second.
+- Source identity for multiplayer must be stable across peers (the selected Fusion source ID from the deterministic mod load plan), not a process-local ordinal.
+
+This checkpoint is source code only. Native/Android compilation and mixed-mod runtime tests remain outstanding.
