@@ -132,20 +132,6 @@ AsciiString PlayerTemplate::getStartingUnit( Int i ) const
 	return m_startingUnits[i];
 }
 
-// Production modifier keys include the owning mod namespace. The unit-separator
-// cannot occur in normal INI identifiers, avoiding collisions with same-named
-// build templates from another selected mod.
-static NameKeyType makeProductionModifierKey(const AsciiString& templateName, const AsciiString& sourceId)
-{
-	if (sourceId.isEmpty())
-		return NAMEKEY(templateName);
-
-	AsciiString qualifiedName = sourceId;
-	qualifiedName.concat('\x1f');
-	qualifiedName.concat(templateName);
-	return NAMEKEY(qualifiedName);
-}
-
 //-------------------------------------------------------------------------------------------------
 // This is is a Template, and a percent change to the cost of producing it.
 /*static*/ void PlayerTemplate::parseProductionCostChange( INI* ini, void *instance, void *store, const void* /*userData*/ )
@@ -153,7 +139,7 @@ static NameKeyType makeProductionModifierKey(const AsciiString& templateName, co
 	PlayerTemplate* self = (PlayerTemplate*)instance;
 
 	AsciiString buildTemplateName = ini->getNextToken();
-	NameKeyType buildTemplateKey = makeProductionModifierKey(buildTemplateName, ini->getSourceId());
+	NameKeyType buildTemplateKey = NAMEKEY(buildTemplateName);
 	Real percentChange = INI::scanPercentToReal(ini->getNextToken());
 
 	AsciiString sourceId = ini->getSourceId();
@@ -169,7 +155,7 @@ static NameKeyType makeProductionModifierKey(const AsciiString& templateName, co
 	PlayerTemplate* self = (PlayerTemplate*)instance;
 
 	AsciiString buildTemplateName = ini->getNextToken();
-	NameKeyType buildTemplateKey = makeProductionModifierKey(buildTemplateName, ini->getSourceId());
+	NameKeyType buildTemplateKey = NAMEKEY(buildTemplateName);
 	Real percentChange = INI::scanPercentToReal(ini->getNextToken());
 
 	AsciiString sourceId = ini->getSourceId();
@@ -186,7 +172,7 @@ static NameKeyType makeProductionModifierKey(const AsciiString& templateName, co
 
 	// Format is ThingTemplatename VeterancyName
 	AsciiString HACK = AsciiString(ini->getNextToken());
-	NameKeyType buildTemplateKey = makeProductionModifierKey(HACK, ini->getSourceId());
+	NameKeyType buildTemplateKey = NAMEKEY(HACK.str());
 
 	VeterancyLevel startLevel = (VeterancyLevel)INI::scanIndexList(ini->getNextToken(), TheVeterancyNames);
 	AsciiString sourceId = ini->getSourceId();
