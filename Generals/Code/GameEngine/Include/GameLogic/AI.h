@@ -231,6 +231,7 @@ public:
 
 	AISideBuildList *m_sideBuildLists;
 
+	AsciiString m_fusionSourceId;		///< Source namespace owning these global AI settings.
 	TAiData *m_next;
 } ;
 
@@ -282,6 +283,7 @@ public:
 
 	static void parseAiDataDefinition( INI* ini );
 	const TAiData *getAiData() {return m_aiData;}
+	const TAiData *getAiData(const AsciiString& sourceId) const;
 	const AISideInfo *findSideInfo(const AsciiString& side, const AsciiString& sourceId) const;
 	const AISideBuildList *findFactionBuildList(const AsciiString& side, const AsciiString& sourceId) const;
 
@@ -300,7 +302,7 @@ protected:
 	Pathfinder *m_pathfinder;							///< the pathfinding system
 	std::list<AIGroup *> m_groupList;			///< the list of AIGroups
 	TAiData *m_aiData;
-	void newOverride();
+	void newOverride(const AsciiString& sourceId);
 	void addSideInfo(AISideInfo *info);
 
 	UnsignedInt m_nextGroupID;
