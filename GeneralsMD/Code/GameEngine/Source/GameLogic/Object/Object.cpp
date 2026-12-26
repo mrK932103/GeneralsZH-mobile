@@ -353,7 +353,7 @@ Object::Object( const ThingTemplate *tt, const ObjectStatusMaskType &objectStatu
 	}
 
 	if (TheAI != nullptr
-			&& TheAI->getAiData()->m_enableRepulsors
+			&& TheAI->getAiDataForObject(this)->m_enableRepulsors
 			&& isKindOf(KINDOF_CAN_BE_REPULSED))
 	{
 		// if we can ever be a temporary-repulsor, make a repulsor helper. (srj)
