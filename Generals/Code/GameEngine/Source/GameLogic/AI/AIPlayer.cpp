@@ -3422,15 +3422,19 @@ void WorkOrder::xfer( Xfer *xfer )
 {
 
 	// version
-	XferVersion currentVersion = 1;
+	// Version 2 preserves the Fusion source namespace for queued AI work orders.
+	XferVersion currentVersion = 2;
 	XferVersion version = currentVersion;
 	xfer->xferVersion( &version, currentVersion );
 
 	// thing template
 	AsciiString thingTemplateName = m_thing ? m_thing->getName() : AsciiString::TheEmptyString;
+	AsciiString thingTemplateSourceId = m_thing ? m_thing->getSourceId() : AsciiString::TheEmptyString;
 	xfer->xferAsciiString( &thingTemplateName );
-	if( xfer->getXferMode() == XFER_LOAD )
-		m_thing = TheThingFactory->findTemplate(thingTemplateName, m_player->getFusionSourceId());
+	if (version >= 2)
+		xfer->xferAsciiString(&thingTemplateSourceId);
+	if (xfer->getXferMode() == XFER_LOAD)
+		m_thing = TheThingFactory->findTemplate(thingTemplateName, thingTemplateSourceId);
 
 	// factory id
 	xfer->xferObjectID( &m_factoryID );
