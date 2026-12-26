@@ -252,6 +252,7 @@ public:
 		 Set the attack priority name for a team.
 	*/
 	void setAttackPriorityName(AsciiString name);
+	void setAttackPriorityName(AsciiString name, const AsciiString& sourceId);
 
 	/**
 		return the player currently controlling this team (backtracking up if necessary)
@@ -629,8 +630,10 @@ public:
 	// Make a team less likely to be selected by the ai for building due to failure.
 	void decreaseAIPriorityForFailure() const;
 
-	void setAttackPriorityName(const AsciiString &name) { m_attackPriorityName = name;}
+	void setAttackPriorityName(const AsciiString &name) { m_attackPriorityName = name; m_attackPrioritySourceId.clear(); }
+	void setAttackPriorityName(const AsciiString &name, const AsciiString& sourceId) { m_attackPriorityName = name; m_attackPrioritySourceId = sourceId; }
 	AsciiString getAttackPriorityName() const { return m_attackPriorityName;}
+	const AsciiString& getAttackPrioritySourceId() const { return m_attackPrioritySourceId; }
 
 protected:
 
@@ -667,6 +670,7 @@ private:
 	TeamTemplateInfo			m_teamTemplate;						///< Team template info.
 
 	AsciiString						m_attackPriorityName;
+	AsciiString						m_attackPrioritySourceId;
 	// lists we own
 	/// @todo srj -- convert to non-DLINK list, after it is once again possible to test the change
 	MAKE_DLINK_HEAD(Team, TeamInstanceList)							///< the instances of this prototype
