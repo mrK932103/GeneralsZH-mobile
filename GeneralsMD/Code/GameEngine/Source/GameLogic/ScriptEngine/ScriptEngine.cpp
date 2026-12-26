@@ -6713,7 +6713,7 @@ void ScriptEngine::setPriorityThing( ScriptAction *pAction )
 				AppendDebugMessage(pAction->getParameter(0)->getString(), false);
 				return;
 			}
-			AttackPriorityInfo *info = findAttackInfo(pAction->getParameter(0)->getString(), true);
+			AttackPriorityInfo *info = findAttackInfo(pAction->getParameter(0)->getString(), getCurrentFusionSourceId(), true);
 			if (info==nullptr) {
 				AppendDebugMessage("***Error allocating attack priority set - fix or raise limit. ***", false);
 				return;
@@ -6741,7 +6741,7 @@ void ScriptEngine::setPriorityThing( ScriptAction *pAction )
 void ScriptEngine::setPriorityKind( ScriptAction *pAction )
 {
 	DEBUG_ASSERTCRASH(pAction->getNumParameters() >= 3, ("Not enough parameters."));
-	AttackPriorityInfo *info = findAttackInfo(pAction->getParameter(0)->getString(), true);
+	AttackPriorityInfo *info = findAttackInfo(pAction->getParameter(0)->getString(), getCurrentFusionSourceId(), true);
 	if (info==nullptr) {
 		AppendDebugMessage("***Error allocating attack priority set - fix or raise limit. ***", false);
 		return;
@@ -6769,7 +6769,7 @@ void ScriptEngine::setPriorityKind( ScriptAction *pAction )
 void ScriptEngine::setPriorityDefault( ScriptAction *pAction )
 {
 	DEBUG_ASSERTCRASH(pAction->getNumParameters() >= 2, ("Not enough parameters."));
-	AttackPriorityInfo *info = findAttackInfo(pAction->getParameter(0)->getString(), true);
+	AttackPriorityInfo *info = findAttackInfo(pAction->getParameter(0)->getString(), getCurrentFusionSourceId(), true);
 	if (info==nullptr) {
 		AppendDebugMessage("***Error allocating attack priority set - fix or raise limit. ***", false);
 		return;
