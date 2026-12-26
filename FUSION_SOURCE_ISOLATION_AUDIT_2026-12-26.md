@@ -766,3 +766,12 @@ A second pass found that two GeneralsMD team actions were looking up `ObjectType
 The script context resolver in both engine trees now prefers a non-empty source in this order: current player, calling object's controlling player, calling team's controlling player, then calling object's ThingTemplate. This avoids an empty neutral/base-player source masking the mod source of the active team or unit.
 
 Verification: source-level review of all `getObjectTypes` call sites in both engine trees. No native build or mixed-mod runtime test has been completed.
+
+
+### Team-scoped script target lists use the team faction source (2026-12-26)
+
+A final review of the GeneralsMD script-action paths corrected two team-scoped `ObjectTypes` list lookups. `doMoveTeamTowardsNearest` and `doTeamUseCommandButtonOnNearestObjectType` now resolve the list from the controlling team's faction source, not a local object variable. This is important for same-named lists and also removes a stale reference to an unrelated `obj` from the team command-button action. Unit-scoped `doMoveUnitTowardsNearest` continues to use its unit owner's source. The desktop Generals implementation uses direct ThingTemplate lookups for these paths and was already using the team source.
+
+Changed: `GeneralsMD/Code/GameEngine/Source/GameLogic/ScriptEngine/ScriptActions.cpp`.
+
+Verification: source-level scope and lookup inspection only. Native/Android build and runtime script tests remain outstanding.
