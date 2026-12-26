@@ -636,3 +636,8 @@ The receiver now rejects duplicate `FS=` entries for the same slot and source to
 ### Source-specific global AI settings
 
 Both desktop Generals and GeneralsMD now maintain per-Fusion-source `TAiData` snapshots. Each mod inherits its own previous AI definitions or base-game defaults, never another selected mod's last-loaded scalar tuning. Player AI, unit AI, guards, targeting/vision and group formation use the owning faction/unit source. SideInfo and SkirmishBuildList lookup now selects the corresponding source snapshot. Source identity participates in AI CRC. Source inspection is complete for the audited call sites; build, replay/CRC and mixed-mod runtime validation remain pending.
+
+
+### Script source lookup and priority snapshot parity
+
+Attack-priority snapshot format is now v2 and carries each ThingTemplate's Fusion source ID; v1 data remains readable. Script-driven priority assignment, cameo flashing and team target searches use the active player/object/team source instead of name-only cross-mod lookup. Desktop Generals team target lookup now matches GeneralsMD. Runtime script and save compatibility tests remain pending.
