@@ -5364,7 +5364,7 @@ void ScriptActions::doMoveTeamTowardsNearest( const AsciiString& teamName, const
 	else
 	{
 		//Find the closest object within the object template list.
-		ObjectTypes *objectTypes = TheScriptEngine->getObjectTypes(objectType, obj->getControllingPlayer() ? obj->getControllingPlayer()->getFusionSourceId() : (obj->getTemplate() ? obj->getTemplate()->getFusionSourceId() : AsciiString::TheEmptyString));
+		ObjectTypes *objectTypes = TheScriptEngine->getObjectTypes(objectType, team->getControllingPlayer() ? team->getControllingPlayer()->getFusionSourceId() : AsciiString::TheEmptyString);
 		if( objectTypes )
 		{
 			Real closestDist;
@@ -5884,7 +5884,7 @@ void ScriptActions::doTeamUseCommandButtonOnNearestObjectType( const AsciiString
 	}
 	else
 	{
-		ObjectTypes *objectTypes = TheScriptEngine->getObjectTypes(objectType, obj->getControllingPlayer() ? obj->getControllingPlayer()->getFusionSourceId() : (obj->getTemplate() ? obj->getTemplate()->getFusionSourceId() : AsciiString::TheEmptyString));
+		ObjectTypes *objectTypes = TheScriptEngine->getObjectTypes(objectType, team->getControllingPlayer() ? team->getControllingPlayer()->getFusionSourceId() : AsciiString::TheEmptyString);
 		if( objectTypes )
 		{
 			PartitionFilterPlayerAffiliation f1(team->getControllingPlayer(), ALLOW_ENEMIES | ALLOW_NEUTRAL, true);
