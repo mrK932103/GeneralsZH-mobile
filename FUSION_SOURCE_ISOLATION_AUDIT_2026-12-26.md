@@ -412,3 +412,17 @@ After the Locomotor fix, checked the dependent unit/weapon paths in both General
 - `AIUpdateModuleData::parseLocomotorSet` resolves each referenced locomotor with the owning INI source. After the parser fix above, a mod's explicit same-named definition is now source-local, while a mod that does not define one can still use the base locomotor.
 - `WeaponTemplate::resolveNames` resolves projectile ThingTemplates, fire/detonation OCLs, projectile exhaust ParticleSystems, projectile FXLists, and laser objects with the weapon's Fusion source ID and the documented base fallback. Weapon snapshots retain the source ID for restoration.
 - The corresponding source-aware paths are present in both engine trees. No further code changes were needed in Armor/Weapon dependency resolution in this pass.
+
+
+### Per-unit FXList lookup — source identity fix in both engines
+
+A focused follow-up over `ThingTemplate` found one remaining source-less dependency lookup:
+
+- `ThingTemplate::parsePerUnitFX` parses unit-specific FX entries (for example, named effects attached to a particular unit) while the owning unit INI's Fusion source ID is available.
+- Its helper `parseArbitraryFXIntoMap` previously called `TheFXListStore->findFXList(token)` without that source ID. When two selected mods defined the same FXList name, the unit could bind to the base/global FXList instead of its own mod's definition.
+- Updated both Generals and GeneralsMD to call `findFXList(token, ini->getSourceId())` for source-owned unit definitions. The existing FXListStore overload resolves the exact source first and only then falls back to the base-game definition; source-less base INIs retain the legacy lookup.
+- The parallel `DamageFX` parser was checked: it already delegates `MajorFX`/`MinorFX` references to `INI::parseFXList`, which is source-aware. ParticleSystem, DamageFX, OCL, Weapon, Science, Upgrade, and SpecialPower field parsers in Core were also checked for source propagation in this pass.
+
+Files changed: `Generals/Code/GameEngine/Source/Common/Thing/ThingTemplate.cpp` and `GeneralsMD/Code/GameEngine/Source/Common/Thing/ThingTemplate.cpp`.
+
+Verification: confirmed both call sites now pass `ini->getSourceId()` and that the Core `FXListStore` exposes the source-aware overload. Runtime validation with colliding FXList names and a full Android/native build remain outstanding.
