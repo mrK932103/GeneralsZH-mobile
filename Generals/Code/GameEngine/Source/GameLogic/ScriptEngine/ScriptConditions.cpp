@@ -845,7 +845,7 @@ Bool ScriptConditions::evaluateBuiltByPlayer(Condition *pCondition, Parameter* p
 		return false;
 	}
 
-	const ThingTemplate* pTemplate = TheThingFactory->findTemplate(pTypeParm->getString());
+	const ThingTemplate* pTemplate = TheThingFactory->findTemplate(pTypeParm->getString(), pPlayer->getFusionSourceId());
 	if (!pTemplate) {
 		return false;
 	}
@@ -2202,7 +2202,7 @@ Bool ScriptConditions::evaluateSkirmishCommandButtonIsReady( Parameter * /* pSki
 		return false;
 	}
 
-	const CommandButton *commandButton = TheControlBar->findCommandButton( pCommandButtonParm->getString() );
+	const CommandButton *commandButton = TheControlBar->findCommandButton( pCommandButtonParm->getString(), theTeam->getControllingPlayer() ? theTeam->getControllingPlayer()->getFusionSourceId() : AsciiString::TheEmptyString );
 	if( !commandButton ) {
 		return false;
 	}
