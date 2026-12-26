@@ -298,6 +298,18 @@ Int PlayerTemplateStore::getTemplateNumByName(AsciiString name) const
 	return -1;
 }
 
+Int PlayerTemplateStore::getTemplateNumByName(AsciiString name, const AsciiString& sourceId) const
+{
+	for (Int num = 0; num < m_playerTemplates.size(); num++)
+	{
+		const PlayerTemplate& playerTemplate = m_playerTemplates[num];
+		if (playerTemplate.getName().compareNoCase(name.str()) == 0 &&
+			playerTemplate.getFusionSourceId().compareNoCase(sourceId) == 0)
+			return num;
+	}
+	return -1;
+}
+
 //-----------------------------------------------------------------------------
 const PlayerTemplate* PlayerTemplateStore::findPlayerTemplate(NameKeyType namekey) const
 {
@@ -338,6 +350,32 @@ const PlayerTemplate* PlayerTemplateStore::findPlayerTemplate(NameKeyType nameke
 		#endif
 		if ((*it).getNameKey() == namekey)
 			return &(*it);
+	}
+	return nullptr;
+}
+
+//-----------------------------------------------------------------------------
+const PlayerTemplate* PlayerTemplateStore::findPlayerTemplate(NameKeyType namekey, const AsciiString& sourceId, Bool allowBaseFallback) const
+{
+	// Source-qualified faction names must never be collapsed through legacy aliases.
+	if (sourceId.isEmpty())
+		return findPlayerTemplate(namekey);
+
+	for (PlayerTemplateVector::const_iterator it = m_playerTemplates.begin(); it != m_playerTemplates.end(); ++it)
+	{
+		if ((*it).getNameKey() == namekey &&
+			(*it).getFusionSourceId().compareNoCase(sourceId) == 0)
+			return &(*it);
+	}
+
+	// A Fusion faction may intentionally use a shared base-game faction definition.
+	if (allowBaseFallback)
+	{
+		for (PlayerTemplateVector::const_iterator it = m_playerTemplates.begin(); it != m_playerTemplates.end(); ++it)
+		{
+			if ((*it).getNameKey() == namekey && (*it).getFusionSourceId().isEmpty())
+				return &(*it);
+		}
 	}
 	return nullptr;
 }
@@ -389,7 +427,10 @@ void PlayerTemplateStore::getAllSideStrings(AsciiStringList *outStringList)
 	const char* c = ini->getNextToken();
 	NameKeyType namekey = NAMEKEY(c);
 
-	PlayerTemplate* pt = const_cast<PlayerTemplate*>(ThePlayerTemplateStore->findPlayerTemplate(namekey));
+	const AsciiString sourceId = ini->getSourceId();
+	PlayerTemplate* pt = const_cast<PlayerTemplate*>(sourceId.isNotEmpty()
+		? ThePlayerTemplateStore->findPlayerTemplate(namekey, sourceId, FALSE)
+		: ThePlayerTemplateStore->findPlayerTemplate(namekey));
 	if (pt)
 	{
 		ini->initFromINI(pt, pt->getFieldParse() );
@@ -400,6 +441,7 @@ void PlayerTemplateStore::getAllSideStrings(AsciiStringList *outStringList)
 		PlayerTemplate npt;
 		ini->initFromINI( &npt, npt.getFieldParse() );
 		npt.setNameKey(namekey);
+		npt.setFusionSourceId(sourceId);
 		ThePlayerTemplateStore->m_playerTemplates.push_back(npt);
 	}
 
