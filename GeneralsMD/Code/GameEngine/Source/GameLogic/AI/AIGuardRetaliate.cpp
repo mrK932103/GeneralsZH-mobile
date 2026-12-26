@@ -517,7 +517,7 @@ StateReturnType AIGuardRetaliateOuterState::onEnter()
 
 	m_exitConditions.m_center = pos;
 	m_exitConditions.m_radiusSqr = sqr( 0.67f * (range + AIGuardRetaliateMachine::getStdGuardRange( getMachineOwner() )) );
-	m_exitConditions.m_attackGiveUpFrame = TheGameLogic->getFrame() + TheAI->getAiData()->m_guardChaseUnitFrames;
+	m_exitConditions.m_attackGiveUpFrame = TheGameLogic->getFrame() + TheAI->getAiDataForObject(getMachineOwner())->m_guardChaseUnitFrames;
 	m_exitConditions.m_conditionsToConsider = (GuardRetaliateExitConditions::ATTACK_ExitIfExpiredDuration |
 																								GuardRetaliateExitConditions::ATTACK_ExitIfOutsideRadius |
 																								GuardRetaliateExitConditions::ATTACK_ExitIfNoUnitFound);
@@ -550,7 +550,7 @@ StateReturnType AIGuardRetaliateOuterState::update()
 		if (deltaAggr.lengthSqr() <= visionSqr)
 		{
 			// reset the counter
-			m_exitConditions.m_attackGiveUpFrame = TheGameLogic->getFrame() + TheAI->getAiData()->m_guardChaseUnitFrames;
+			m_exitConditions.m_attackGiveUpFrame = TheGameLogic->getFrame() + TheAI->getAiDataForObject(getMachineOwner())->m_guardChaseUnitFrames;
 		}
 	}
 
@@ -600,7 +600,7 @@ void AIGuardRetaliateReturnState::loadPostProcess()
 StateReturnType AIGuardRetaliateReturnState::onEnter()
 {
 	UnsignedInt now = TheGameLogic->getFrame();
-	m_nextReturnScanTime = now + GameLogicRandomValue(0, TheAI->getAiData()->m_guardEnemyReturnScanRate);
+	m_nextReturnScanTime = now + GameLogicRandomValue(0, TheAI->getAiDataForObject(getMachineOwner())->m_guardEnemyReturnScanRate);
 
 // no, no, no, don't do this in onEnter, unless you like really slow maps. (srj)
 //	if (getGuardMachine()->lookForInnerTarget())
@@ -623,7 +623,7 @@ StateReturnType AIGuardRetaliateReturnState::update()
 	UnsignedInt now = TheGameLogic->getFrame();
 	if (now >= m_nextReturnScanTime)
 	{
-		m_nextReturnScanTime = now + TheAI->getAiData()->m_guardEnemyReturnScanRate;
+		m_nextReturnScanTime = now + TheAI->getAiDataForObject(getMachineOwner())->m_guardEnemyReturnScanRate;
 		if (getGuardMachine()->lookForInnerTarget())
 			return STATE_FAILURE; // early termination because we found a target.
 	}
@@ -672,7 +672,7 @@ StateReturnType AIGuardRetaliateIdleState::onEnter()
 	// first time thru, use a random amount so that everyone doesn't scan on the same frame,
 	// to avoid "spikes".
 	UnsignedInt now = TheGameLogic->getFrame();
-	m_nextEnemyScanTime = now + GameLogicRandomValue(0, TheAI->getAiData()->m_guardEnemyScanRate);
+	m_nextEnemyScanTime = now + GameLogicRandomValue(0, TheAI->getAiDataForObject(getMachineOwner())->m_guardEnemyScanRate);
 
 	return STATE_CONTINUE;
 }
@@ -686,7 +686,7 @@ StateReturnType AIGuardRetaliateIdleState::update()
 	if (now < m_nextEnemyScanTime)
 		return STATE_SLEEP(m_nextEnemyScanTime - now);
 
-	m_nextEnemyScanTime = now + TheAI->getAiData()->m_guardEnemyScanRate;
+	m_nextEnemyScanTime = now + TheAI->getAiDataForObject(getMachineOwner())->m_guardEnemyScanRate;
 
 #ifdef STATE_MACHINE_DEBUG
 	//getMachine()->setDebugOutput(true);
@@ -813,7 +813,7 @@ StateReturnType AIGuardRetaliateAttackAggressorState::onEnter()
 	Real range = TheAI->getAdjustedVisionRangeForObject(obj, AI_VISIONFACTOR_OWNERTYPE | AI_VISIONFACTOR_MOOD);
 
 	m_exitConditions.m_center = pos;
-	m_exitConditions.m_attackGiveUpFrame = TheGameLogic->getFrame() + TheAI->getAiData()->m_guardChaseUnitFrames;
+	m_exitConditions.m_attackGiveUpFrame = TheGameLogic->getFrame() + TheAI->getAiDataForObject(getMachineOwner())->m_guardChaseUnitFrames;
 	m_exitConditions.m_radiusSqr = sqr( range + AIGuardRetaliateMachine::getStdGuardRange( obj ) );
 	m_exitConditions.m_conditionsToConsider = ( GuardRetaliateExitConditions::ATTACK_ExitIfExpiredDuration |
 																						  GuardRetaliateExitConditions::ATTACK_ExitIfOutsideRadius |
