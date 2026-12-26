@@ -671,3 +671,8 @@ Fusion ObjectReskin now resolves its source template in the current mod namespac
 ### Deterministic attack-priority CRC
 
 Attack-priority CRC no longer iterates the pointer-keyed ThingTemplate map directly. It hashes entries in stable order using source ID and template name, avoiding process-specific pointer ordering. Two-client runtime CRC verification remains pending.
+
+
+### AI source lookup call-site sweep
+
+The remaining global AI setting reads in object initialization (`m_enableRepulsors`) and player-type selection (`m_forceSkirmishAI`) now use the owning object's/player's Fusion source. Targeted source scans across AI, Object, Object/Update and Common/RTS found no remaining no-argument `TheAI->getAiData()` calls. Full compile/runtime verification is still pending.
