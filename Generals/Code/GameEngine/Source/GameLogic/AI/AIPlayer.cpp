@@ -193,7 +193,7 @@ void AIPlayer::checkForSupplyCenter( BuildListInfo *info, Object *bldg )
 		Int desiredGatherers = 0;
 		const AISideInfo *resInfo = TheAI->getAiData()->m_sideInfo;
 		while (resInfo) {
-			if (resInfo->m_side == m_player->getSide()) {
+			if (resInfo->m_side == m_player->getSide() && resInfo->m_fusionSourceId == m_player->getFusionSourceId()) {
 				GameDifficulty difficulty = m_difficulty;
 				if (difficulty == DIFFICULTY_EASY) {
 					desiredGatherers = resInfo->m_easy;
@@ -2631,7 +2631,7 @@ void AIPlayer::doUpgradesAndSkills()
 	}
 	const AISideInfo *sideInfo = TheAI->getAiData()->m_sideInfo;
 	while (sideInfo) {
-		if (sideInfo->m_side == m_player->getSide()) {
+		if (sideInfo->m_side == m_player->getSide() && sideInfo->m_fusionSourceId == m_player->getFusionSourceId()) {
 			break;
 		}
 		sideInfo = sideInfo->m_next;
