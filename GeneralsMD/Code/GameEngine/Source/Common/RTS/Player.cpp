@@ -1964,6 +1964,27 @@ UnsignedInt Player::getSupplyBoxValue()
 
 //=============================================================================
 //=============================================================================
+Real Player::getProductionCostChangePercent( AsciiString buildTemplateName ) const
+{
+	ProductionChangeMap::const_iterator it = m_productionCostChanges.find(NAMEKEY(buildTemplateName));
+	return it != m_productionCostChanges.end() ? it->second : 0.0f;
+}
+
+//=============================================================================
+Real Player::getProductionTimeChangePercent( AsciiString buildTemplateName ) const
+{
+	ProductionChangeMap::const_iterator it = m_productionTimeChanges.find(NAMEKEY(buildTemplateName));
+	return it != m_productionTimeChanges.end() ? it->second : 0.0f;
+}
+
+//=============================================================================
+VeterancyLevel Player::getProductionVeterancyLevel( AsciiString buildTemplateName ) const
+{
+	ProductionVeterancyMap::const_iterator it = m_productionVeterancyLevels.find(NAMEKEY(buildTemplateName));
+	return it != m_productionVeterancyLevels.end() ? it->second : LEVEL_FIRST;
+}
+
+//=============================================================================
 Real Player::getProductionCostChangePercent( AsciiString buildTemplateName, const AsciiString& sourceId ) const
 {
 	if (sourceId.isNotEmpty())
