@@ -344,6 +344,8 @@ void LaserUpdate::initLaser( const Object *parent, const Object *target, const C
 	}
 
 	// Create special particle systems
+	// Keep laser effects in the owning object's Fusion namespace.
+	const AsciiString sourceId = getObject()->getTemplate()->getSourceId();
 	//PLEASE NOTE You cannot check an ID for nullptr.  This should be a check against INVALID_PARTICLE_SYSTEM_ID.  Can't change it on the last day without a bug though.
 	if( !m_particleSystemID )
 	{
@@ -356,7 +358,9 @@ void LaserUpdate::initLaser( const Object *parent, const Object *target, const C
 			//If we don't have a particle system for the lense flare (muzzle flare), create it.
 			if( data->m_particleSystemName.isNotEmpty() )
 			{
-				const ParticleSystemTemplate *tmp = TheParticleSystemManager->findTemplate( data->m_particleSystemName );
+				const ParticleSystemTemplate *tmp = sourceId.isNotEmpty()
+					? TheParticleSystemManager->findTemplate(data->m_particleSystemName, sourceId, TRUE)
+					: TheParticleSystemManager->findTemplate(data->m_particleSystemName);
 				if( tmp )
 				{
 					system = TheParticleSystemManager->createParticleSystem( tmp );
@@ -370,7 +374,9 @@ void LaserUpdate::initLaser( const Object *parent, const Object *target, const C
 			//If we don't have a particle system for the target effect, create it.
 			if( data->m_targetParticleSystemName.isNotEmpty() )
 			{
-				const ParticleSystemTemplate *tmp = TheParticleSystemManager->findTemplate( data->m_targetParticleSystemName );
+				const ParticleSystemTemplate *tmp = sourceId.isNotEmpty()
+					? TheParticleSystemManager->findTemplate(data->m_targetParticleSystemName, sourceId, TRUE)
+					: TheParticleSystemManager->findTemplate(data->m_targetParticleSystemName);
 				if( tmp )
 				{
 					system = TheParticleSystemManager->createParticleSystem( tmp );
