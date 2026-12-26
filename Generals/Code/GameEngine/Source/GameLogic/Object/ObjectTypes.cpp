@@ -140,7 +140,14 @@ Bool ObjectTypes::canBuildAny(Player *player)
 // ------------------------------------------------------------------------------------------------
 void ObjectTypes::crc(Xfer *xfer)
 {
+	// Object lists are mutable script state. Include both their namespace and
+	// contents so different source-owned lists cannot silently diverge in MP.
+	xfer->xferAsciiString(&m_listName);
 	xfer->xferAsciiString(&m_fusionSourceId);
+	UnsignedShort objectTypesCount = static_cast<UnsignedShort>(m_objectTypes.size());
+	xfer->xferUnsignedShort(&objectTypesCount);
+	for (AsciiStringVecIt it = m_objectTypes.begin(); it != m_objectTypes.end(); ++it)
+		xfer->xferAsciiString(&(*it));
 }
 
 // ------------------------------------------------------------------------------------------------
