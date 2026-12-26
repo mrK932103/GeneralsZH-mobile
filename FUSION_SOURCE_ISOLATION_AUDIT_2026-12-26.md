@@ -736,3 +736,17 @@ A follow-up call-site audit found that nearest-target and booby-trap script acti
 Changed in both engine trees: `ScriptEngine.cpp`; GeneralsMD `ScriptActions.cpp`; desktop Generals `ScriptActions.cpp`.
 
 Verification: source-level call-site and parity review only. Target selection, booby-trap behavior, save/load and mixed-mod runtime tests remain outstanding.
+
+
+### Runtime upgrade and script target lookup follow-up (2026-12-26)
+
+The continued script call-site audit found additional source leaks:
+
+- Desktop `doUnitReceiveUpgrade` now resolves the UpgradeTemplate from the unit owner's faction source (with ThingTemplate source fallback when no controlling player exists), matching the source-aware GeneralsMD implementation.
+- Both engines' script execution source resolver now checks the current player, then the calling object's controlling player, then the calling object's template, and finally the calling team. This handles base-game fallback units owned by a mod faction.
+- GeneralsMD nearest-target script actions now pass the controlling faction source to ObjectTypes list lookup and resolve target/booby-trap ThingTemplates from the controlling faction namespace.
+- Desktop `doMoveUnitTowardsNearest` now resolves the target from the controlling faction namespace as well.
+
+Changed in both engine trees: `ScriptEngine.cpp`; desktop `ScriptActions.cpp`; GeneralsMD `ScriptActions.cpp`.
+
+Verification: source-level call-site review only. Native/Android build, upgrade grants, target selection and mixed-mod runtime tests remain outstanding.
