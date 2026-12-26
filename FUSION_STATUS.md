@@ -646,3 +646,8 @@ Attack-priority snapshot format is now v2 and carries each ThingTemplate's Fusio
 ### Source-qualified script ObjectTypes lists
 
 Mutable script object-type lists now have source IDs, v2 snapshot persistence, source-aware lookup and source-aware ThingTemplate resolution. Mod mutations clone base lists before changing them, avoiding changes to base or sibling mod lists. List contents and source identity participate in CRC. Build and save/network tests remain pending.
+
+
+### Source-qualified named attack-priority sets
+
+Named attack-priority sets now have source IDs, source-aware lookup, copy-on-write inheritance from base sets and source-aware ThingTemplate entries. Team prototypes persist the set source; AIUpdate restores it from the owning unit's source. AttackPriorityInfo and TeamPrototype snapshot versions were advanced with legacy-version read support. Build, save/load and mixed-mod AI tests remain pending.
