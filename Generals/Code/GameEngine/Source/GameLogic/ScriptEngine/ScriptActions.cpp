@@ -3955,34 +3955,9 @@ void ScriptActions::doNamedAddSpecialPowerCountdown( const AsciiString& unit, co
 }
 
 //-------------------------------------------------------------------------------------------------
-/** doNamedFireSpecialPowerAtArea */
+/** doSkirmishFireSpecialPowerAtMostCost */
 //-------------------------------------------------------------------------------------------------
-void ScriptActions::doNamedFireSpecialPowerAtWaypoint( const AsciiString& unit, const AsciiString& specialPower, const AsciiString& waypoint )
-{
-	Object *theObj = TheScriptEngine->getUnitNamed( unit );
-	const SpecialPowerTemplate *power = TheSpecialPowerStore->findSpecialPowerTemplate(specialPower, theObj ? theObj->getTemplate()->getFusionSourceId() : AsciiString::TheEmptyString);
-	if (theObj && power)
-	{
-		SpecialPowerModuleInterface *mod = theObj->getSpecialPowerModule(power);
-		if (mod)
-		{
-			Waypoint *way = TheTerrainLogic->getWaypointByName(waypoint);
-			if (!way) {
-				return;
-			}
-			mod->doSpecialPowerAtLocation(way->getLocation(), INVALID_ANGLE, COMMAND_FIRED_BY_SCRIPT );
-		}
-	}
-}
-
-//-------------------------------------------------------------------------------------------------
-/** doNamedFireSpecialPowerAtArea */
-//-------------------------------------------------------------------------------------------------
-
-
-	const SpecialPowerTemplate *power = TheSpecialPowerStore->findSpecialPowerTemplate(specialPower, pPlayer ? pPlayer->getFusionSourceId() : AsciiString::TheEmptyString);
-	if (power==nullptr)
-		return;void ScriptActions::doSkirmishFireSpecialPowerAtMostCost( const AsciiString &player, const AsciiString& specialPower )
+void ScriptActions::doSkirmishFireSpecialPowerAtMostCost( const AsciiString &player, const AsciiString& specialPower )
 {
 	Int enemyNdx;
 	Player *enemyPlayer = TheScriptEngine->getSkirmishEnemyPlayer();
