@@ -649,6 +649,7 @@ static void parseArbitrarySoundsIntoMap( INI* ini, void *instance, void* /* stor
 	AudioEventRTS a;
 	if (token)
 		a.setEventName(token);
+	a.setFusionSourceId(ini->getSourceId());
 	mapSounds->insert(std::make_pair(AsciiString(name), a));
 }
 
