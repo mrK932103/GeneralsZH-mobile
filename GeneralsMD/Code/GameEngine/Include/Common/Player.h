@@ -402,6 +402,11 @@ public:
 	*/
 	VeterancyLevel getProductionVeterancyLevel( AsciiString buildTemplateName ) const;
 
+	// Fusion overloads resolve source-owned modifiers first, then base-game modifiers.
+	Real getProductionCostChangePercent( AsciiString buildTemplateName, const AsciiString& sourceId ) const;
+	Real getProductionTimeChangePercent( AsciiString buildTemplateName, const AsciiString& sourceId ) const;
+	VeterancyLevel getProductionVeterancyLevel( AsciiString buildTemplateName, const AsciiString& sourceId ) const;
+
 	// Friend function for the script engine's usage.
 	void friend_setSkillset(Int skillSet);
 
