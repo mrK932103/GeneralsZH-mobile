@@ -681,3 +681,8 @@ The remaining global AI setting reads in object initialization (`m_enableRepulso
 ### Owning-faction source in script target selection
 
 Script target selection and relevant booby-trap actions now resolve target definitions from the controlling faction source even when the caller is a base-game fallback unit. GeneralsMD object-type list lookups are source-qualified. Desktop Generals nearest-target lookup follows the same rule. Runtime tests remain pending.
+
+
+### Runtime upgrade and script target source follow-up
+
+Desktop runtime upgrade grants now resolve source-aware UpgradeTemplates. Script context and nearest-target actions use the controlling faction source, including for base-game fallback units. GeneralsMD ObjectTypes target lists are source-qualified. Build and runtime verification remain pending.
