@@ -757,3 +757,12 @@ Verification: source-level call-site review only. Native/Android build, upgrade 
 The runtime upgrade caller audit found several paths that still used only the ThingTemplate source or an unqualified base lookup. A base-game unit controlled by a Fusion faction could therefore receive the base upgrade instead of the selected mod's same-named upgrade. Upgrade resolution now prefers the non-empty controlling player's Fusion source and falls back to the unit/producer ThingTemplate source when the controller is absent or base-owned. This is applied to both `GrantUpgradeCreate` callbacks, `UpgradeDie`, ObjectGrantUpgrade map properties and the `doUnitReceiveUpgrade` script action in Generals and GeneralsMD. `UpgradeCenter::findUpgrade(name, sourceId)` still permits only same-source then base fallback, never sibling-mod fallback.
 
 Verification: source-level call-site inspection only. Native/Android build, player-upgrade application and mixed-mod runtime tests remain pending.
+
+
+### Team-scoped target lists and non-empty script source precedence (2026-12-26)
+
+A second pass found that two GeneralsMD team actions were looking up `ObjectTypes` using an unrelated local `obj` rather than the team's controlling faction. `doMoveTeamTowardsNearest` and `doTeamUseCommandButtonOnNearestObjectType` now resolve the list using the team controller's source ID. The unit-scoped `doMoveUnitTowardsNearest` correctly retains the unit owner's source.
+
+The script context resolver in both engine trees now prefers a non-empty source in this order: current player, calling object's controlling player, calling team's controlling player, then calling object's ThingTemplate. This avoids an empty neutral/base-player source masking the mod source of the active team or unit.
+
+Verification: source-level review of all `getObjectTypes` call sites in both engine trees. No native build or mixed-mod runtime test has been completed.
