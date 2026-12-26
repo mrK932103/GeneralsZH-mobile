@@ -5187,9 +5187,10 @@ Player *ScriptEngine::getPlayerFromAsciiString(const AsciiString& playerString)
 //-------------------------------------------------------------------------------------------------
 /** getObjectTypeList */
 //-------------------------------------------------------------------------------------------------
-ObjectTypes *ScriptEngine::getObjectTypes(const AsciiString& objectTypeList)
+ObjectTypes *ScriptEngine::getObjectTypes(const AsciiString& objectTypeList, const AsciiString& sourceId)
 {
 	AllObjectTypesIt it;
+	ObjectTypes *baseFallback = nullptr;
 
 	for (it = m_allObjectTypeLists.begin(); it != m_allObjectTypeLists.end(); ++it) {
 		if ((*it) == nullptr) {
@@ -5197,12 +5198,15 @@ ObjectTypes *ScriptEngine::getObjectTypes(const AsciiString& objectTypeList)
 			continue;
 		}
 
-		if ((*it)->getListName() == objectTypeList) {
+		if ((*it)->getListName() != objectTypeList)
+			continue;
+		if ((*it)->getFusionSourceId() == sourceId)
 			return (*it);
-		}
+		if (sourceId.isNotEmpty() && (*it)->getFusionSourceId().isEmpty())
+			baseFallback = (*it);
 	}
 
-	return nullptr;
+	return baseFallback;
 }
 
 //-------------------------------------------------------------------------------------------------
@@ -5212,10 +5216,25 @@ ObjectTypes *ScriptEngine::getObjectTypes(const AsciiString& objectTypeList)
 //-------------------------------------------------------------------------------------------------
 void ScriptEngine::doObjectTypeListMaintenance(const AsciiString& objectTypeList, const AsciiString& objectType, Bool addObject)
 {
-	ObjectTypes *currentObjectTypeVec = getObjectTypes(objectTypeList);
+	const AsciiString sourceId = getCurrentFusionSourceId();
+	ObjectTypes *currentObjectTypeVec = nullptr;
+	for (AllObjectTypesIt it = m_allObjectTypeLists.begin(); it != m_allObjectTypeLists.end(); ++it) {
+		if (*it && (*it)->getListName() == objectTypeList && (*it)->getFusionSourceId() == sourceId) {
+			currentObjectTypeVec = *it;
+			break;
+		}
+	}
 
 	if (!currentObjectTypeVec) {
-		ObjectTypes *newVec = newInstance(ObjectTypes)(objectTypeList);
+		ObjectTypes *newVec = newInstance(ObjectTypes)(objectTypeList, sourceId);
+		// A mod may extend a base list. Copy only the base list into its own
+		// namespace before applying the script mutation; never mutate the base
+		// list or another mod's same-named list.
+		ObjectTypes *baseList = sourceId.isNotEmpty() ? getObjectTypes(objectTypeList, AsciiString::TheEmptyString) : nullptr;
+		if (baseList) {
+			for (size_t i = 0; i < baseList->getListSize(); ++i)
+				newVec->addObjectType(baseList->getNthInList(i));
+		}
 		m_allObjectTypeLists.push_back(newVec);
 		currentObjectTypeVec = newVec;
 	}
@@ -5884,7 +5903,7 @@ void ScriptEngine::setPriorityThing( ScriptAction *pAction )
 	AsciiString typeArgument = pAction->getParameter(1)->getString();
 
 	// Our argument could be an individual type, or a list name.
-	const ObjectTypes *types = getObjectTypes(typeArgument);
+	const ObjectTypes *types = getObjectTypes(typeArgument, getCurrentFusionSourceId());
 	if( !types )
 	{
 		// Lookup failed, so it is just a single type
