@@ -256,7 +256,7 @@ public final class FusionActivity extends Activity {
                     + "\nИсходные моды не изменялись.";
                 // Remove only the empty/new output folder created by this operation.
                 if (output.exists()) output.delete();
-                packageDir.delete();
+                output.getParentFile().delete();
             }
             final String finalMessage = message;
             final boolean built = success;
