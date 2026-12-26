@@ -2,6 +2,18 @@
 
 Last updated: 2026-12-26
 
+### Weapon snapshot source identity (2026-12-26)
+
+`Weapon::xfer` now writes the owning `WeaponTemplate` Fusion source ID alongside its name using snapshot version 4. On load, version-4 snapshots resolve the weapon through the source-qualified `WeaponStore` lookup with the explicit base-game fallback; versions 2 and 3 retain the legacy name-only lookup because they do not contain a source field. This prevents a same-named weapon from a sibling selected mod from being substituted when restoring a current Fusion snapshot, without changing the serialized layout of older snapshots.
+
+File changed:
+- `GeneralsMD/Code/GameEngine/Source/GameLogic/Object/Weapon.cpp`
+
+Commit: `a7f2fc9c95fadf44657fde6edd7ab5f039e6877a`
+
+Verification: source-level inspection only. No native build, Android build, save/load round-trip, or mixed-mod runtime test has been run.
+
+
 ### ControlBar override source isolation (2026-12-26)
 
 ControlBar overrides were previously keyed only by slot and CommandSet name. Two mods with the same CommandSet name could therefore overwrite or read each other's AddCommandBarButton / RemoveCommandBarButton changes. The override key now includes a length-prefixed Fusion source ID, and CommandSet::getCommandButton queries overrides with its own source ID. Save-game loading decodes the source ID before resolving the stored CommandButton, so duplicate button names resolve to the owning mod. Existing pre-Fusion save keys remain readable as base-game overrides, without changing the serialized field count or save version.
