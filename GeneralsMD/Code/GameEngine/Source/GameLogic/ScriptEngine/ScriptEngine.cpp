@@ -6804,13 +6804,9 @@ Int ScriptEngine::getObjectCount(Int playerIndex, const AsciiString& objectTypeN
 	if (it != ocm.end())
 		return it->second;
 
-	// A source-owned script may use a base-game list as its fallback. Old saves
-	// also stored unqualified counts, which are interpreted as base-source data.
-	if (sourceId.isNotEmpty()) {
-		it = ocm.find(objectTypeName);
-		if (it != ocm.end())
-			return it->second;
-	}
+	// Legacy unqualified counters are base-source history only. A source-owned
+	// list has its own baseline; borrowing the base count can create false
+	// PlayerLostObjectType transitions when two mods share a list name.
 	return 0;
 }
 
