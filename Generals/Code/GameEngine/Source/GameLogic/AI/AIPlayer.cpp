@@ -191,21 +191,18 @@ void AIPlayer::checkForSupplyCenter( BuildListInfo *info, Object *bldg )
 	{
 		info->setSupplyBuilding(true);
 		Int desiredGatherers = 0;
-		const AISideInfo *resInfo = TheAI->getAiData()->m_sideInfo;
-		while (resInfo) {
-			if (resInfo->m_side == m_player->getSide() && resInfo->m_fusionSourceId == m_player->getFusionSourceId()) {
-				GameDifficulty difficulty = m_difficulty;
-				if (difficulty == DIFFICULTY_EASY) {
-					desiredGatherers = resInfo->m_easy;
-				}
-				if (difficulty == DIFFICULTY_NORMAL) {
-					desiredGatherers = resInfo->m_normal;
-				}
-				if (difficulty == DIFFICULTY_HARD) {
-					desiredGatherers = resInfo->m_hard;
-				}
+		const AISideInfo *resInfo = TheAI->findSideInfo(m_player->getSide(), m_player->getFusionSourceId());
+		if (resInfo) {
+			GameDifficulty difficulty = m_difficulty;
+			if (difficulty == DIFFICULTY_EASY) {
+				desiredGatherers = resInfo->m_easy;
 			}
-			resInfo = resInfo->m_next;
+			if (difficulty == DIFFICULTY_NORMAL) {
+				desiredGatherers = resInfo->m_normal;
+			}
+			if (difficulty == DIFFICULTY_HARD) {
+				desiredGatherers = resInfo->m_hard;
+			}
 		}
 		info->setSupplyBuilding(true);
 		info->setCurrentGatherers(-1);
@@ -2629,13 +2626,7 @@ void AIPlayer::doUpgradesAndSkills()
 	if (!checkScience) {
 		return;
 	}
-	const AISideInfo *sideInfo = TheAI->getAiData()->m_sideInfo;
-	while (sideInfo) {
-		if (sideInfo->m_side == m_player->getSide() && sideInfo->m_fusionSourceId == m_player->getFusionSourceId()) {
-			break;
-		}
-		sideInfo = sideInfo->m_next;
-	}
+	const AISideInfo *sideInfo = TheAI->findSideInfo(m_player->getSide(), m_player->getFusionSourceId());
 	if (sideInfo == nullptr) return;
 
 	if (m_skillsetSelector == INVALID_SKILLSET_SELECTION) {
