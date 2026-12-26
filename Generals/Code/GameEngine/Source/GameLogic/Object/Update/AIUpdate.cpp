@@ -413,7 +413,7 @@ void AIUpdateInterface::doPathfind( PathfindServicesInterface *pathfinder )
 		m_path = pathfinder->findSafePath(getObject(), m_locomotorSet,
 			getObject()->getPosition(),
 			&pos1, 	&pos2,
-			getObject()->getVisionRange() + TheAI->getAiData()->m_repulsedDistance);
+			getObject()->getVisionRange() + TheAI->getAiDataForObject(getObject())->m_repulsedDistance);
 		return;
 	}
 	if (m_isApproachPath & !isDoingGroundMovement()) {
@@ -4246,7 +4246,7 @@ void AIUpdateInterface::wakeUpAndAttemptToTarget()
 void AIUpdateInterface::resetNextMoodCheckTime()
 {
 	UnsignedInt now = TheGameLogic->getFrame();
-	m_nextMoodCheckTime = now + TheAI->getAiData()->m_forceIdleFramesCount;
+	m_nextMoodCheckTime = now + TheAI->getAiDataForObject(getObject())->m_forceIdleFramesCount;
 	m_randomlyOffsetMoodCheck = TRUE;
 }
 
@@ -4367,13 +4367,13 @@ Object* AIUpdateInterface::getNextMoodTarget( Bool calledByAI, Bool calledDuring
 		return TheGameLogic->findObjectByID(bmi->getLastDamageInfo()->in.m_sourceID);
 	}
 	UnsignedInt flags = AI::CAN_ATTACK;
-	if (TheAI->getAiData()->m_attackUsesLineOfSight) {
+	if (TheAI->getAiDataForObject(getObject())->m_attackUsesLineOfSight) {
 		if (obj->isKindOf(KINDOF_ATTACK_NEEDS_LINE_OF_SIGHT)) {
 			flags |= AI::CAN_SEE;
 		}
 	}
 
-	if (TheAI->getAiData()->m_attackIgnoreInsignificantBuildings) {
+	if (TheAI->getAiDataForObject(getObject())->m_attackIgnoreInsignificantBuildings) {
 		flags |= AI::IGNORE_INSIGNIFICANT_BUILDINGS;
 	}
 
