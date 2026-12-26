@@ -619,3 +619,10 @@ Added the missing `ScriptEngine::getCurrentFusionSourceId() const` implementatio
 Fixed both engine variants so scaled/HSV-recolored W3D model creation enters the prototype's Fusion source namespace before cloning and uniquing its mesh/material data. The scope also covers nested texture lookups and derived-prototype registration. This closes a source-context gap in a path that ordinary model creation had already handled.
 
 Changed: both `W3DAssetManager.cpp` files. Shared W3D prototype, texture, HAnim and HTree caches were inspected and already carry source-qualified keys with base-only fallback. Runtime visual validation and builds remain outstanding.
+
+
+### Scaled W3D base fallback parity
+
+Desktop Generals scaled/HSV model creation now matches GeneralsMD: if the active mod has no prototype, it may use the untagged base-game prototype, never a sibling mod's prototype. The creation scope follows the selected prototype's actual source.
+
+Changed: desktop `W3DAssetManager.cpp`. Build and rendering tests remain outstanding.
