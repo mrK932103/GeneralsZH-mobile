@@ -347,3 +347,17 @@ Reviewed the shared Core implementation used by both Generals and GeneralsMD:
 No code change was required in this pass: the traced nested FXList/ParticleSystem path already preserves source ownership end-to-end. Remaining risk is broader call-site coverage outside these traced paths and runtime validation with two mods that deliberately reuse FXList/ParticleSystem names.
 
 Verification: source-level inspection of `Core/GameEngine/Source/GameClient/FXList.cpp`, `Core/GameEngine/Source/Common/INI/INI.cpp`, `Core/GameEngine/Source/GameClient/System/ParticleSys.cpp`, and both Generals/GeneralsMD `INIParticleSys.cpp` files. No native or Android build/gameplay test has been completed.
+
+
+### Audio event metadata isolation — verified, asset-path ownership remains open
+
+Reviewed the shared Core audio implementation:
+
+- `AudioManager::newAudioEventInfo(name, sourceId)` stores each Fusion audio definition in a source-qualified map. `findAudioEventInfo(name, sourceId, allowBaseFallback)` checks the exact source first and then, only when allowed, the base-game map.
+- `AudioManager::getInfoForAudioEvent` resolves with the event's `FusionSourceId`; `AudioEventRTS` caches the resolved definition owner separately from the event's requesting source and invalidates the cache when the owner no longer matches.
+- INI parsing for music, sound effects, and dialogs creates source-owned definitions and copies only the base default templates as defaults. Mod music tracks are not inserted into the base playlist.
+- `FXList` Sound nuggets explicitly propagate their owning source to `AudioEventRTS`.
+
+Open limitation found (not patched): `AudioEventRTS::adjustForLocalization` deliberately skips the global localized-file probe for Fusion-owned audio because that probe can select a sibling mod's file. However, the normal audio filename is still opened through the merged virtual filesystem using a relative path. If two selected mods ship different audio assets under the same relative path, metadata can be source-correct while the VFS may still return the wrong mod's asset depending on archive precedence. Fixing this safely requires a source-aware archive/file lookup contract, not another name-map change. This is recorded as a remaining isolation task; no speculative filesystem change was made.
+
+Verification: source-level inspection of `AudioEventRTS.h/.cpp`, `GameAudio.cpp`, `INIAudioEventInfo.cpp`, and FXList sound nugget source propagation. Audio playback with colliding filenames has not been runtime-tested.
