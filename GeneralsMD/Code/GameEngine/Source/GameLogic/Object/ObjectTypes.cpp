@@ -43,7 +43,7 @@ ObjectTypes::ObjectTypes()
 }
 
 //-------------------------------------------------------------------------------------------------
-ObjectTypes::ObjectTypes(const AsciiString& listName) : m_listName(listName)
+ObjectTypes::ObjectTypes(const AsciiString& listName, const AsciiString& sourceId) : m_listName(listName), m_fusionSourceId(sourceId)
 {
 	// Nada
 }
@@ -77,6 +77,11 @@ const AsciiString& ObjectTypes::getListName() const
 	return m_listName;
 }
 
+const AsciiString& ObjectTypes::getFusionSourceId() const
+{
+	return m_fusionSourceId;
+}
+
 //-------------------------------------------------------------------------------------------------
 void ObjectTypes::setListName(const AsciiString& listName)
 {
@@ -97,7 +102,8 @@ Bool ObjectTypes::isInSet(const ThingTemplate* objectType) const
 		return FALSE;
 	}
 
-	return isInSet(objectType->getName());
+	const ThingTemplate *resolvedTemplate = TheThingFactory->findTemplate(objectType->getName(), m_fusionSourceId);
+	return resolvedTemplate && resolvedTemplate->getFinalOverride() == objectType->getFinalOverride();
 }
 
 //-------------------------------------------------------------------------------------------------
@@ -105,7 +111,7 @@ Int ObjectTypes::prepForPlayerCounting( std::vector<const ThingTemplate *>& temp
 {
 	AsciiStringVecIt it;
 	for (it = m_objectTypes.begin(); it != m_objectTypes.end(); ++it) {
-		const ThingTemplate *templ = TheThingFactory->findTemplate(*it);
+		const ThingTemplate *templ = TheThingFactory->findTemplate(*it, m_fusionSourceId);
 		if (templ) {
 			templates.push_back(templ);
 		}
@@ -134,7 +140,7 @@ Bool ObjectTypes::canBuildAny(Player *player)
 // ------------------------------------------------------------------------------------------------
 void ObjectTypes::crc(Xfer *xfer)
 {
-
+	xfer->xferAsciiString(&m_fusionSourceId);
 }
 
 // ------------------------------------------------------------------------------------------------
@@ -146,12 +152,16 @@ void ObjectTypes::xfer(Xfer *xfer)
 {
 
 	// version
-	XferVersion currentVersion = 1;
+	XferVersion currentVersion = 2;
 	XferVersion version = currentVersion;
 	xfer->xferVersion( &version, currentVersion );
 
 	// list name
 	xfer->xferAsciiString( &m_listName );
+
+	// Version 2 preserves the script list's Fusion namespace.
+	if (version >= 2)
+		xfer->xferAsciiString(&m_fusionSourceId);
 
 	// size of object types vector
 	UnsignedShort objectTypesCount = m_objectTypes.size();
