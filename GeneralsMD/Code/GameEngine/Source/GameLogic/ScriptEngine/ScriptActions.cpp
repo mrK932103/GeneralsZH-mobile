@@ -3722,7 +3722,7 @@ void ScriptActions::doNamedSetBoobytrapped( const AsciiString& thingTemplateName
 	Object *obj = TheScriptEngine->getUnitNamed( unitName );
 	if( obj )
 	{
-		const ThingTemplate *thing = TheThingFactory->findTemplate(thingTemplateName, obj->getControllingPlayer() ? obj->getControllingPlayer()->getFusionSourceId() : (obj->getTemplate() ? obj->getTemplate()->getFusionSourceId() : AsciiString::TheEmptyString));
+		const ThingTemplate *thing = TheThingFactory->findTemplate(thingTemplateName, obj->getControllingPlayer() && obj->getControllingPlayer()->getFusionSourceId().isNotEmpty() ? obj->getControllingPlayer()->getFusionSourceId() : (obj->getTemplate() ? obj->getTemplate()->getFusionSourceId() : AsciiString::TheEmptyString));
 		if( thing )
 		{
 			Object *boobytrap = TheThingFactory->newObject( thing, obj->getTeam() );
