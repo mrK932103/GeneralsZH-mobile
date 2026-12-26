@@ -1765,16 +1765,23 @@ void SkirmishGameInfo::xfer( Xfer *xfer )
 	xfer->xferInt(&m_mapMask);
 	xfer->xferInt(&m_seed);
 
+#if RTS_GENERALS
+  // Generals version 3 is the Fusion faction-source extension only.
+  if ( version >= 4 )
+#else
   if ( version >= 3 )
+#endif
   {
     xfer->xferUnsignedShort( &m_superweaponRestriction );
 
+#if !RTS_GENERALS
     if ( version == 3 )
     {
-      // Version 3 had a bool which is now gone
+      // Online version 3 had a bool which is now gone
       Bool obsoleteBool;
       xfer->xferBool( &obsoleteBool );
     }
+#endif
 
     xfer->xferSnapshot( &m_startingCash );
   }
