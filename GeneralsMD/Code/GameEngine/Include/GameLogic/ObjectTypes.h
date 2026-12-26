@@ -67,6 +67,7 @@ public:
 	// Which list is this again?
 	const AsciiString& getListName() const;
 	const AsciiString& getFusionSourceId() const;
+	void setFusionSourceId(const AsciiString& sourceId) { m_fusionSourceId = sourceId; }
 	void setListName(const AsciiString& listName);
 
 	// Equivalence testing
