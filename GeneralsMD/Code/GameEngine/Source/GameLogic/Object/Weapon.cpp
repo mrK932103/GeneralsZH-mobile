@@ -3543,17 +3543,27 @@ void Weapon::crc( Xfer *xfer )
 void Weapon::xfer( Xfer *xfer )
 {
 	// version
-	const XferVersion currentVersion = 3;
+	const XferVersion currentVersion = 4;
 	XferVersion version = currentVersion;
 	xfer->xferVersion( &version, currentVersion );
 
 	if (version >= 2)
 	{
 		AsciiString tmplName = m_template->getName();
+		AsciiString sourceId = m_template->getFusionSourceId();
 		xfer->xferAsciiString(&tmplName);
+
+		// Version 4 preserves the owning Fusion mod so same-named weapons
+		// from different selected mods are restored from the correct namespace.
+		// Older snapshots have no source identity and retain legacy base lookup.
+		if (version >= 4)
+			xfer->xferAsciiString(&sourceId);
+
 		if (xfer->getXferMode() == XFER_LOAD)
 		{
-			m_template = TheWeaponStore->findWeaponTemplate(tmplName);
+			m_template = sourceId.isNotEmpty()
+				? TheWeaponStore->findWeaponTemplate(tmplName, sourceId, TRUE)
+				: TheWeaponStore->findWeaponTemplate(tmplName);
 			if (m_template == nullptr)
 				throw INI_INVALID_DATA;
 		}
