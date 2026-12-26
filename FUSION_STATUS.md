@@ -559,3 +559,12 @@ The source-less map-script boundary remains: global map scripts without a curren
 A follow-up migrated additional script paths: object-bound boobytrap and target-filter templates use the acting object's source; team target filters and team command-button variants use the controlling player's source; buildable-status overrides use the current script player source when available. The Android GeneralsMD Add/RemoveCommandBarButton path already uses source-qualified lookups and source-qualified ControlBar overrides. The desktop Generals counterpart remains a parity gap because its current GameLogic override API is still unqualified. Global map scripts with no current player/team/object remain a known source-context boundary.
 
 No native/Android build, JUnit execution, or in-game script test has been completed.
+
+
+### Zero Hour faction-source network extension enabled (2026-12-26)
+
+Fixed a target guard that had left the optional `FS=` faction-source extension active only for original Generals. It is now serialized and parsed for Zero Hour as well, which is the Android Fusion target. The legacy `S=` slot layout and the Generals/Zero Hour-specific main option headers remain unchanged. `FS=` is appended after the slot list, parsed after slot occupancy is known, and source tokens are percent-decoded with slot validation.
+
+Changed: `Core/GameEngine/Source/GameNetwork/GameInfo.cpp`.
+
+Source inspection only. LAN/GameSpy round-trip, old/new peer interoperability, maximum source-ID packet sizing, native build and Android build remain unverified.
