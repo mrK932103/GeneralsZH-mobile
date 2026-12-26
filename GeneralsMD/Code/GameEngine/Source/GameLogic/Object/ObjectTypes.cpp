@@ -170,6 +170,8 @@ void ObjectTypes::xfer(Xfer *xfer)
 	// Version 2 preserves the script list's Fusion namespace.
 	if (version >= 2)
 		xfer->xferAsciiString(&m_fusionSourceId);
+	else
+		m_fusionSourceId.clear();
 
 	// size of object types vector
 	UnsignedShort objectTypesCount = m_objectTypes.size();
