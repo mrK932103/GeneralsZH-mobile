@@ -1665,9 +1665,9 @@ void SkirmishGameInfo::crc( Xfer *xfer )
 void SkirmishGameInfo::xfer( Xfer *xfer )
 {
 #if RTS_GENERALS
-	const XferVersion currentVersion = 2;
+	const XferVersion currentVersion = 3;
 #else
-	const XferVersion currentVersion = 4;
+	const XferVersion currentVersion = 5;
 #endif
 	XferVersion version = currentVersion;
 	xfer->xferVersion( &version, currentVersion );
@@ -1710,6 +1710,17 @@ void SkirmishGameInfo::xfer( Xfer *xfer )
 
 		Int playerTemplate=m_slot[slot]->getPlayerTemplate();
 		xfer->xferInt(&playerTemplate);
+		AsciiString playerTemplateSourceId = m_slot[slot]->getPlayerTemplateSourceId();
+		AsciiString origPlayerTemplateSourceId = m_slot[slot]->getOriginalPlayerTemplateSourceId();
+#if RTS_GENERALS
+		if (version >= 3)
+#else
+		if (version >= 5)
+#endif
+		{
+			xfer->xferAsciiString(&playerTemplateSourceId);
+			xfer->xferAsciiString(&origPlayerTemplateSourceId);
+		}
 
 		Int teamNumber=m_slot[slot]->getTeamNumber();
 		xfer->xferInt(&teamNumber);
@@ -1728,6 +1739,7 @@ void SkirmishGameInfo::xfer( Xfer *xfer )
 			if (isAccepted) m_slot[slot]->setAccept();
 
 			m_slot[slot]->setPlayerTemplate(origPlayerTemplate);
+			m_slot[slot]->setPlayerTemplateSourceId(origPlayerTemplateSourceId);
 			m_slot[slot]->setStartPos(origStartPos);
 			m_slot[slot]->setColor(origColor);
 			m_slot[slot]->saveOriginalSetup();
@@ -1736,6 +1748,7 @@ void SkirmishGameInfo::xfer( Xfer *xfer )
 			m_slot[slot]->setColor(color);
 			m_slot[slot]->setStartPos(startPos);
 			m_slot[slot]->setPlayerTemplate(playerTemplate);
+			m_slot[slot]->setPlayerTemplateSourceId(playerTemplateSourceId);
 		}
 	}
 
