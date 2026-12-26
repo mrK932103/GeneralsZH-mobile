@@ -2669,8 +2669,9 @@ void ScriptActions::doCameoFlash(const AsciiString& name, Int timeInSeconds)
 {
 	const CommandButton *button;
 
-	//sanity
-	button = TheControlBar->findCommandButton( name );
+	// Resolve the cameo in the active script source, not a same-named sibling mod button.
+	const AsciiString scriptSourceId = TheScriptEngine ? TheScriptEngine->getCurrentFusionSourceId() : AsciiString::TheEmptyString;
+	button = TheControlBar->findCommandButton(name, scriptSourceId);
 	if( button == nullptr )
 	{
 		DEBUG_CRASH(( "ScriptActions::doCameoFlash can't find AsciiString cameoflash" ));
