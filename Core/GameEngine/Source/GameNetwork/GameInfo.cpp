@@ -67,6 +67,7 @@ void GameSlot::reset()
 	m_color = -1;
 	m_startPos = -1;
 	m_playerTemplate = -1;
+	m_playerTemplateSourceId.clear();
 	m_teamNumber = -1;
 	m_NATBehavior = FirewallHelperClass::FIREWALL_TYPE_SIMPLE;
 	m_lastFrameInGame = 0;
@@ -75,8 +76,25 @@ void GameSlot::reset()
 	m_isMuted = FALSE;
 	m_hasSavedOriginalSetup = FALSE;
 	m_origPlayerTemplate = -1;
+	m_origPlayerTemplateSourceId.clear();
 	m_origStartPos = -1;
 	m_origColor = -1;
+}
+
+void GameSlot::setPlayerTemplate(Int playerTemplate)
+{
+	m_playerTemplate = playerTemplate;
+	m_playerTemplateSourceId.clear();
+
+	if (playerTemplate >= 0 && ThePlayerTemplateStore)
+	{
+		const PlayerTemplate* selected = ThePlayerTemplateStore->getNthSelectablePlayerTemplate(playerTemplate);
+		if (selected)
+			m_playerTemplateSourceId = selected->getFusionSourceId();
+	}
+
+	if (playerTemplate <= PLAYERTEMPLATE_MIN)
+		m_startPos = -1;
 }
 
 void GameSlot::saveOriginalSetup()
@@ -84,6 +102,7 @@ void GameSlot::saveOriginalSetup()
 	DEBUG_LOG(("GameSlot::saveOriginalSetup() - orig was color=%d, pos=%d, house=%d",
 		m_origColor, m_origStartPos, m_origPlayerTemplate));
 	m_origPlayerTemplate = m_playerTemplate;
+	m_origPlayerTemplateSourceId = m_playerTemplateSourceId;
 	m_origStartPos = m_startPos;
 	m_origColor = m_color;
 	DEBUG_LOG(("GameSlot::saveOriginalSetup() - color=%d, pos=%d, house=%d",
@@ -206,6 +225,7 @@ void GameSlot::setState( SlotState state, UnicodeString name, UnsignedInt IP )
 		m_color = -1;
 		m_startPos = -1;
 		m_playerTemplate = -1;
+		m_playerTemplateSourceId.clear();
 		m_teamNumber = -1;
 
 		if (state == SLOT_OPEN && TheGameSpyGame && TheGameSpyGame->getConstSlot(0) == this)
