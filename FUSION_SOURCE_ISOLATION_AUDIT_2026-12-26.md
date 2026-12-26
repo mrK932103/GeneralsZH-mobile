@@ -544,3 +544,12 @@ This preserves shared base AI defaults while keeping same-named side data from a
 Files changed: both `Generals` and `GeneralsMD` `AI.h`, `AI.cpp`, `AIPlayer.cpp`, and `AISkirmishPlayer.cpp`.
 
 Verification: source inspection only; no compile or AI gameplay test.
+
+
+### LAN options-size fail-safe for Fusion source metadata (2026-12-26)
+
+The `FS=` extension is now enabled for Zero Hour, so its bytes must be counted against the fixed LAN options buffer. A long source path could make the remaining name budget negative; the legacy human-name trimming loop would then continue after the name became empty. Added a zero floor to the remaining budget to prevent that non-terminating loop. After serialization, if the full options string still exceeds the LAN packet limit, `GameInfoToAsciiString` now logs and returns an empty options string instead of handing an oversized buffer to the LAN API. This deliberately fails the lobby options exchange closed rather than truncating/corrupting a faction source or overflowing the fixed packet buffer.
+
+Changed: `Core/GameEngine/Source/GameNetwork/GameInfo.cpp`.
+
+Verification: source inspection only. Stress tests with maximum-length source IDs, multi-player lobbies and actual LAN/GameSpy packets remain outstanding.
