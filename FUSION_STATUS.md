@@ -696,3 +696,8 @@ GrantUpgradeCreate, UpgradeDie, ObjectGrantUpgrade properties and the script `Un
 ### Script target-list namespace correction
 
 GeneralsMD team target-list actions now use the team's controlling faction source rather than an unrelated unit variable. Both engine script-context resolvers prefer non-empty faction source IDs, so neutral/base context cannot mask a mod-owned unit/team source. Build and runtime verification remain pending.
+
+
+### Team-scoped script target-list source correction
+
+GeneralsMD team nearest-target and team command-button nearest-object actions now resolve ObjectTypes lists using the controlling team's source ID. Unit-level target selection remains tied to the unit owner. Runtime/build validation remains pending.
