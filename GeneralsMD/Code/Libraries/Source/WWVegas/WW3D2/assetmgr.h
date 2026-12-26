@@ -308,6 +308,7 @@ public:
 	void									Remove_Prototype(PrototypeClass *proto);
 	void									Remove_Prototype(const char *name);
 	PrototypeClass *					Find_Prototype(const char * name);
+	PrototypeClass *					Find_PrototypeBase(const char * name);
 
 	/*
 	** Load on Demand

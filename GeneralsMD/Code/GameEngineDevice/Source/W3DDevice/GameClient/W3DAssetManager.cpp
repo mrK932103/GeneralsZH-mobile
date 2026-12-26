@@ -801,6 +801,8 @@ RenderObjClass * W3DAssetManager::Create_Render_Obj(
 		}
 
 		proto = Find_Prototype(name);		// try again
+		if (proto == nullptr && !FileFactoryClass::GetCurrentSource().Is_Empty())
+			proto = Find_PrototypeBase(name);
 	}
 
 	if (proto == nullptr)
@@ -1410,6 +1412,8 @@ RenderObjClass * W3DAssetManager::Create_Render_Obj(const char * name,float scal
 		}
 
 		proto = Find_Prototype(name);		// try again
+		if (proto == nullptr && !FileFactoryClass::GetCurrentSource().Is_Empty())
+			proto = Find_PrototypeBase(name);
 	}
 
 	if (proto == nullptr) {

@@ -98,6 +98,34 @@
 #include "collect.h"
 #include "ww3d.h"
 #include "ffactory.h"
+
+class SourceQualifiedPrototypeClass : public PrototypeClass
+{
+public:
+	SourceQualifiedPrototypeClass(PrototypeClass* prototype, const char* sourceId)
+		: m_prototype(prototype), m_sourceId(sourceId ? sourceId : "")
+	{
+		m_cacheKey = m_sourceId;
+		m_cacheKey += "::";
+		m_cacheKey += prototype->Get_Name();
+	}
+	virtual const char* Get_Name() const override { return m_prototype->Get_Name(); }
+	virtual const char* Get_Cache_Key() const override { return m_cacheKey; }
+	virtual const char* Get_Source_Id() const override { return m_sourceId; }
+	virtual int Get_Class_ID() const override { return m_prototype->Get_Class_ID(); }
+	virtual RenderObjClass* Create() override { return m_prototype->Create(); }
+	virtual void DeleteSelf() override
+	{
+		m_prototype->DeleteSelf();
+		m_prototype = nullptr;
+		delete this;
+	}
+private:
+	PrototypeClass* m_prototype;
+	StringClass m_sourceId;
+	StringClass m_cacheKey;
+};
+
 #include "boxrobj.h"
 #include "nullrobj.h"
 #include "distlod.h"
@@ -815,6 +843,9 @@ RenderObjClass * WW3DAssetManager::Create_Render_Obj(const char * name)
 		proto = Find_Prototype(name);		// try again
 	}
 
+	if (proto == nullptr && !FileFactoryClass::GetCurrentSource().Is_Empty())
+		proto = Find_PrototypeBase(name);
+
 	if (proto == nullptr) {
 		static int warning_count = 0;
 		// Note - objects named "#..." are scaled cached objects, so don't warn...
@@ -845,8 +876,7 @@ RenderObjClass * WW3DAssetManager::Create_Render_Obj(const char * name)
  *=============================================================================================*/
 bool WW3DAssetManager::Render_Obj_Exists(const char * name)
 {
-	if (Find_Prototype(name) == nullptr) return false;
-	else return true;
+	return Find_Prototype(name) != nullptr;
 }
 
 
@@ -1564,7 +1594,10 @@ PrototypeLoaderClass * WW3DAssetManager::Find_Prototype_Loader(int chunk_id)
 void WW3DAssetManager::Add_Prototype(PrototypeClass * newproto)
 {
 	WWASSERT(newproto != nullptr);
-	int hash = CRC_Stringi(newproto->Get_Name()) & PROTOTYPE_HASH_MASK;
+	const StringClass& sourceId = FileFactoryClass::GetCurrentSource();
+	if (!sourceId.Is_Empty() && newproto->Get_Source_Id()[0] == '\0')
+		newproto = new SourceQualifiedPrototypeClass(newproto, sourceId.str());
+	int hash = CRC_Stringi(newproto->Get_Cache_Key()) & PROTOTYPE_HASH_MASK;
 	newproto->friend_setNextHash(PrototypeHashTable[hash]);
 	PrototypeHashTable[hash] = newproto;
 	Prototypes.Add(newproto);
@@ -1591,7 +1624,7 @@ void WW3DAssetManager::Remove_Prototype(PrototypeClass *proto)
 		//
 		// Find the prototype in the hash table.
 		//
-		const char *pname = proto->Get_Name ();
+		const char *pname = proto->Get_Cache_Key();
 		bool bfound = false;
 		PrototypeClass *prev = nullptr;
 		int hash = CRC_Stringi(pname) & PROTOTYPE_HASH_MASK;
@@ -1600,7 +1633,7 @@ void WW3DAssetManager::Remove_Prototype(PrototypeClass *proto)
 			  test = test->friend_getNextHash()) {
 
 			// Is this the prototype?
-			if (::stricmp (test->Get_Name(), pname) == 0) {
+			if (::stricmp (test->Get_Cache_Key(), pname) == 0) {
 
 				// Remove this prototype from the linked list for this hash index.
 				if (prev == nullptr) {
@@ -1640,8 +1673,8 @@ void WW3DAssetManager::Remove_Prototype(const char *name)
 	WWASSERT(name != nullptr);
 	if (name != nullptr) {
 
-		// Lookup the prototype by name
-		PrototypeClass *proto = Find_Prototype (name);
+		// Lookup only the prototype owned by the active source.
+		PrototypeClass *proto = Find_Prototype(name);
 		if (proto != nullptr) {
 
 			// Remove the prototype from our lists, and free its memory
@@ -1667,19 +1700,34 @@ void WW3DAssetManager::Remove_Prototype(const char *name)
  *=============================================================================================*/
 PrototypeClass * WW3DAssetManager::Find_Prototype(const char * name)
 {
-	// Special case Null render object.  So we always have it...
-	if (stricmp(name,"NULL") == 0) {
+	if (stricmp(name,"NULL") == 0)
 		return &(_NullPrototype);
-	}
 
-	// Find the prototype
+	const StringClass& sourceId = FileFactoryClass::GetCurrentSource();
+	StringClass cacheKey(name);
+	if (!sourceId.Is_Empty())
+	{
+		cacheKey = sourceId;
+		cacheKey += "::";
+		cacheKey += name;
+	}
+	int hash = CRC_Stringi(cacheKey) & PROTOTYPE_HASH_MASK;
+	PrototypeClass * test = PrototypeHashTable[hash];
+	while (test != nullptr) {
+		if (stricmp(test->Get_Cache_Key(), cacheKey) == 0)
+			return test;
+		test = test->friend_getNextHash();
+	}
+	return nullptr;
+}
+
+PrototypeClass * WW3DAssetManager::Find_PrototypeBase(const char * name)
+{
 	int hash = CRC_Stringi(name) & PROTOTYPE_HASH_MASK;
 	PrototypeClass * test = PrototypeHashTable[hash];
-
 	while (test != nullptr) {
-		if (stricmp(test->Get_Name(),name) == 0) {
+		if (test->Get_Source_Id()[0] == '\0' && stricmp(test->Get_Cache_Key(), name) == 0)
 			return test;
-		}
 		test = test->friend_getNextHash();
 	}
 	return nullptr;

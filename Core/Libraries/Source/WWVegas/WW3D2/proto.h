@@ -84,6 +84,8 @@ public:
 	PrototypeClass() : NextHash(nullptr) {}
 
 	virtual const char *			Get_Name()	const = 0;
+	virtual const char *			Get_Cache_Key() const { return Get_Name(); }
+	virtual const char *			Get_Source_Id() const { return ""; }
 	virtual int								Get_Class_ID() const = 0;
 	virtual RenderObjClass *	Create() = 0;
 	virtual void							DeleteSelf() = 0;
