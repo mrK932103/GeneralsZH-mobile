@@ -3564,7 +3564,7 @@ void Weapon::xfer( Xfer *xfer )
 		if (xfer->getXferMode() == XFER_LOAD)
 		{
 			m_template = sourceId.isNotEmpty()
-				? TheWeaponStore->findWeaponTemplate(tmplName, sourceId, TRUE)
+				? TheWeaponStore->findWeaponTemplate(tmplName, sourceId)
 				: TheWeaponStore->findWeaponTemplate(tmplName);
 			if (m_template == nullptr)
 				throw INI_INVALID_DATA;
