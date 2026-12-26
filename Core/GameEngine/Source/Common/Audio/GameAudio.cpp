@@ -989,6 +989,17 @@ void AudioManager::refreshCachedVariables()
 }
 
 //-------------------------------------------------------------------------------------------------
+Real AudioManager::getFileLengthMS( const AudioEventRTS *event ) const
+{
+	if (event == nullptr)
+		return 0.0f;
+
+	return getFileLengthMS(event->getAttackFilename()) +
+				 getFileLengthMS(event->getFilename()) +
+				 getFileLengthMS(event->getDecayFilename());
+}
+
+//-------------------------------------------------------------------------------------------------
 Real AudioManager::getAudioLengthMS( const AudioEventRTS *event )
 {
 	if (!event->getAudioEventInfo()) {
@@ -1002,9 +1013,7 @@ Real AudioManager::getAudioLengthMS( const AudioEventRTS *event )
 
 	tmpEvent.generateFilename();
 	tmpEvent.generatePlayInfo();
-	return getFileLengthMS(tmpEvent.getAttackFilename()) +
-				 getFileLengthMS(tmpEvent.getFilename()) +
-				 getFileLengthMS(tmpEvent.getDecayFilename());
+	return getFileLengthMS(&tmpEvent);
 }
 
 //-------------------------------------------------------------------------------------------------
