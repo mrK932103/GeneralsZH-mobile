@@ -33,6 +33,7 @@
 #define DEFINE_OBJECT_STATUS_NAMES
 #include "Common/Player.h"
 #include "Common/Upgrade.h"
+#include "Common/ThingTemplate.h"
 #include "Common/Xfer.h"
 #include "GameLogic/Module/GrantUpgradeCreate.h"
 #include "GameLogic/Object.h"
@@ -88,7 +89,10 @@ void GrantUpgradeCreate::onCreate()
 	{
 		if(	!currentStatus.test( OBJECT_STATUS_UNDER_CONSTRUCTION ) )
 		{
-			const UpgradeTemplate *upgradeTemplate = TheUpgradeCenter->findUpgrade( getGrantUpgradeCreateModuleData()->m_upgradeName );
+			const AsciiString upgradeSourceId = getObject()->getTemplate()->getFusionSourceId();
+		const UpgradeTemplate *upgradeTemplate = upgradeSourceId.isNotEmpty()
+			? TheUpgradeCenter->findUpgrade(getGrantUpgradeCreateModuleData()->m_upgradeName, upgradeSourceId)
+			: TheUpgradeCenter->findUpgrade(getGrantUpgradeCreateModuleData()->m_upgradeName);
 			if( !upgradeTemplate )
 			{
 				DEBUG_CRASH( ("GrantUpdateCreate for %s can't find upgrade template %s.", getObject()->getName().str(), getGrantUpgradeCreateModuleData()->m_upgradeName.str() ) );
@@ -121,7 +125,10 @@ void GrantUpgradeCreate::onBuildComplete()
 
 	CreateModule::onBuildComplete(); // extend
 
-	const UpgradeTemplate *upgradeTemplate = TheUpgradeCenter->findUpgrade( getGrantUpgradeCreateModuleData()->m_upgradeName );
+	const AsciiString upgradeSourceId = getObject()->getTemplate()->getFusionSourceId();
+		const UpgradeTemplate *upgradeTemplate = upgradeSourceId.isNotEmpty()
+			? TheUpgradeCenter->findUpgrade(getGrantUpgradeCreateModuleData()->m_upgradeName, upgradeSourceId)
+			: TheUpgradeCenter->findUpgrade(getGrantUpgradeCreateModuleData()->m_upgradeName);
 	if( !upgradeTemplate )
 	{
 		DEBUG_CRASH( ("GrantUpdateCreate for %s can't find upgrade template %s.", getObject()->getName().str(), getGrantUpgradeCreateModuleData()->m_upgradeName.str() ) );
