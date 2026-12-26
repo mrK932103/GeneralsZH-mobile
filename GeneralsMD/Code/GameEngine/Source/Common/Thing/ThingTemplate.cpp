@@ -1559,7 +1559,7 @@ Int ThingTemplate::calcCostToBuild( const Player* player) const
 		return 0;
 
 	// changePercent format is "-.2 equals 20% cheaper"
-	Real factionModifier = 1 + player->getProductionCostChangePercent( getName() );
+	Real factionModifier = 1 + player->getProductionCostChangePercent( getName(), player->getFusionSourceId() );
 	factionModifier *= player->getProductionCostChangeBasedOnKindOf( m_kindof );
 	return getBuildCost() * factionModifier * player->getHandicap()->getHandicap(Handicap::BUILDCOST, this);
 }
@@ -1574,7 +1574,7 @@ Int ThingTemplate::calcTimeToBuild( const Player* player) const
 	Int buildTime = getBuildTime() * static_cast<float>(LOGICFRAMES_PER_SECOND);
 	buildTime *= player->getHandicap()->getHandicap(Handicap::BUILDTIME, this);
 
-	Real factionModifier = 1 + player->getProductionTimeChangePercent( getName() );
+	Real factionModifier = 1 + player->getProductionTimeChangePercent( getName(), player->getFusionSourceId() );
 	buildTime *= factionModifier;
 
 #if defined(RTS_DEBUG) || defined(_ALLOW_DEBUG_CHEATS_IN_RELEASE)
