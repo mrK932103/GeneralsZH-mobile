@@ -34,6 +34,7 @@
 #include "Common/GlobalData.h"
 #include "Common/PerfTimer.h"
 #include "Common/Player.h"
+#include "Common/PlayerTemplate.h"
 #include "Common/SpecialPower.h"
 #include "Common/Team.h"
 #include "Common/ThingFactory.h"
@@ -1767,7 +1768,12 @@ void AIPlayer::buildSpecificAIBuilding(const AsciiString &thingName)
 // ------------------------------------------------------------------------------------------------
 void AIPlayer::buildUpgrade(const AsciiString &upgrade)
 {
-	const UpgradeTemplate *curUpgrade = TheUpgradeCenter->findUpgrade(upgrade);
+	const AsciiString upgradeSourceId = m_player->getPlayerTemplate()
+		? m_player->getPlayerTemplate()->getFusionSourceId()
+		: AsciiString::TheEmptyString;
+	const UpgradeTemplate *curUpgrade = upgradeSourceId.isNotEmpty()
+		? TheUpgradeCenter->findUpgrade(upgrade, upgradeSourceId)
+		: TheUpgradeCenter->findUpgrade(upgrade);
 	if (curUpgrade==nullptr) {
 		AsciiString msg = "Upgrade ";
 		msg.concat(upgrade);
