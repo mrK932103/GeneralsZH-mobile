@@ -1014,6 +1014,34 @@ AsciiString GameInfoToAsciiString( const GameInfo *game )
 	}
 	optionsString.concat(';');
 
+#if RTS_GENERALS
+	// Carry the stable faction source separately from the legacy numeric slot list.
+	// Older clients safely ignore this optional key; older slot-list layouts remain unchanged.
+	Bool hasFactionSources = FALSE;
+	AsciiString factionSources;
+	for (Int i = 0; i < MAX_SLOTS; ++i)
+	{
+		const GameSlot *slot = game->getConstSlot(i);
+		if (slot && slot->isOccupied() && slot->getPlayerTemplate() >= 0 &&
+			slot->getPlayerTemplateSourceId().isNotEmpty())
+		{
+			if (hasFactionSources)
+				factionSources.concat('|');
+			AsciiString encodedSource = percentEncodeMapName(slot->getPlayerTemplateSourceId());
+			AsciiString entry;
+			entry.format("%d,%s", i, encodedSource.str());
+			factionSources.concat(entry);
+			hasFactionSources = TRUE;
+		}
+	}
+	if (hasFactionSources)
+	{
+		optionsString.concat("FS=");
+		optionsString.concat(factionSources);
+		optionsString.concat(';');
+	}
+#endif
+
 	DEBUG_ASSERTCRASH(!TheLAN || (optionsString.getLength() < m_lanMaxOptionsLength),
 		("WARNING: options string is longer than expected!  Length is %d, but max is %d!",
 		optionsString.getLength(), m_lanMaxOptionsLength));
@@ -1044,6 +1072,8 @@ static AsciiString percentEncodeMapName(const AsciiString& mapName)
 			case ';':  result.concat("%3B"); break;
 			case '=':  result.concat("%3D"); break;
 			case ' ':  result.concat("%20"); break;
+			case ',':  result.concat("%2C"); break;
+			case '|':  result.concat("%7C"); break;
 			default:   result.concat(src[i]); break;
 		}
 	}
@@ -1235,6 +1265,35 @@ Bool ParseAsciiStringToGameInfo(GameInfo *game, AsciiString options)
       oldFactionsOnly = ( val.compareNoCase( "Y" ) == 0 );
       sawOldFactions = TRUE;
     }
+#if RTS_GENERALS
+		else if (key.compare("FS") == 0)
+		{
+			// Optional Fusion source extension. Absence means legacy/base-game factions.
+			char *sourceList = strdup(val.str());
+			char *sourcePos = nullptr;
+			char *entry = strtok_r(sourceList, "|", &sourcePos);
+			while (entry)
+			{
+				char *entryPos = nullptr;
+				char *slotToken = strtok_r(entry, ",", &entryPos);
+				char *sourceToken = strtok_r(nullptr, ",", &entryPos);
+				if (!slotToken || !sourceToken)
+				{
+					optionsOk = FALSE;
+					break;
+				}
+				Int sourceSlot = atoi(slotToken);
+				if (sourceSlot < 0 || sourceSlot >= MAX_SLOTS || !newSlot[sourceSlot].isOccupied())
+				{
+					optionsOk = FALSE;
+					break;
+				}
+				newSlot[sourceSlot].setPlayerTemplateSourceId(percentDecodeMapName(AsciiString(sourceToken)));
+				entry = strtok_r(nullptr, "|", &sourcePos);
+			}
+			free(sourceList);
+		}
+#endif
 		else if (key.getLength() == 1 && *key.str() == slotListID)
 		{
 			sawSlotlist = true;
