@@ -830,6 +830,13 @@ DEFINE_KEY(playerFaction)
 /**
 	Which: Player Properties
 	Type: ascii
+	Usage: optional Fusion source identity for the selected player faction; absent on legacy maps.
+*/
+DEFINE_KEY(playerFactionSource)
+
+/**
+	Which: Player Properties
+	Type: ascii
 	Usage: whitespace-separated list of player(s) we start as enemies with
 */
 DEFINE_KEY(playerEnemies)
