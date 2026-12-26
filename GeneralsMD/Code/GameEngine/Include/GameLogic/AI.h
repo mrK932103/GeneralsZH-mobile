@@ -288,6 +288,8 @@ public:
 
 	static void parseAiDataDefinition( INI* ini );
 	const TAiData *getAiData() {return m_aiData;}
+	const AISideInfo *findSideInfo(const AsciiString& side, const AsciiString& sourceId) const;
+	const AISideBuildList *findFactionBuildList(const AsciiString& side, const AsciiString& sourceId) const;
 
 	// Note: Does not work for things that do not have AI. (This is in AI.h, after all)
 	static Real getAdjustedVisionRangeForObject(const Object *object, Int factorsToConsider);
