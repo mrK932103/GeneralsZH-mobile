@@ -345,7 +345,8 @@ void LaserUpdate::initLaser( const Object *parent, const Object *target, const C
 
 	// Create special particle systems
 	// Keep laser effects in the owning object's Fusion namespace.
-	const AsciiString sourceId = getObject()->getTemplate()->getSourceId();
+	const Object *laserOwner = getDrawable() ? getDrawable()->getObject() : nullptr;
+	const AsciiString sourceId = laserOwner && laserOwner->getTemplate() ? laserOwner->getTemplate()->getSourceId() : AsciiString::TheEmptyString;
 	//PLEASE NOTE You cannot check an ID for nullptr.  This should be a check against INVALID_PARTICLE_SYSTEM_ID.  Can't change it on the last day without a bug though.
 	if( !m_particleSystemID )
 	{
