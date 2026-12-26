@@ -387,14 +387,14 @@ char const * GameFileClass::Set_Name( char const *filename )
 			static const char *localizedPathFormat = "Data/%s/Art/Textures/";
 			sprintf(m_filePath, localizedPathFormat, GetRegistryLanguage().str());
 			strlcat(m_filePath, altFilename, ARRAY_SIZE(m_filePath));
-			m_fileExists = TheFileSystem->doesFileExist(m_filePath);
+			m_fileExists = resolveW3DFileForSource(m_filePath, ARRAY_SIZE(m_filePath), m_sourceId, m_fileInstance);
 
 			if( m_fileExists == FALSE )
 			{
 				static_assert(ARRAY_SIZE(m_filePath) >= ARRAY_SIZE(TGA_DIR_PATH), "Incorrect array size");
 				strcpy(m_filePath, TGA_DIR_PATH);
 				strlcat(m_filePath, altFilename, ARRAY_SIZE(m_filePath));
-				m_fileExists = TheFileSystem->doesFileExist(m_filePath);
+				m_fileExists = resolveW3DFileForSource(m_filePath, ARRAY_SIZE(m_filePath), m_sourceId, m_fileInstance);
 			}
 
 			// If found, record the alternate filename as the real filename so

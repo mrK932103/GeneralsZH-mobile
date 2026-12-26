@@ -1049,6 +1049,8 @@ W3DModelDrawModuleData::W3DModelDrawModuleData() :
 //-------------------------------------------------------------------------------------------------
 void W3DModelDrawModuleData::validateStuffForTimeAndWeather(const Drawable* draw, Bool night, Bool snowy) const
 {
+	const ThingTemplate* sourceTemplate = draw ? draw->getTemplate() : nullptr;
+	W3DFileSystem::ScopedSource sourceScope(sourceTemplate ? sourceTemplate->getSourceId() : AsciiString());
 	if (!isValidTimeToCalcLogicStuff())
 		return;
 
@@ -2158,6 +2160,8 @@ Real W3DModelDraw::getCurrentAnimFraction() const
 //-------------------------------------------------------------------------------------------------
 void W3DModelDraw::adjustAnimation(const ModelConditionInfo* prevState, Real prevAnimFraction)
 {
+	const ThingTemplate* sourceTemplate = getDrawable() ? getDrawable()->getTemplate() : nullptr;
+	W3DFileSystem::ScopedSource sourceScope(sourceTemplate ? sourceTemplate->getSourceId() : AsciiString());
 	if (!m_curState)
 		return;
 
@@ -3253,6 +3257,8 @@ Bool W3DModelDraw::getProjectileLaunchOffset(
 	Coord3D* turretPitchPos
 ) const
 {
+	const ThingTemplate* sourceTemplate = getDrawable() ? getDrawable()->getTemplate() : nullptr;
+	W3DFileSystem::ScopedSource sourceScope(sourceTemplate ? sourceTemplate->getSourceId() : AsciiString());
 	/*
 		Note, this recalcs the state every time, rather than using m_curState,
 		because m_curState could be a transition state, and we really need
@@ -3402,6 +3408,8 @@ Int W3DModelDraw::getPristineBonePositionsForConditionState(
 	Int maxBones
 ) const
 {
+	const ThingTemplate* sourceTemplate = getDrawable() ? getDrawable()->getTemplate() : nullptr;
+	W3DFileSystem::ScopedSource sourceScope(sourceTemplate ? sourceTemplate->getSourceId() : AsciiString());
 	/*
 		Note, this recalcs the state every time, rather than using m_curState,
 		because m_curState could be a transition state, and we really need
@@ -3815,6 +3823,8 @@ void W3DModelDraw::setAnimationCompletionTime(UnsignedInt numFrames)
 //-------------------------------------------------------------------------------------------------
 void W3DModelDraw::setAnimationFrame( int frame )
 {
+	const ThingTemplate* sourceTemplate = getDrawable() ? getDrawable()->getTemplate() : nullptr;
+	W3DFileSystem::ScopedSource sourceScope(sourceTemplate ? sourceTemplate->getSourceId() : AsciiString());
 	if( m_renderObject && m_whichAnimInCurState >= 0 )
 	{
 		const W3DAnimationInfo& animInfo = m_curState->m_animations[ m_whichAnimInCurState ];
@@ -3901,6 +3911,8 @@ void W3DModelDraw::rebuildWeaponRecoilInfo(const ModelConditionInfo* state)
 //-------------------------------------------------------------------------------------------------
 void W3DModelDraw::preloadAssets( TimeOfDay timeOfDay )
 {
+	const ThingTemplate* sourceTemplate = getDrawable() ? getDrawable()->getTemplate() : nullptr;
+	W3DFileSystem::ScopedSource sourceScope(sourceTemplate ? sourceTemplate->getSourceId() : AsciiString());
 	const W3DModelDrawModuleData *modData = getW3DModelDrawModuleData();
 
 	if( modData )
