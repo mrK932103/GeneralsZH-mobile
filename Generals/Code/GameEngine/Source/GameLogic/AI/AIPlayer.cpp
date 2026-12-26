@@ -710,7 +710,7 @@ void AIPlayer::processBaseBuilding()
 		{
 			AsciiString name = info->getTemplateName();
 			if (name.isEmpty()) continue;
-			const ThingTemplate *bldgPlan = TheThingFactory->findTemplate( name );
+			const ThingTemplate *bldgPlan = TheThingFactory->findTemplate(name, m_player->getFusionSourceId());
 			if (!bldgPlan) {
 				DEBUG_LOG(("*** ERROR - Build list building '%s' doesn't exist.", name.str()));
 				continue;
@@ -1740,7 +1740,7 @@ void AIPlayer::buildUpgrade(const AsciiString &upgrade)
 // ------------------------------------------------------------------------------------------------
 void AIPlayer::buildBySupplies(Int minimumCash, const AsciiString& thingName)
 {
-	const ThingTemplate* tTemplate = TheThingFactory->findTemplate(thingName);
+	const ThingTemplate* tTemplate = TheThingFactory->findTemplate(thingName, m_player->getFusionSourceId());
 	if (!tTemplate)
 	{
 		DEBUG_CRASH(("Template %s should exist; check ini and script files.", thingName.str()));
@@ -2745,7 +2745,7 @@ void AIPlayer::newMap()
 	{
 		AsciiString name = info->getTemplateName();
 		if (name.isEmpty()) continue;
-		const ThingTemplate *bldgPlan = TheThingFactory->findTemplate( name );
+		const ThingTemplate *bldgPlan = TheThingFactory->findTemplate(name, m_player->getFusionSourceId());
 		if (!bldgPlan) {
 			DEBUG_LOG(("*** ERROR - Build list building '%s' doesn't exist.", name.str()));
 			continue;
@@ -2773,7 +2773,7 @@ void AIPlayer::computeCenterAndRadiusOfBase(Coord3D *center, Real *radius)
 	{
 		AsciiString name = info->getTemplateName();
 		if (name.isEmpty()) continue;
-		const ThingTemplate *bldgPlan = TheThingFactory->findTemplate( name );
+		const ThingTemplate *bldgPlan = TheThingFactory->findTemplate(name, m_player->getFusionSourceId());
 		if (!bldgPlan) {
 			continue;
 		}
@@ -2797,7 +2797,7 @@ void AIPlayer::computeCenterAndRadiusOfBase(Coord3D *center, Real *radius)
 	{
 		AsciiString name = info->getTemplateName();
 		if (name.isEmpty()) continue;
-		const ThingTemplate *bldgPlan = TheThingFactory->findTemplate( name );
+		const ThingTemplate *bldgPlan = TheThingFactory->findTemplate(name, m_player->getFusionSourceId());
 		if (!bldgPlan) {
 			continue;
 		}
@@ -3439,7 +3439,7 @@ void WorkOrder::xfer( Xfer *xfer )
 	AsciiString thingTemplateName = m_thing ? m_thing->getName() : AsciiString::TheEmptyString;
 	xfer->xferAsciiString( &thingTemplateName );
 	if( xfer->getXferMode() == XFER_LOAD )
-		m_thing = TheThingFactory->findTemplate( thingTemplateName );
+		m_thing = TheThingFactory->findTemplate(thingTemplateName, m_player->getFusionSourceId());
 
 	// factory id
 	xfer->xferObjectID( &m_factoryID );
