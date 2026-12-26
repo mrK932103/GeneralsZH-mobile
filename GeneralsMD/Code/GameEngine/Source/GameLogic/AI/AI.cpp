@@ -393,11 +393,29 @@ AI::~AI()
 }
 
 
-void AI::newOverride()
+void AI::newOverride(const AsciiString& sourceId)
 {
+	// Each mod starts from its own previous AI settings, or from the base-game
+	// settings when this source has not defined an override yet. Never inherit
+	// scalar AI tuning from whichever unrelated mod happened to load last.
 	TAiData *cur = m_aiData;
+	TAiData *sourceData = nullptr;
+	for (TAiData *candidate = m_aiData; candidate; candidate = candidate->m_next)
+	{
+		if (candidate->m_fusionSourceId == sourceId)
+		{
+			sourceData = candidate;
+			break;
+			}
+			if (sourceId.isNotEmpty() && candidate->m_fusionSourceId.isEmpty())
+				sourceData = candidate;
+	}
+	if (sourceData == nullptr)
+		sourceData = m_aiData;
+	cur = sourceData;
 	m_aiData = NEW TAiData;
 	*m_aiData = *cur;
+	m_aiData->m_fusionSourceId = sourceId;
 	m_aiData->m_sideInfo = nullptr;
 	AISideInfo *info = cur->m_sideInfo;
 	while (info) {
@@ -419,10 +437,24 @@ void AI::newOverride()
 	m_aiData->m_next = cur;
 }
 
+const TAiData *AI::getAiData(const AsciiString& sourceId) const
+{
+	const TAiData *baseFallback = nullptr;
+	for (const TAiData *data = m_aiData; data; data = data->m_next)
+	{
+		if (data->m_fusionSourceId == sourceId)
+			return data;
+		if (sourceId.isNotEmpty() && data->m_fusionSourceId.isEmpty())
+			baseFallback = data;
+	}
+	return baseFallback;
+}
+
 const AISideInfo *AI::findSideInfo(const AsciiString& side, const AsciiString& sourceId) const
 {
+	const TAiData *aiData = getAiData(sourceId);
 	const AISideInfo *baseFallback = nullptr;
-	for (const AISideInfo *info = m_aiData ? m_aiData->m_sideInfo : nullptr; info; info = info->m_next)
+	for (const AISideInfo *info = aiData ? aiData->m_sideInfo : nullptr; info; info = info->m_next)
 	{
 		if (info->m_side != side)
 			continue;
@@ -436,8 +468,9 @@ const AISideInfo *AI::findSideInfo(const AsciiString& side, const AsciiString& s
 
 const AISideBuildList *AI::findFactionBuildList(const AsciiString& side, const AsciiString& sourceId) const
 {
+	const TAiData *aiData = getAiData(sourceId);
 	const AISideBuildList *baseFallback = nullptr;
-	for (const AISideBuildList *info = m_aiData ? m_aiData->m_sideBuildLists : nullptr; info; info = info->m_next)
+	for (const AISideBuildList *info = aiData ? aiData->m_sideBuildLists : nullptr; info; info = info->m_next)
 	{
 		if (info->m_side != side)
 			continue;
@@ -468,7 +501,7 @@ void AI::parseAiDataDefinition( INI* ini )
 		// be loading into a new override item
 		//
 		if( ini->getLoadType() == INI_LOAD_CREATE_OVERRIDES )
-			TheAI->newOverride();
+			TheAI->newOverride(ini->getSourceId());
 
 		// parse the ini weapon definition
 		ini->initFromINI( TheAI->m_aiData, TheAIFieldParseTable );
@@ -996,6 +1029,7 @@ m_retaliateFriendsRadius(120.0f)
 //-------------------------------------------------------------------------------------------------
 void TAiData::crc( Xfer *xfer )
 {
+	xfer->xferAsciiString(&m_fusionSourceId);
 	xfer->xferReal( &m_structureSeconds );
 	xfer->xferReal( &m_teamSeconds );
 	xfer->xferInt( &m_resourcesWealthy );
