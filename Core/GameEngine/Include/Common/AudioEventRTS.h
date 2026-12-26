@@ -82,7 +82,7 @@ public:
 	// per triggered event. generateFilename will be called once per loop, or once to get each filename if 'all' is
 	// specified.
 	void generateFilename();
-	AsciiString getFilename();
+	AsciiString getFilename() const;
 
 	// The attack and decay sounds are generated in generatePlayInfo, because they will never be played more
 	// than once during a given sound event.
