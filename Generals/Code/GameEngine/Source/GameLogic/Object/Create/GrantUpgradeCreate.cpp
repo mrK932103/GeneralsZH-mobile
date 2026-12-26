@@ -88,7 +88,9 @@ void GrantUpgradeCreate::onCreate()
 	{
 		if(	!currentStatus.test( OBJECT_STATUS_UNDER_CONSTRUCTION ) )
 		{
-			const UpgradeTemplate *upgradeTemplate = TheUpgradeCenter->findUpgrade( getGrantUpgradeCreateModuleData()->m_upgradeName );
+			const UpgradeTemplate *upgradeTemplate = TheUpgradeCenter->findUpgrade(
+					getGrantUpgradeCreateModuleData()->m_upgradeName,
+					getObject()->getTemplate()->getFusionSourceId() );
 			if( !upgradeTemplate )
 			{
 				DEBUG_CRASH( ("GrantUpdateCreate for %s can't find upgrade template %s.", getObject()->getName().str(), getGrantUpgradeCreateModuleData()->m_upgradeName.str() ) );
@@ -119,7 +121,9 @@ void GrantUpgradeCreate::onBuildComplete()
 
 	CreateModule::onBuildComplete(); // extend
 
-	const UpgradeTemplate *upgradeTemplate = TheUpgradeCenter->findUpgrade( getGrantUpgradeCreateModuleData()->m_upgradeName );
+	const UpgradeTemplate *upgradeTemplate = TheUpgradeCenter->findUpgrade(
+					getGrantUpgradeCreateModuleData()->m_upgradeName,
+					getObject()->getTemplate()->getFusionSourceId() );
 	if( !upgradeTemplate )
 	{
 		DEBUG_CRASH( ("GrantUpdateCreate for %s can't find upgrade template %s.", getObject()->getName().str(), getGrantUpgradeCreateModuleData()->m_upgradeName.str() ) );
