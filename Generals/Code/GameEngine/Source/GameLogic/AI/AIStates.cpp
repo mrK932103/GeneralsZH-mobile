@@ -1161,7 +1161,7 @@ Bool wantToSquishTarget( State *thisState, void* userData )
 		if( obj->getAI() && (obj->getAI()->getWhichTurretForCurWeapon() != TURRET_INVALID) )
 		{
 			// I can only decide to crush-attack if I am attacking with a turreted weapon.
-			if (TheAI->getAiData()->m_aiCrushesInfantry) {
+			if (TheAI->getAiDataForObject(obj)->m_aiCrushesInfantry) {
 				if (obj && obj->getControllingPlayer() &&
 					obj->getControllingPlayer()->getPlayerType()==PLAYER_COMPUTER) {
 					if (obj->canCrushOrSquish(victim)) {
@@ -2302,7 +2302,7 @@ static Bool canPursue(Object *source, Weapon *weapon, Object *victim)
 		return false;
 	}
 
-	if (TheAI->getAiData()->m_aiCrushesInfantry) {
+	if (TheAI->getAiDataForObject(source)->m_aiCrushesInfantry) {
 		if ( source->getControllingPlayer() &&
 			(source->getControllingPlayer()->getPlayerType() == PLAYER_COMPUTER) &&
 			source->canCrushOrSquish(victim) ) {
@@ -4070,7 +4070,7 @@ StateReturnType AIFollowWaypointPathState::update()
 			pos.z = 0;
 
 			Int numInGroup = group->getCount();
-			if (pos.length() <= (numInGroup * TheAI->getAiData()->m_skirmishGroupFudgeValue)) {
+			if (pos.length() <= (numInGroup * TheAI->getAiDataForObject(obj)->m_skirmishGroupFudgeValue)) {
 				// Consider ourselves close enough.
 				status = STATE_SUCCESS;
 			}
