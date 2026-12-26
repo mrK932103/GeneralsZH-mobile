@@ -247,7 +247,7 @@ void AttackPriorityInfo::xfer( Xfer *xfer )
 {
 
 	// version
-	XferVersion currentVersion = 1;
+	XferVersion currentVersion = 2;
 	XferVersion version = currentVersion;
 	xfer->xferVersion( &version, currentVersion );
 
@@ -302,6 +302,10 @@ void AttackPriorityInfo::xfer( Xfer *xfer )
 													 ("AttackPriorityInfo::xfer - Writing an empty thing template name") );
 				xfer->xferAsciiString( &thingTemplateName );
 
+				// Version 2 preserves the exact Fusion source of this template.
+				AsciiString thingTemplateSourceId = thingTemplate->getFusionSourceId();
+				xfer->xferAsciiString( &thingTemplateSourceId );
+
 				// write priority
 				priority = (*it).second;
 				xfer->xferInt( &priority );
@@ -325,7 +329,10 @@ void AttackPriorityInfo::xfer( Xfer *xfer )
 
 			// read thing template name, and get template
 			xfer->xferAsciiString( &thingTemplateName );
-			thingTemplate = TheThingFactory->findTemplate( thingTemplateName );
+			AsciiString thingTemplateSourceId;
+			if (version >= 2)
+				xfer->xferAsciiString( &thingTemplateSourceId );
+			thingTemplate = TheThingFactory->findTemplate(thingTemplateName, thingTemplateSourceId);
 			if( thingTemplate == nullptr )
 			{
 
@@ -6609,7 +6616,7 @@ void ScriptEngine::setPriorityThing( ScriptAction *pAction )
 
 		const ThingTemplate *thingTemplate;
 		// get thing template based from map object name
-		thingTemplate = TheThingFactory->findTemplate(typeArgument);
+		thingTemplate = TheThingFactory->findTemplate(typeArgument, getCurrentFusionSourceId());
 		if (thingTemplate==nullptr) {
 			AppendDebugMessage("***Attempting to set attack priority on an invalid thing:***", false);
 			AppendDebugMessage(pAction->getParameter(0)->getString(), false);
@@ -6640,7 +6647,7 @@ void ScriptEngine::setPriorityThing( ScriptAction *pAction )
 		for( size_t typeIndex = 0; typeIndex < types->getListSize(); typeIndex ++ )
 		{
 			AsciiString thisTypeName = types->getNthInList(typeIndex);
-			const ThingTemplate *thisType = TheThingFactory->findTemplate(thisTypeName);
+			const ThingTemplate *thisType = TheThingFactory->findTemplate(thisTypeName, getCurrentFusionSourceId());
 			if (thisType==nullptr) {
 				AppendDebugMessage("***Attempting to set attack priority on an invalid thing:***", false);
 				AppendDebugMessage(pAction->getParameter(0)->getString(), false);
