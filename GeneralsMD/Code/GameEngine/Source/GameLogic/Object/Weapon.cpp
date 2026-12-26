@@ -3550,7 +3550,9 @@ void Weapon::xfer( Xfer *xfer )
 	if (version >= 2)
 	{
 		AsciiString tmplName = m_template->getName();
-		AsciiString sourceId = m_template->getFusionSourceId();
+		AsciiString sourceId;
+		if (xfer->getXferMode() != XFER_LOAD)
+			sourceId = m_template->getFusionSourceId();
 		xfer->xferAsciiString(&tmplName);
 
 		// Version 4 preserves the owning Fusion mod so same-named weapons
