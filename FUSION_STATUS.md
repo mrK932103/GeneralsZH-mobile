@@ -661,3 +661,8 @@ LAN player-template combo boxes now opt into the same combined base-plus-Fusion 
 ### Source-qualified script object-count history
 
 `PlayerLostObjectType` now keeps its prior-count cache per player, list/type name and Fusion source. Base counters retain legacy keys; old save keys remain readable as base history. This prevents same-named mod lists from sharing a lost-object baseline. Runtime and save tests remain pending.
+
+
+### ObjectReskin base fallback
+
+Fusion ObjectReskin now resolves its source template in the current mod namespace first, then the base-game namespace. It no longer rejects legitimate reskins of base objects and cannot select a sibling mod's same-named template. Runtime ObjectReskin tests remain pending.
