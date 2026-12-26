@@ -439,3 +439,16 @@ A related issue was found beside the per-unit FXList parser:
 Files changed: `Generals/Code/GameEngine/Source/Common/Thing/ThingTemplate.cpp` and `GeneralsMD/Code/GameEngine/Source/Common/Thing/ThingTemplate.cpp`.
 
 Verification: confirmed `AudioEventRTS::setFusionSourceId` exists and the standard INI sound parser already propagates the source. Runtime testing with identical per-unit sound event names in two mods is still outstanding.
+
+
+### Unit science prerequisites — source-qualified lookup fixed in both engines
+
+A final pass through `ThingTemplate` prerequisites found that object prerequisites were source-aware during `ProductionPrerequisite::resolveNames`, but science prerequisites were resolved too early without source identity:
+
+- `parsePrerequisiteScience` previously called `INI::scanScience(token)` and therefore could bind a same-named science to the base/global science registry rather than the owning mod's science definition.
+- Updated both Generals and GeneralsMD to call `INI::scanScience(token, ini->getSourceId())`. The overload is declared in Core `INI.h` and routes through the source-aware ScienceStore lookup.
+- Object prerequisites remain resolved later with `ThingTemplate::m_sourceId`, so both prerequisite kinds now preserve the owning mod identity.
+
+Files changed: both `Generals/Code/GameEngine/Source/Common/Thing/ThingTemplate.cpp` and `GeneralsMD/Code/GameEngine/Source/Common/Thing/ThingTemplate.cpp`.
+
+Verification: confirmed the overload declaration and both updated parser call sites. In-game verification with colliding Science names across two selected mods remains outstanding.
