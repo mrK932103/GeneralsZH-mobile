@@ -568,3 +568,12 @@ Fixed a target guard that had left the optional `FS=` faction-source extension a
 Changed: `Core/GameEngine/Source/GameNetwork/GameInfo.cpp`.
 
 Source inspection only. LAN/GameSpy round-trip, old/new peer interoperability, maximum source-ID packet sizing, native build and Android build remain unverified.
+
+
+### Script execution source-context preservation (2026-12-26)
+
+Fixed both engine variants so object scripts inherit the controlling player's Fusion source, nested subroutines without an explicit team preserve their caller's player, and direct script-action execution without a team does not erase the enclosing source context. Explicit team context still takes precedence. This makes the existing current-script-player source-aware lookups effective for object-owned scripts and nested calls.
+
+Changed: both Generals and GeneralsMD `ScriptEngine.cpp`.
+
+Source inspection only; no script runtime test, native/Android build, or mixed-mod match has been run. Global map scripts with no owning player/team/object still need a source ID supplied by the map/script loading path.
