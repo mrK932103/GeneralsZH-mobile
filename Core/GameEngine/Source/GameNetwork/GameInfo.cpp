@@ -956,8 +956,7 @@ AsciiString GameInfoToAsciiString( const GameInfo *game )
 		game->getStartingCash().countMoney(), game->oldFactionsOnly() ? 'Y' : 'N' );
 #endif
 
-#if RTS_GENERALS
-	// Build the optional faction-source extension up front so its exact size can
+// Build the optional faction-source extension up front so its exact size can
 	// be reserved while truncating player names for the fixed LAN options buffer.
 	AsciiString factionSourceSuffix;
 	Bool hasFactionSources = FALSE;
@@ -979,7 +978,6 @@ AsciiString GameInfoToAsciiString( const GameInfo *game )
 	}
 	if (hasFactionSources)
 		factionSourceSuffix.format("FS=%s;", factionSources.str());
-#endif
 
 	//add player info for each slot
 	optionsString.concat(slotListID);
@@ -1001,9 +999,7 @@ AsciiString GameInfoToAsciiString( const GameInfo *game )
 				slot->getNATBehavior() );
 			//make sure name doesn't cause overflow of m_lanMaxOptionsLength
 			int lenCur = tmp.getLength() + optionsString.getLength() + 2;  //+2 for H and trailing ;
-#if RTS_GENERALS
 			lenCur += factionSourceSuffix.getLength();	// reserve the optional FS extension
-#endif
 			int lenRem = m_lanMaxOptionsLength - lenCur;  //length remaining before overflowing
 			int lenMax = lenRem / (MAX_SLOTS-i);  //share lenRem with all remaining slots
 			AsciiString name = WideCharStringToMultiByte(slot->getName().str()).c_str();
@@ -1042,10 +1038,8 @@ AsciiString GameInfoToAsciiString( const GameInfo *game )
 	}
 	optionsString.concat(';');
 
-#if RTS_GENERALS
-	// Append the precomputed optional source extension after the legacy slot list.
+// Append the precomputed optional source extension after the legacy slot list.
 	optionsString.concat(factionSourceSuffix);
-#endif
 
 	DEBUG_ASSERTCRASH(!TheLAN || (optionsString.getLength() < m_lanMaxOptionsLength),
 		("WARNING: options string is longer than expected!  Length is %d, but max is %d!",
@@ -1270,7 +1264,6 @@ Bool ParseAsciiStringToGameInfo(GameInfo *game, AsciiString options)
       oldFactionsOnly = ( val.compareNoCase( "Y" ) == 0 );
       sawOldFactions = TRUE;
     }
-#if RTS_GENERALS
 		else if (key.compare("FS") == 0)
 		{
 			// Optional Fusion source extension. Absence means legacy/base-game factions.
@@ -1301,7 +1294,6 @@ Bool ParseAsciiStringToGameInfo(GameInfo *game, AsciiString options)
 			}
 			free(sourceList);
 		}
-#endif
 		else if (key.getLength() == 1 && *key.str() == slotListID)
 		{
 			sawSlotlist = true;
