@@ -497,3 +497,20 @@ The `FS=` extension now follows the legacy `S=` slot list for both game variants
 Changed: `Core/GameEngine/Source/GameNetwork/GameInfo.cpp`.
 
 Verification: source inspection only. No LAN/GameSpy packet round-trip, mixed-version peer compatibility, packet-limit stress test, native build or Android build has been run. In particular, test maximum-length source IDs and ensure the fixed options buffer cannot be exhausted by the extension before claiming network transport complete.
+
+
+### Script execution context now preserves owning faction source (2026-12-26)
+
+The caller audit exposed a deeper source-context gap: `ScriptActions` had a `getCurrentPlayer()` source hook, but `runObjectScript()` did not set `m_currentPlayer` from its owning object. In addition, nested `runScript()` and `friend_executeAction()` calls with no explicit team cleared the current player, losing the source identity inherited from the caller.
+
+Fixed in both Generals and GeneralsMD ScriptEngine implementations:
+
+- `runObjectScript()` saves the previous player, binds the object's controlling player for the full script execution, and restores the previous player afterward.
+- `runScript()` now inherits the saved caller player when no explicit calling team exists; an explicit team still takes precedence.
+- `friend_executeAction()` similarly preserves the enclosing player when called without a team, while explicit team calls use that team's controlling player.
+
+This allows source-aware script actions (including the current-script-player Add/RemoveCommandBarButton and buildable-status paths) to resolve faction-owned definitions during object scripts and nested subroutines, instead of silently falling back to the base namespace.
+
+Files changed: `Generals/Code/GameEngine/Source/GameLogic/ScriptEngine/ScriptEngine.cpp` and `GeneralsMD/Code/GameEngine/Source/GameLogic/ScriptEngine/ScriptEngine.cpp`.
+
+Verification: source-level call-chain inspection only. No script execution test, native build, Android build, or mixed-mod match has been run. Truly global map scripts with no player/team/object context still need an explicit source identity from the map/script loader.
