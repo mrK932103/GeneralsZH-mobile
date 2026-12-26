@@ -172,11 +172,12 @@ int HAnimManagerClass::Load_Morph_Anim(ChunkLoadClass & cload)
 	SET_REF_OWNER( newanim );
 
 	if (newanim->Load_W3D(cload) != HMorphAnimClass::OK) {
-	newanim->Set_Source_Id(FileFactoryClass::GetCurrentSource().str());
 		// load failed!
 		newanim->Release_Ref();
 		goto Error;
-	} else if (Peek_Anim(newanim->Get_Name()) != nullptr) {
+	}
+	newanim->Set_Source_Id(FileFactoryClass::GetCurrentSource().str());
+	if (Peek_Anim(newanim->Get_Name()) != nullptr) {
 		// duplicate exists!
 		newanim->Release_Ref();	// Release the one we just loaded
 		goto Error;
@@ -216,11 +217,12 @@ int HAnimManagerClass::Load_Raw_Anim(ChunkLoadClass & cload)
 	SET_REF_OWNER( newanim );
 
 	if (newanim->Load_W3D(cload) != HRawAnimClass::OK) {
-	newanim->Set_Source_Id(FileFactoryClass::GetCurrentSource().str());
 		// load failed!
 		newanim->Release_Ref();
 		goto Error;
-	} else if (Peek_Anim(newanim->Get_Name()) != nullptr) {
+	}
+	newanim->Set_Source_Id(FileFactoryClass::GetCurrentSource().str());
+	if (Peek_Anim(newanim->Get_Name()) != nullptr) {
 		// duplicate exists!
 		newanim->Release_Ref();	// Release the one we just loaded
 		goto Error;
@@ -260,11 +262,12 @@ int HAnimManagerClass::Load_Compressed_Anim(ChunkLoadClass & cload)
 	SET_REF_OWNER( newanim );
 
 	if (newanim->Load_W3D(cload) != HCompressedAnimClass::OK) {
-	newanim->Set_Source_Id(FileFactoryClass::GetCurrentSource().str());
 		// load failed!
 		newanim->Release_Ref();
 		goto Error;
-	} else if (Peek_Anim(newanim->Get_Name()) != nullptr) {
+	}
+	newanim->Set_Source_Id(FileFactoryClass::GetCurrentSource().str());
+	if (Peek_Anim(newanim->Get_Name()) != nullptr) {
 		// duplicate exists!
 		newanim->Release_Ref();	// Release the one we just loaded
 		goto Error;
