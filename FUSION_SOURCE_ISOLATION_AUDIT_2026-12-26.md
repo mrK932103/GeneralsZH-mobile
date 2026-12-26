@@ -836,3 +836,12 @@ A follow-up lifecycle check found that ThingTemplate::copyFrom also copies the O
 Changed in both engines: Generals/Code/GameEngine/Source/Common/Thing/ThingFactory.cpp and GeneralsMD/Code/GameEngine/Source/Common/Thing/ThingFactory.cpp.
 
 Verification: source-level lifecycle review only. Map reload/reset, ObjectReskin, native/Android build and mixed-mod runtime tests remain outstanding.
+
+
+### Android link-stage fix: named SpecialPower waypoint action parity
+
+The Android Vulkan link exposed a missing desktop Generals implementation for `ScriptActions::doNamedFireSpecialPowerAtWaypoint`: the action dispatcher and header declaration existed, but only GeneralsMD defined the function. Added the desktop implementation matching the GeneralsMD behavior, including source-aware SpecialPower lookup using the controlling faction source and ThingTemplate source fallback. This resolves the undefined symbol reported while linking `GeneralsMD/Code/Main/libmain.so` only if the desktop and MD code paths are both compiled as configured; Android build must be rerun to verify.
+
+Changed: `Generals/Code/GameEngine/Source/GameLogic/ScriptEngine/ScriptActions.cpp`.
+
+Verification: the previous Android run reached the final `libmain.so` link and failed on this single reported undefined symbol. This correction is source-level only until a new workflow run completes.
