@@ -172,3 +172,16 @@ Next implementation tasks:
 3. Continue the remaining runtime audit for upgrade grants, SpecialPower creation, LAN/GameSpy packet framing, and source agreement across peers.
 
 Verification: source inspection only. No native/Android build or mixed-mod runtime test has been run.
+
+
+### Production modifier consumer trace — confirmed source-key mismatch
+
+The follow-up trace is now complete for the three PlayerTemplate production-modifier maps:
+
+- `PlayerTemplate::parseProductionCostChange`, `parseProductionTimeChange`, and `parseProductionVeterancyLevel` store entries under `NAMEKEY(buildTemplateName)` only; the active INI source ID is not included.
+- `Player::init(const PlayerTemplate*)` copies those three maps unchanged into the runtime Player.
+- `Player::getProductionCostChangePercent`, `getProductionTimeChangePercent`, and `getProductionVeterancyLevel` query those maps using `NAMEKEY(buildTemplateName)` only. The runtime lookup contract is therefore also source-blind; this is not merely a parser-side concern.
+- The current `Player` lookup APIs accept only a display/template name, so changing the parser to source-qualified keys alone would make the modifiers stop matching. The next code change must carry the produced ThingTemplate's source identity into the Player lookup calls, or introduce a stable composite key shared by both sides of the contract.
+- Preserve the existing one-argument APIs for legacy/base-game callers and old maps. For Fusion objects, resolve exact source first and allow base-game fallback only; never allow a same-named sibling mod to satisfy the lookup.
+
+This confirms a real remaining cross-mod collision risk when different mods define same-named build templates and production modifiers. No code change was made yet: the call sites that supply build-template names must be migrated together with the Player API and parser. The earlier recommendation to avoid a parser-only patch remains in force.
