@@ -711,3 +711,8 @@ TeamPrototype loading clears both attack-priority name and source metadata when 
 ### ThingTemplate override inheritance isolation
 
 Partial Fusion overrides of base-game ThingTemplates now begin from a private copy of the base template's final values in both engine variants. The copied override chain is detached before applying source-specific INI fields, preventing cross-source mutation while preserving expected base properties. Full mod-owned definitions and same-source override chains retain their existing behavior. Build/runtime validation is pending.
+
+
+### ThingTemplate default and ObjectReskin chain isolation
+
+New source-owned ThingTemplates now copy effective final DefaultThingTemplate values and detach from the default override chain. ObjectReskin copies effective final values from the source-aware resolved template, retaining the destination's identity/source. Both changes are mirrored in Generals and GeneralsMD. Build and runtime verification remain pending.
