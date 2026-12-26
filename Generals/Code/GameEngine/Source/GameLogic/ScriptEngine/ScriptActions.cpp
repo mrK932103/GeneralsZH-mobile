@@ -5533,11 +5533,9 @@ void ScriptActions::doTeamUseCommandButtonOnNearestObjectType( const AsciiString
 			}
 		}
 	}
-#if !RETAIL_COMPATIBLE_CRC
-	if (!bestObj) {
+if (!bestObj) {
 		return;
 	}
-#endif
 	// already been checked for validity
 	theGroup->groupDoCommandButtonAtObject(commandButton, bestObj, CMD_FROM_SCRIPT);
 }
