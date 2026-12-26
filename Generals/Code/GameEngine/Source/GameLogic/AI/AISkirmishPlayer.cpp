@@ -111,7 +111,7 @@ void AISkirmishPlayer::processBaseBuilding()
 		{
 			AsciiString name = info->getTemplateName();
 			if (name.isEmpty()) continue;
-			const ThingTemplate *curPlan = TheThingFactory->findTemplate( name );
+			const ThingTemplate *curPlan = TheThingFactory->findTemplate(name, m_player->getFusionSourceId());
 			if (!curPlan) {
 				DEBUG_LOG(("*** ERROR - Build list building '%s' doesn't exist.", name.str()));
 				continue;
@@ -410,7 +410,7 @@ void AISkirmishPlayer::buildSpecificAIBuilding(const AsciiString &thingName)
 		{
 			AsciiString name = info->getTemplateName();
 			if (name.isEmpty()) continue;
-			const ThingTemplate *bldgPlan = TheThingFactory->findTemplate( name );
+			const ThingTemplate *bldgPlan = TheThingFactory->findTemplate(name, m_player->getFusionSourceId());
 			if (!bldgPlan) {
 				DEBUG_LOG(("*** ERROR - Build list building '%s' doesn't exist.", name.str()));
 				continue;
@@ -590,7 +590,7 @@ void AISkirmishPlayer::buildAIBaseDefense(Bool flank)
 	*/
 void AISkirmishPlayer::buildAIBaseDefenseStructure(const AsciiString &thingName, Bool flank)
 {
-	const ThingTemplate *tTemplate = TheThingFactory->findTemplate(thingName);
+	const ThingTemplate *tTemplate = TheThingFactory->findTemplate(thingName, m_player->getFusionSourceId());
 	if (tTemplate==nullptr) {
 		DEBUG_CRASH(("Couldn't find base defense structure '%s' for side %s", thingName.str(), m_player->getSide().str()));
 		return;
@@ -1084,7 +1084,7 @@ void AISkirmishPlayer::newMap()
 	{
 		AsciiString name = info->getTemplateName();
 		if (name.isEmpty()) continue;
-		const ThingTemplate *bldgPlan = TheThingFactory->findTemplate( name );
+		const ThingTemplate *bldgPlan = TheThingFactory->findTemplate(name, m_player->getFusionSourceId());
 		if (!bldgPlan) {
 			DEBUG_LOG(("*** ERROR - Build list building '%s' doesn't exist.", name.str()));
 			continue;
