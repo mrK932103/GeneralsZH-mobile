@@ -284,7 +284,7 @@ Verification: call-chain source inspection only; no runtime audio test.
 
 ### Implementation update — source-bound W3D file requests
 
-The first runtime implementation slice is now in the W3D file factory. GameFileClass carries the owning Fusion source folder and resolves W3D/TGA/DDS requests against loose files in that folder or archives belonging to that folder via FileSystem::getFileInstanceForMod. The exact selected archive instance is retained and used when the file is opened. Empty source IDs preserve the legacy global lookup. W3DFileSystem::ScopedSource binds the source during the two primary W3DModelDraw model-creation paths, including the validation-only model load. A missing source-local file does not silently fall through to a sibling mod or the merged global archive view.
+The first runtime implementation slice is now in the W3D file factory. GameFileClass carries the owning Fusion source folder and resolves W3D/TGA/DDS requests against loose files in that folder or archives belonging to that folder via FileSystem::getFileInstanceForMod. The exact selected archive instance is retained and used when the file is opened. Empty source IDs preserve the legacy global lookup. W3DFileSystem::ScopedSource binds the source during the primary W3DModelDraw model-creation path in setModelState. A missing source-local file does not silently fall through to a sibling mod or the merged global archive view.
 
 This is deliberately a first slice, not a completed asset-isolation claim: W3D prototype/texture/animation cache keys are still global; nested animation and texture load call sites still need source propagation; explicit retail/base-game fallback policy is not yet implemented. No build or runtime test has been run for this change.
 

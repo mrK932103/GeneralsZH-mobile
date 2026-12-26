@@ -621,9 +621,6 @@ void ModelConditionInfo::validateCachedBones(RenderObjClass* robj, Real scale) c
 			return;
 		}
 
-		Drawable* drawable = getDrawable();
-		const ThingTemplate* sourceTemplate = drawable ? drawable->getTemplate() : nullptr;
-		W3DFileSystem::ScopedSource sourceScope(sourceTemplate ? sourceTemplate->getSourceId() : AsciiString());
 		robj = W3DDisplay::m_assetManager->Create_Render_Obj(m_modelName.str(), scale, 0);
 		DEBUG_ASSERTCRASH(robj, ("*** ASSET ERROR: Model %s not found!",m_modelName.str()));
 		if (!robj)
@@ -3025,7 +3022,7 @@ void W3DModelDraw::setModelState(const ModelConditionInfo* newState)
 		const ThingTemplate* tmplate = draw->getTemplate();
 		W3DFileSystem::ScopedSource sourceScope(tmplate ? tmplate->getSourceId() : AsciiString());
 
-		// create a new render object and set into drawable/
+		// create a new render object and set into drawable
 		if (newState->m_modelName.isEmpty())
 		{
 			m_renderObject = nullptr;
