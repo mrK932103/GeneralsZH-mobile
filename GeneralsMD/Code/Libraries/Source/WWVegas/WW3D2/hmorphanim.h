@@ -150,6 +150,7 @@ public:
 	void					Get_Morph_Info(float morph_frame,int * pose_frame0,int * pose_frame1,float * fraction);
 
 	void					Add_Key (uint32 morph_frame, uint32 pose_frame);
+	void					Free();
 
 private:
 
@@ -170,7 +171,6 @@ private:
 	SimpleDynVecClass<MorphKeyStruct>	Keys;	// morph key data
 	uint32				CachedIdx;					// last accessed index
 
-	void 					Free();
 
 	uint32				get_index(float time);
 	uint32				binary_search_index(float time);
