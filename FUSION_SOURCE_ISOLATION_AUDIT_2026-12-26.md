@@ -93,3 +93,35 @@ Committed on the Fusion branch after the audit:
 - Source identity for multiplayer must be stable across peers (the selected Fusion source ID from the deterministic mod load plan), not a process-local ordinal.
 
 This checkpoint is source code only. Native/Android compilation and mixed-mod runtime tests remain outstanding.
+
+
+### Mobile engine faction enumeration and slot-to-player propagation
+
+Follow-up implementation on `GeneralsMD` and shared `Core`:
+
+- Ported the stable combined PlayerTemplate enumeration model into the mobile engine: legacy/base-game factions remain in the legacy list, Fusion-owned factions are enumerated separately, and the Skirmish selector uses a deterministic combined order (base factions first, Fusion factions after).
+- Legacy `findPlayerTemplate(name)` and legacy name-to-index lookup now stay in the base-game namespace. Source-qualified parsing creates/reuses only the matching source-owned PlayerTemplate, preventing same-named definitions in different mods from mutating one another.
+- Skirmish preferences now persist the faction name plus source ID as well as the old numeric index. On load, the name/source pair is preferred and the numeric index remains a backward-compatible fallback.
+- `GameSlot::setPlayerTemplate` captures the selected template's Fusion source from the combined selector. The Skirmish snapshot format was advanced (Generals v3 / Online v5) to serialize both current and original faction source IDs. Loading older snapshot versions explicitly clears absent source fields before restoring the selected template.
+- Traced the actual lobby-slot-to-runtime-side conversion to `GameLogic::startNewGame`. It now resolves the selected faction through `getNthSelectablePlayerTemplate` (the same index space used by the selector) and writes the source identity into the player Dict under the shared optional `playerFusionSource` key.
+- `Player::initFromDict` now reads that source identity for initial faction resolution and uses source-qualified lookups for the Skirmish/civilian/AI matching paths. Those matches also compare the resolved template owner, not just the human-readable Side string.
+- `SidesList::addPlayerByTemplate` can accept a source ID and writes the same optional `playerFusionSource` key. Existing one-argument calls remain valid through the default argument. Old map dictionaries without the key continue through legacy base-game lookup.
+
+Files changed:
+- `GeneralsMD/Code/GameEngine/Include/Common/PlayerTemplate.h`
+- `GeneralsMD/Code/GameEngine/Source/Common/RTS/PlayerTemplate.cpp`
+- `GeneralsMD/Code/GameEngine/Source/Common/RTS/Player.cpp`
+- `GeneralsMD/Code/GameEngine/Include/Common/WellKnownKeys.h`
+- `GeneralsMD/Code/GameEngine/Include/GameLogic/SidesList.h`
+- `GeneralsMD/Code/GameEngine/Source/GameLogic/Map/SidesList.cpp`
+- `GeneralsMD/Code/GameEngine/Source/GameLogic/System/GameLogic.cpp`
+- `GeneralsMD/Code/GameEngine/Source/GameClient/GUI/GUICallbacks/Menus/SkirmishGameOptionsMenu.cpp`
+- `Core/GameEngine/Include/GameNetwork/GameInfo.h`
+- `Core/GameEngine/Source/GameNetwork/GameInfo.cpp`
+
+Remaining checks:
+- Audit the implementation of `PopulatePlayerTemplateComboBox` and all LAN/online slot option serialization to ensure every selector path uses the combined list and peers agree on the same Fusion load plan. The local Skirmish snapshot now preserves source strings, but the LAN/GameSpy textual slot protocol still transmits the numeric selector index; it relies on identical deterministic mod selection/order on every peer.
+- Confirm map-authored Skirmish side dictionaries receive `playerFusionSource` when they refer to a mod-owned faction. A source-less legacy map side remains a base-game side; source matching intentionally prevents it from being mistaken for a same-Side faction from another mod.
+- Continue the Upgrade mask/clone audit and SpecialPower runtime caller audit.
+
+Verification: source inspection only. No native build, Android build, multiplayer lockstep test, map compatibility test, or mixed-mod runtime test has been run.
