@@ -463,6 +463,9 @@ void Player::init(const PlayerTemplate* pt)
 		m_productionCostChanges.clear();
 		m_productionTimeChanges.clear();
 		m_productionVeterancyLevels.clear();
+		m_sourceProductionCostChanges.clear();
+		m_sourceProductionTimeChanges.clear();
+		m_sourceProductionVeterancyLevels.clear();
 		m_color = NEUTRAL_PLAYER_COLOR;
 		m_nightColor = NEUTRAL_PLAYER_COLOR;
 		m_money.init();
