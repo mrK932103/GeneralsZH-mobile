@@ -552,3 +552,10 @@ Changed in both `Generals` and `GeneralsMD`:
 - `Code/GameEngine/Source/GameLogic/ScriptEngine/ScriptConditions.cpp`
 
 The source-less map-script boundary remains: global map scripts without a current player or owning object/team still use legacy/base lookup. Desktop Generals Add/RemoveCommandBarButton parity also remains to be checked against the Android GeneralsMD implementation. This update records a source-level code change only; no native compile, Android build, JUnit execution, or mixed-mod gameplay test has been completed.
+
+
+### Script target-filter continuation (2026-12-26)
+
+A follow-up migrated additional script paths: object-bound boobytrap and target-filter templates use the acting object's source; team target filters and team command-button variants use the controlling player's source; buildable-status overrides use the current script player source when available. The Android GeneralsMD Add/RemoveCommandBarButton path already uses source-qualified lookups and source-qualified ControlBar overrides. The desktop Generals counterpart remains a parity gap because its current GameLogic override API is still unqualified. Global map scripts with no current player/team/object remain a known source-context boundary.
+
+No native/Android build, JUnit execution, or in-game script test has been completed.
