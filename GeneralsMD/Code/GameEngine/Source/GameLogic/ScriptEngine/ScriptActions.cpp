@@ -4285,6 +4285,28 @@ void ScriptActions::doSkirmishFireSpecialPowerAtMostCost( const AsciiString &pla
 }
 
 //-------------------------------------------------------------------------------------------------
+/** doNamedFireSpecialPowerAtWaypoint */
+//-------------------------------------------------------------------------------------------------
+void ScriptActions::doNamedFireSpecialPowerAtWaypoint( const AsciiString& unit, const AsciiString& specialPower, const AsciiString& waypoint )
+{
+	Object *theObj = TheScriptEngine->getUnitNamed(unit);
+	Waypoint *pWaypoint = TheTerrainLogic->getWaypointByName(waypoint);
+	if (!theObj || !pWaypoint)
+		return;
+
+	const AsciiString sourceId = theObj->getControllingPlayer() && theObj->getControllingPlayer()->getFusionSourceId().isNotEmpty()
+		? theObj->getControllingPlayer()->getFusionSourceId()
+		: (theObj->getTemplate() ? theObj->getTemplate()->getFusionSourceId() : AsciiString::TheEmptyString);
+	const SpecialPowerTemplate *power = TheSpecialPowerStore->findSpecialPowerTemplate(specialPower, sourceId);
+	if (!power)
+		return;
+
+	SpecialPowerModuleInterface *mod = theObj->getSpecialPowerModule(power);
+	if (mod)
+		mod->doSpecialPowerAtLocation(pWaypoint->getLocation(), INVALID_ANGLE, COMMAND_FIRED_BY_SCRIPT);
+}
+
+//-------------------------------------------------------------------------------------------------
 /** doNamedFireSpecialPowerAtNamed */
 //-------------------------------------------------------------------------------------------------
 void ScriptActions::doNamedFireSpecialPowerAtNamed( const AsciiString& unit, const AsciiString& specialPower, const AsciiString& target )
