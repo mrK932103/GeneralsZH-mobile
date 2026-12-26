@@ -1125,6 +1125,9 @@ Bool ParseAsciiStringToGameInfo(GameInfo *game, AsciiString options)
 	char *bufPtr = buf;
 	char *strPos, *keyValPair;
 	GameSlot newSlot[MAX_SLOTS];
+	Bool seenFusionSource[MAX_SLOTS];
+	for (Int slotIndex = 0; slotIndex < MAX_SLOTS; ++slotIndex)
+		seenFusionSource[slotIndex] = FALSE;
 	Bool optionsOk = true;
 	AsciiString mapName;
 	Int mapContentsMask;
@@ -1291,12 +1294,19 @@ Bool ParseAsciiStringToGameInfo(GameInfo *game, AsciiString options)
 				long parsedSlot = strtol(slotToken, &slotEnd, 10);
 				if (!slotEnd || *slotEnd != '\0' || slotEnd == slotToken ||
 					parsedSlot < 0 || parsedSlot >= MAX_SLOTS || sourceToken[0] == '\0' ||
-					!newSlot[parsedSlot].isOccupied())
+					!newSlot[parsedSlot].isOccupied() || seenFusionSource[parsedSlot])
 				{
 					optionsOk = FALSE;
 					break;
 				}
-				newSlot[parsedSlot].setPlayerTemplateSourceId(percentDecodeMapName(AsciiString(sourceToken)));
+				AsciiString decodedSource = percentDecodeMapName(AsciiString(sourceToken));
+				if (decodedSource.isEmpty())
+				{
+					optionsOk = FALSE;
+					break;
+				}
+				seenFusionSource[parsedSlot] = TRUE;
+				newSlot[parsedSlot].setPlayerTemplateSourceId(decodedSource);
 				entry = strtok_r(nullptr, "|", &sourcePos);
 			}
 			free(sourceList);
