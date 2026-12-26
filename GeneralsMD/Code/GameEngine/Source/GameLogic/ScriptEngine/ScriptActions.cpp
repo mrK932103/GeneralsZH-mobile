@@ -6427,9 +6427,7 @@ void ScriptActions::doRemoveCommandBarButton(const AsciiString& buttonName, cons
 void ScriptActions::doAddCommandBarButton(const AsciiString& buttonName, const AsciiString& objectType, Int slotNum)
 {
 	const AsciiString scriptSourceId = getCurrentScriptFusionSourceId();
-	const ThingTemplate *templ = scriptSourceId.isNotEmpty()
-		? TheThingFactory->findTemplate(objectType, scriptSourceId)
-		: TheThingFactory->findTemplate(objectType);
+	const ThingTemplate *templ = TheThingFactory->findTemplate(objectType, scriptSourceId);
 	if (!templ) {
 		return;
 	}
