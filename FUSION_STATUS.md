@@ -483,3 +483,16 @@ Files changed:
 Remaining: verify `PopulatePlayerTemplateComboBox` and every LAN/online slot protocol caller use the combined selector consistently; current textual network slot protocol sends the numeric index and therefore requires identical deterministic Fusion mod selection/order across peers. Confirm mod-owned map Skirmish side dictionaries carry `playerFusionSource`. Upgrade clone/mask semantics and SpecialPower runtime call sites remain under audit.
 
 Verification is source-level only. Native/Android builds, multiplayer lockstep, legacy-map compatibility, and mixed-mod runtime tests have not been run.
+
+
+### Skirmish faction selector wiring and snapshot compatibility (2026-12-26)
+
+The shared faction combo helper now supports an explicit Fusion mode. The Skirmish menu opts in and displays source-distinct Fusion factions alongside base-game factions; existing LAN/WOL callers retain legacy-only behavior by default. Fusion entries with the same Side string from different source IDs remain separate and show their source name. Skirmish preferences restore by faction name + source before using the legacy numeric index fallback.
+
+The final Skirmish AI/civilian side matcher now checks source identity as well as Side. A snapshot compatibility review also separated Generals version 3 (the new source-ID fields only) from the pre-existing Online superweapon/start-cash block, which remains at Generals v4 / Online v3 or later.
+
+Additional files changed:
+- GeneralsMD/Code/GameEngine/Include/GameNetwork/GUIUtil.h
+- GeneralsMD/Code/GameEngine/Source/GameNetwork/GUIUtil.cpp
+
+Remaining: the LAN/GameSpy textual slot protocol still carries numeric faction indices only and requires peers to use the same deterministic Fusion mod selection/order. Mod-owned map Skirmish-side dictionaries need an end-to-end check for source tagging. Native/Android build, multiplayer lockstep, legacy save/map compatibility, and mixed-mod runtime tests remain unverified.
