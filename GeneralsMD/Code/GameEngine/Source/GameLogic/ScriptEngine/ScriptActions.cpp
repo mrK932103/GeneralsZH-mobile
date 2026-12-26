@@ -5468,7 +5468,7 @@ void ScriptActions::doSkirmishCommandButtonOnMostValuable( const AsciiString& te
 	if (!player)
 		return;
 
-	const CommandButton *commandButton = TheControlBar->findCommandButton( ability );
+	const CommandButton *commandButton = TheControlBar->findCommandButton( ability, player->getFusionSourceId() );
 	if( !commandButton ) {
 		return;
 	}
@@ -5574,7 +5574,7 @@ void ScriptActions::doTeamUseCommandButtonOnNearestEnemy( const AsciiString& tea
 	team->getTeamAsAIGroup(theGroup.Peek());
 #endif
 
-	const CommandButton *commandButton = TheControlBar->findCommandButton(commandAbility);
+	const CommandButton *commandButton = TheControlBar->findCommandButton(commandAbility, team->getControllingPlayer() ? team->getControllingPlayer()->getFusionSourceId() : AsciiString::TheEmptyString);
 	if(!commandButton) {
 		return;
 	}
@@ -5624,7 +5624,7 @@ void ScriptActions::doTeamUseCommandButtonOnNearestGarrisonedBuilding( const Asc
 	team->getTeamAsAIGroup(theGroup.Peek());
 #endif
 
-	const CommandButton *commandButton = TheControlBar->findCommandButton(commandAbility);
+	const CommandButton *commandButton = TheControlBar->findCommandButton(commandAbility, team->getControllingPlayer() ? team->getControllingPlayer()->getFusionSourceId() : AsciiString::TheEmptyString);
 	if(!commandButton) {
 		return;
 	}
@@ -5676,7 +5676,7 @@ void ScriptActions::doTeamUseCommandButtonOnNearestKindof( const AsciiString& te
 	team->getTeamAsAIGroup(theGroup.Peek());
 #endif
 
-	const CommandButton *commandButton = TheControlBar->findCommandButton(commandAbility);
+	const CommandButton *commandButton = TheControlBar->findCommandButton(commandAbility, team->getControllingPlayer() ? team->getControllingPlayer()->getFusionSourceId() : AsciiString::TheEmptyString);
 	if (!commandButton) {
 		return;
 	}
@@ -5727,7 +5727,7 @@ void ScriptActions::doTeamUseCommandButtonOnNearestBuilding( const AsciiString& 
 	team->getTeamAsAIGroup(theGroup.Peek());
 #endif
 
-	const CommandButton *commandButton = TheControlBar->findCommandButton(commandAbility);
+	const CommandButton *commandButton = TheControlBar->findCommandButton(commandAbility, team->getControllingPlayer() ? team->getControllingPlayer()->getFusionSourceId() : AsciiString::TheEmptyString);
 	if (!commandButton) {
 		return;
 	}
@@ -5778,7 +5778,7 @@ void ScriptActions::doTeamUseCommandButtonOnNearestBuildingClass( const AsciiStr
 	team->getTeamAsAIGroup(theGroup.Peek());
 #endif
 
-	const CommandButton *commandButton = TheControlBar->findCommandButton(commandAbility);
+	const CommandButton *commandButton = TheControlBar->findCommandButton(commandAbility, team->getControllingPlayer() ? team->getControllingPlayer()->getFusionSourceId() : AsciiString::TheEmptyString);
 	if (!commandButton) {
 		return;
 	}
@@ -5830,7 +5830,7 @@ void ScriptActions::doTeamUseCommandButtonOnNearestObjectType( const AsciiString
 	team->getTeamAsAIGroup(theGroup.Peek());
 #endif
 
-	const CommandButton *commandButton = TheControlBar->findCommandButton(commandAbility);
+	const CommandButton *commandButton = TheControlBar->findCommandButton(commandAbility, team->getControllingPlayer() ? team->getControllingPlayer()->getFusionSourceId() : AsciiString::TheEmptyString);
 	if (!commandButton) {
 		return;
 	}
@@ -5923,7 +5923,7 @@ void ScriptActions::doTeamPartialUseCommandButton( Real percentage, const AsciiS
 		return;
 	}
 
-	const CommandButton *commandButton = TheControlBar->findCommandButton(commandAbility);
+	const CommandButton *commandButton = TheControlBar->findCommandButton(commandAbility, team->getControllingPlayer() ? team->getControllingPlayer()->getFusionSourceId() : AsciiString::TheEmptyString);
 	if (!commandButton) {
 		return;
 	}
