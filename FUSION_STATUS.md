@@ -12,6 +12,15 @@ Files changed in this correction:
 
 HTree lifecycle audit also found a compaction ownership defect in `Free_All_Trees_With_Exclusion_List`: when a retained tree moved to a lower array slot, its old slot kept the same pointer. Later full cleanup could visit and delete that pointer twice. The compaction now nulls the moved-from slot, preserving one owning array entry per tree while the source-qualified cache is rebuilt. This is a cleanup correctness fix; it has not yet been exercised by a runtime exclusion-list test.
 
+### HAnim base-game dependency fallback (2026-12-26)
+
+The HTree manager already resolves a mod-local hierarchy first and then falls back to the base-game cache. HAnim lookup was source-qualified but had no equivalent fallback, so a mod referencing a base-game animation could miss an animation that was already loaded in the base namespace. `Peek_Anim` now prefers the current source's entry and falls back to the unqualified base entry only when the current source is non-empty. The three W3D load paths (raw, compressed and morph) now perform duplicate detection against the exact source-qualified key rather than calling the fallback-aware lookup; this is important so a mod can still load an animation with the same name as a base-game animation and correctly override it.
+
+File changed:
+- `GeneralsMD/Code/Libraries/Source/WWVegas/WW3D2/hanimmgr.cpp`
+
+Source-inspected only; not compiled or runtime-tested.
+
 ### Recolored texture cache ownership (2026-12-26)
 
 The team-color texture recolor lookup previously derived its cache namespace from the ambient current file scope. A texture can outlive that scope and be recolored later, so the active source may not be the texture's owning mod. The lookup now builds the recolored cache key from the source ID stored on the original texture itself, matching the source ID already applied when the recolored texture is inserted. This prevents a delayed recolor from resolving or replacing another mod's same-named team-color texture.

@@ -177,7 +177,7 @@ int HAnimManagerClass::Load_Morph_Anim(ChunkLoadClass & cload)
 		goto Error;
 	}
 	newanim->Set_Source_Id(FileFactoryClass::GetCurrentSource().str());
-	if (Peek_Anim(newanim->Get_Name()) != nullptr) {
+	if (AnimPtrTable->Find(newanim->Get_Key()) != nullptr) {
 		// duplicate exists!
 		newanim->Release_Ref();	// Release the one we just loaded
 		goto Error;
@@ -222,7 +222,7 @@ int HAnimManagerClass::Load_Raw_Anim(ChunkLoadClass & cload)
 		goto Error;
 	}
 	newanim->Set_Source_Id(FileFactoryClass::GetCurrentSource().str());
-	if (Peek_Anim(newanim->Get_Name()) != nullptr) {
+	if (AnimPtrTable->Find(newanim->Get_Key()) != nullptr) {
 		// duplicate exists!
 		newanim->Release_Ref();	// Release the one we just loaded
 		goto Error;
@@ -267,7 +267,7 @@ int HAnimManagerClass::Load_Compressed_Anim(ChunkLoadClass & cload)
 		goto Error;
 	}
 	newanim->Set_Source_Id(FileFactoryClass::GetCurrentSource().str());
-	if (Peek_Anim(newanim->Get_Name()) != nullptr) {
+	if (AnimPtrTable->Find(newanim->Get_Key()) != nullptr) {
 		// duplicate exists!
 		newanim->Release_Ref();	// Release the one we just loaded
 		goto Error;
@@ -298,7 +298,14 @@ Error:
 HAnimClass * HAnimManagerClass::Peek_Anim(const char * name)
 {
 	StringClass cacheKey = makeSourceAnimationKey(name);
-	return (HAnimClass*)AnimPtrTable->Find(cacheKey.str());
+	HAnimClass* anim = (HAnimClass*)AnimPtrTable->Find(cacheKey.str());
+
+	// A mod may reuse an animation supplied by the base game. Prefer the mod's
+	// own animation, but fall back to the unqualified base-game entry if absent.
+	if (anim == nullptr && !FileFactoryClass::GetCurrentSource().Is_Empty())
+		anim = (HAnimClass*)AnimPtrTable->Find(name);
+
+	return anim;
 }
 
 
