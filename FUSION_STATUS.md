@@ -2,6 +2,16 @@
 
 Last updated: 2026-12-26
 
+### CommandSet caller source-context fix (2026-12-26)
+
+The source-qualified CommandSet registry and parser were already present, but two live UI paths still looked up an object's CommandSet by name only: normal command-bar population and multi-selection common-command calculation. Both now pass the owning object's ThingTemplate source ID. The three purchase-science rank CommandSet lookups in normal command population also now pass the active PlayerTemplate source ID, matching the source-aware lookups already used by the science panel and special-power shortcut panel. This prevents a same-named CommandSet from a different selected mod being selected by global list order in these paths. Base-game-only utility buttons continue to use the unqualified overload intentionally.
+
+Files changed:
+- `Core/GameEngine/Source/GameClient/GUI/ControlBar/ControlBarCommand.cpp`
+- `Core/GameEngine/Source/GameClient/GUI/ControlBar/ControlBarMultiSelect.cpp`
+
+Source-inspected only. Native compilation, Android build, and mixed-mod UI tests have not been run. Other CommandSet/CommandButton consumers and the referenced ThingTemplate/Upgrade/SpecialPower/Science/weapon assets still require a complete caller audit.
+
 ### Audio definition-owner correction (2026-12-26)
 
 A prior audit found that a Fusion event could successfully fall back to a base-game AudioEventInfo, but AudioEventRTS::getAudioEventInfo() then rejected that cached definition because it compared the definition owner to the event lookup source. The OpenAL cache and streaming paths also used the event lookup source as the audio-file owner. This conflated two identities.
@@ -92,7 +102,7 @@ A buildable APK alone is not acceptance. Completion requires a successful Androi
 - Working branch: `claude/generals-mod-fusion`
 - Pull request: https://github.com/mrK932103/GeneralsZH-mobile/pull/1
 - PR status at last known check: open draft; not merged.
-- Latest native runtime code commit at this status update: `fc8738618e846dde58dc351a0e13f55487dde55f` (includes separate audio event lookup and resolved-definition ownership for Android/OpenAL, plus the source-isolated animated-sound registry and W3D/HAnim source-isolation changes; native build and mixed-mod gameplay remain unverified).
+- Latest native runtime code commit at this status update: `dcf39953715cbc43687eb45be6903e6f4f23ea4a` (includes separate audio event lookup and resolved-definition ownership for Android/OpenAL, plus the source-isolated animated-sound registry and W3D/HAnim source-isolation changes; native build and mixed-mod gameplay remain unverified).
 
 ## Latest continuation — Locomotor source registry
 
