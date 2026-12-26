@@ -38,6 +38,7 @@
 #pragma once
 
 #include "always.h"
+#include "wwstring.h"
 #include "quat.h"
 #include "w3d_file.h"
 #include "hash.h"
