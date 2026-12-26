@@ -67,7 +67,7 @@ A buildable APK alone is not acceptance. Completion requires a successful Androi
 - Working branch: `claude/generals-mod-fusion`
 - Pull request: https://github.com/mrK932103/GeneralsZH-mobile/pull/1
 - PR status at last known check: open draft; not merged.
-- Latest native runtime code commit at this status update: `9c91d96e55019e343e405c6fb64fe0800252e47e` (includes W3D prototype source-scope preservation and source-qualified regular/cube/volume texture caches; native build and mixed-mod gameplay remain unverified).
+- Latest native runtime code commit at this status update: `91ea833ee755979ca4dbd59ca4c511410a235a4e` (includes W3D prototype source-scope preservation, source-qualified regular/cube/volume/recolored texture caches, full W3D model-state source scoping, and HAnim source-first/base-game fallback; native build and mixed-mod gameplay remain unverified).
 
 ## Latest continuation — Locomotor source registry
 
