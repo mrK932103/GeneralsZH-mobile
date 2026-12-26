@@ -697,3 +697,12 @@ The `PlayerLostObjectType` script condition cached previous counts per player bu
 Changed in both engine trees: `ScriptEngine.h`, `ScriptEngine.cpp`, and `ScriptConditions.cpp`.
 
 Verification: source-level inspection only. Save/load, script-condition runtime and mixed-mod tests remain outstanding.
+
+
+### ThingTemplate reskins retain safe base-game fallback (2026-12-26)
+
+The ThingFactory audit confirmed that Object definitions are already isolated by exact `(name, sourceId)` roots and that override chains are source-local. It also found that Fusion `ObjectReskin` used an exact-source-only lookup for its source template. That prevented a mod from intentionally reskinning a base-game object when it did not provide its own same-source copy. The lookup now checks the owning source first and then the untagged base-game namespace, while still never selecting a sibling mod's same-named template. The change is mirrored in Generals and GeneralsMD.
+
+Changed: both `Source/Common/Thing/ThingFactory.cpp` files.
+
+Verification: source-level inspection only; ObjectReskin scenarios require runtime testing.
