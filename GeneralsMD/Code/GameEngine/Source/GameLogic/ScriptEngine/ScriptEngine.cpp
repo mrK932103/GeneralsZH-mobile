@@ -255,17 +255,27 @@ void AttackPriorityInfo::crc( Xfer *xfer )
 	xfer->xferAsciiString(&m_name);
 	xfer->xferAsciiString(&m_fusionSourceId);
 	xfer->xferInt(&m_defaultPriority);
-	UnsignedShort count = m_priorityMap ? static_cast<UnsignedShort>(m_priorityMap->size()) : 0;
-	xfer->xferUnsignedShort(&count);
+
+	// AttackPriorityMap is keyed by ThingTemplate pointers. Pointer ordering is
+	// process-specific, so never feed that iteration order into multiplayer CRC.
+	// Re-key by stable source/name identity before hashing the entries.
+	std::map<AsciiString, Int> stablePriorities;
 	if (m_priorityMap) {
 		for (AttackPriorityMap::const_iterator it = m_priorityMap->begin(); it != m_priorityMap->end(); ++it) {
-			AsciiString templateName = it->first->getName();
-			AsciiString templateSourceId = it->first->getFusionSourceId();
-			Int priority = it->second;
-			xfer->xferAsciiString(&templateName);
-			xfer->xferAsciiString(&templateSourceId);
-			xfer->xferInt(&priority);
+			const AsciiString templateName = it->first->getName();
+			const AsciiString templateSourceId = it->first->getFusionSourceId();
+			AsciiString stableKey;
+			stableKey.format("%d:%s%d:%s", templateSourceId.getLength(), templateSourceId.str(), templateName.getLength(), templateName.str());
+			stablePriorities[stableKey] = it->second;
 		}
+	}
+	UnsignedShort count = static_cast<UnsignedShort>(stablePriorities.size());
+	xfer->xferUnsignedShort(&count);
+	for (std::map<AsciiString, Int>::iterator it = stablePriorities.begin(); it != stablePriorities.end(); ++it) {
+		AsciiString stableKey = it->first;
+		Int priority = it->second;
+		xfer->xferAsciiString(&stableKey);
+		xfer->xferInt(&priority);
 	}
 }
 
