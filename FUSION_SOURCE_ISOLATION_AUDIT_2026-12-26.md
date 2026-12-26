@@ -629,3 +629,17 @@ Implemented per-source AI snapshots in both desktop Generals and GeneralsMD:
 Changed in both engine trees: `AI.h`, `AI.cpp`, `AIPlayer.cpp`, `AISkirmishPlayer.cpp`, `AIGroup.cpp`, `AIGuard.cpp`, `AITNGuard.cpp`, `AIStates.cpp`, `Object/Update/AIUpdate.cpp`, and `Object/Update/AIUpdate/DozerAIUpdate.cpp`; GeneralsMD additionally has `AIGuardRetaliate.cpp`.
 
 Verification: source-level call-site and parity inspection only. Native/Android compilation, save/replay CRC validation and mixed-mod skirmish runtime tests are still required. Other AI-adjacent source files were sampled; no remaining unqualified `TheAI->getAiData()` calls were found in the audited AI and AIUpdate implementation set.
+
+
+### Script attack-priority and cameo lookups now retain source identity (2026-12-26)
+
+The script-engine audit found two more name-only paths that could bind to the wrong mod when different sources define the same ThingTemplate or CommandButton:
+
+- `AttackPriorityInfo::xfer` previously serialized only a ThingTemplate name and restored it with an unqualified lookup. Version 2 now stores the ThingTemplate Fusion source ID alongside each name and restores through the source-aware ThingFactory lookup. Version 1 save data remains readable and resolves through the base/empty source namespace.
+- `ScriptEngine::setPriorityThing` now resolves both a single ThingTemplate and each member of an ObjectTypes list using `getCurrentFusionSourceId()`.
+- `ScriptActions::doCameoFlash` now resolves the CommandButton in the active script source.
+- Desktop Generals' team command target search now resolves the target ThingTemplate using the controlling team's source, matching GeneralsMD.
+
+Changed in both engine trees: `ScriptEngine.cpp` and `ScriptActions.cpp`.
+
+Verification: source-level parity and serialization-layout inspection only. Legacy save/replay load, version-2 round-trip, and in-game script tests remain outstanding.
