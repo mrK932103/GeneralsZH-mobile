@@ -750,3 +750,10 @@ The continued script call-site audit found additional source leaks:
 Changed in both engine trees: `ScriptEngine.cpp`; desktop `ScriptActions.cpp`; GeneralsMD `ScriptActions.cpp`.
 
 Verification: source-level call-site review only. Native/Android build, upgrade grants, target selection and mixed-mod runtime tests remain outstanding.
+
+
+### Runtime upgrade grants now follow the owning faction source (2026-12-26)
+
+The runtime upgrade caller audit found several paths that still used only the ThingTemplate source or an unqualified base lookup. A base-game unit controlled by a Fusion faction could therefore receive the base upgrade instead of the selected mod's same-named upgrade. Upgrade resolution now prefers the non-empty controlling player's Fusion source and falls back to the unit/producer ThingTemplate source when the controller is absent or base-owned. This is applied to both `GrantUpgradeCreate` callbacks, `UpgradeDie`, ObjectGrantUpgrade map properties and the `doUnitReceiveUpgrade` script action in Generals and GeneralsMD. `UpgradeCenter::findUpgrade(name, sourceId)` still permits only same-source then base fallback, never sibling-mod fallback.
+
+Verification: source-level call-site inspection only. Native/Android build, player-upgrade application and mixed-mod runtime tests remain pending.
