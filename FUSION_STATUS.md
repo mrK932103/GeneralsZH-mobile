@@ -666,3 +666,8 @@ LAN player-template combo boxes now opt into the same combined base-plus-Fusion 
 ### ObjectReskin base fallback
 
 Fusion ObjectReskin now resolves its source template in the current mod namespace first, then the base-game namespace. It no longer rejects legitimate reskins of base objects and cannot select a sibling mod's same-named template. Runtime ObjectReskin tests remain pending.
+
+
+### Deterministic attack-priority CRC
+
+Attack-priority CRC no longer iterates the pointer-keyed ThingTemplate map directly. It hashes entries in stable order using source ID and template name, avoiding process-specific pointer ordering. Two-client runtime CRC verification remains pending.
