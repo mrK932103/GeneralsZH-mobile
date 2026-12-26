@@ -152,3 +152,23 @@ Upgrade audit findings: source-owned UpgradeTemplate copies receive unique mask 
 Recent implementation commits include `a2a5f30ca90b547f29f07e6abff31d2bac9564f8`, `d8777ef3a10e5776e8f5060fac20c73585f69b53`, `f83cc0c6013124936815ac2ecb3a3fef6b567425`, `eb614174bcc3b4cd7871e4e841323c7cd28ffbf8`, and `85361bd1ca6b5405f961d46430d4fdb1bf073f7d`.
 
 Remaining: inspect all multiplayer packet paths and packet-size bounds; validate source IDs and mod-load-plan agreement across peers; verify source tags on mod-owned map/Skirmish script dictionaries; inspect every remaining upgrade grant path and SpecialPower creation path. Native/Android builds, lockstep tests, duplicate-name cross-mod tests, and mixed-mod gameplay remain unverified.
+
+
+### Science and command UI source-isolation follow-up (2026-12-26)
+
+Source inspection confirms several adjacent systems already preserve the selected mod namespace:
+
+- `INI::parseScienceVector` passes the active INI source ID to `INI::scanScience`. `ScienceStore::friend_parseScienceDefinition` creates a source-qualified ScienceType and records the source ID on ScienceInfo; `friend_lookupScience` prefers the exact source and only then falls back to the base-game science. Prerequisite vectors therefore retain source-qualified ScienceType values rather than resolving later by display name.
+- `CommandSet` stores a Fusion source ID. CommandSet parsing resolves each referenced CommandButton using the owning set's source ID. Source-aware CommandButton and CommandSet lookup prefer the exact source and allow only a base-game fallback; they do not select a sibling mod's same-named entry.
+- Player purchase-science command-set lookup passes the selected PlayerTemplate's Fusion source ID for all three purchase ranks. This connects the faction source identity to its source-owned purchase UI.
+
+New unresolved risk found in PlayerTemplate production modifiers:
+
+- `ProductionCostChange`, `ProductionTimeChange`, and `ProductionVeterancyLevel` parse the referenced build template using plain `NAMEKEY(name)` and store the result in maps keyed only by NameKeyType. The parser does not incorporate `INI::getSourceId()` for these references. Before changing this, trace the consumers and determine whether Fusion object-template names are already canonicalized/namespaced at the point where those maps are queried. If consumers also use raw NameKey values, same-named build templates across mods can still collide in faction production modifiers. Do not patch only the parser: the producer/consumer key contract must be changed together.
+
+Next implementation tasks:
+1. Trace all consumers of the three PlayerTemplate production-modifier maps and establish whether object NameKeys are source-qualified at lookup time.
+2. If they are not, introduce a source-aware key consistently at parse and lookup, preserving base-game behavior and legacy map compatibility.
+3. Continue the remaining runtime audit for upgrade grants, SpecialPower creation, LAN/GameSpy packet framing, and source agreement across peers.
+
+Verification: source inspection only. No native/Android build or mixed-mod runtime test has been run.
