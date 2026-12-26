@@ -789,7 +789,7 @@ Object *AI::findClosestEnemy( const Object *me, Real range, UnsignedInt qualifie
 
 		Real distSqr = ThePartitionManager->getDistanceSquared(me, theEnemy, FROM_BOUNDINGSPHERE_2D);
 		Real dist = sqrt(distSqr);
-		Int modifier = dist/getAiData()->m_attackPriorityDistanceModifier;
+		Int modifier = dist/getAiDataForObject(me)->m_attackPriorityDistanceModifier;
 		Int modPriority = curPriority-modifier;
 		if (modPriority < 1)
 			modPriority = 1;
@@ -863,7 +863,7 @@ Object *AI::findClosestAlly( const Object *me, Real range, UnsignedInt qualifier
 Object *AI::findClosestRepulsor( const Object *me, Real range)
 {
 
-	if (!getAiData()->m_enableRepulsors) {
+	if (!getAiDataForObject(me)->m_enableRepulsors) {
 		return nullptr;
 	}
 
@@ -890,7 +890,7 @@ Real AI::getAdjustedVisionRangeForObject(const Object *object, Int factorsToCons
 {
 	Real originalRange = object->getVisionRange();
 	const AIUpdateInterface *ai = object->getAI();
-	const TAiData *aiData = TheAI->getAiData();
+	const TAiData *aiData = TheAI->getAiDataForObject(object);
 
 	if (!ai)
 	{
@@ -938,11 +938,11 @@ Real AI::getAdjustedVisionRangeForObject(const Object *object, Int factorsToCons
 					break;
 
 				case MM_Mood_Alert:
-					originalRange *= TheAI->getAiData()->m_alertRangeModifier;
+					originalRange *= aiData->m_alertRangeModifier;
 					break;
 
 				case MM_Mood_Aggressive:
-					originalRange *= TheAI->getAiData()->m_aggressiveRangeModifier;
+					originalRange *= aiData->m_aggressiveRangeModifier;
 					break;
 			}
 		}
