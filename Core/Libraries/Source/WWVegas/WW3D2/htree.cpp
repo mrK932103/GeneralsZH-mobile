@@ -141,6 +141,8 @@ HTreeClass::HTreeClass(const HTreeClass & src) :
 	ScaleFactor(1.0f)
 {
 	memcpy(&Name,&src.Name,sizeof(Name));
+	SourceId = src.SourceId;
+	CacheKey = src.CacheKey;
 
 	NumPivots = src.NumPivots;
 	if (NumPivots > 0) {

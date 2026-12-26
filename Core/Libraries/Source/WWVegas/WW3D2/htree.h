@@ -85,6 +85,10 @@ public:
 	void					Init_Default();
 
 	WWINLINE const char *		Get_Name()								const { return Name; }
+	void Set_Source_Id(const char* sourceId) { SourceId = sourceId ? sourceId : ""; }
+	const StringClass& Get_Source_Id() const { return SourceId; }
+	void Set_Cache_Key(const StringClass& key) { CacheKey = key; }
+	const StringClass& Get_Cache_Key() const { return CacheKey; }
 	WWINLINE int					Num_Pivots()							const { return NumPivots; }
 	int					Get_Bone_Index(const char * name)	const;
 	const char *		Get_Bone_Name(int boneid)				const;
@@ -157,6 +161,8 @@ public:
 private:
 
 	char					Name[W3D_NAME_LEN];
+	StringClass			SourceId;
+	StringClass			CacheKey;
 	int					NumPivots;
 	PivotClass *		Pivot;
 	float					ScaleFactor;

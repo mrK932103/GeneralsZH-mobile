@@ -45,6 +45,7 @@
 
 
 #include "htreemgr.h"
+#include "ffactory.h"
 #include "htree.h"
 #include "chunkio.h"
 #include "wwmemlog.h"
@@ -176,7 +177,7 @@ void HTreeManagerClass::Free_All_Trees_With_Exclusion_List(const W3DExclusionLis
 		// Insert to hash table for fast name based search
 		StringClass lower_case_name(TreePtr[treeidx]->Get_Name(),true);
 		_strlwr(lower_case_name.Peek_Buffer());
-		TreeHash.Insert(lower_case_name,TreePtr[treeidx]);
+		TreeHash.Insert(TreePtr[treeidx]->Get_Cache_Key(), TreePtr[treeidx]);
 	}
 }
 
@@ -207,22 +208,30 @@ int HTreeManagerClass::Load_Tree(ChunkLoadClass & cload)
 		delete newtree;
 		goto Error;
 
-	} else if (Get_Tree_ID(newtree->Get_Name()) != -1) {
-
-		// tree with this name already exists, reject it!
-		delete newtree;
-		goto Error;
-
 	} else {
 
-		// ok, accept this hierarchy tree!
+		const StringClass& sourceId = FileFactoryClass::GetCurrentSource();
+		newtree->Set_Source_Id(sourceId.str());
+		StringClass lower_case_name(newtree->Get_Name(), true);
+		_strlwr(lower_case_name.Peek_Buffer());
+		StringClass cacheKey(lower_case_name);
+		if (!sourceId.Is_Empty())
+		{
+			cacheKey = sourceId;
+			cacheKey += "::";
+			cacheKey += lower_case_name;
+		}
+		newtree->Set_Cache_Key(cacheKey);
+
+		if (Get_Tree_ID(newtree->Get_Name()) != -1)
+		{
+			delete newtree;
+			goto Error;
+		}
+
 		TreePtr[NumTrees] = newtree;
 		NumTrees++;
-
-		// Insert to hash table for fast name based search
-		StringClass lower_case_name(newtree->Get_Name(),true);
-		_strlwr(lower_case_name.Peek_Buffer());
-		TreeHash.Insert(lower_case_name,newtree);
+		TreeHash.Insert(cacheKey, newtree);
 	}
 
 	return 0;
@@ -247,8 +256,10 @@ Error:
  *=============================================================================================*/
 int HTreeManagerClass::Get_Tree_ID(const char * name)
 {
+	const StringClass& sourceId = FileFactoryClass::GetCurrentSource();
 	for (int i=0; i<NumTrees; i++) {
-		if (TreePtr[i] && (stricmp(name,TreePtr[i]->Get_Name()) == 0)) {
+		if (TreePtr[i] && TreePtr[i]->Get_Source_Id() == sourceId
+			&& stricmp(name, TreePtr[i]->Get_Name()) == 0) {
 			return i;
 		}
 	}
@@ -294,17 +305,20 @@ char *HTreeManagerClass::Get_Tree_Name(const int idx)
  *=============================================================================================*/
 HTreeClass * HTreeManagerClass::Get_Tree(const char * name)
 {
-	StringClass lower_case_name(name,true);
-	_strlwr(lower_case_name.Peek_Buffer());
-	return TreeHash.Get(lower_case_name);
-
-//	for (int i=0; i<NumTrees; i++) {
-//		if (TreePtr[i] && (stricmp(name,TreePtr[i]->Get_Name()) == 0)) {
-//
-//			return TreePtr[i];
-//		}
-//	}
-//	return nullptr;
+	StringClass lowerCaseName(name, true);
+	_strlwr(lowerCaseName.Peek_Buffer());
+	const StringClass& sourceId = FileFactoryClass::GetCurrentSource();
+	StringClass cacheKey(lowerCaseName);
+	if (!sourceId.Is_Empty())
+	{
+		cacheKey = sourceId;
+		cacheKey += "::";
+		cacheKey += lowerCaseName;
+	}
+	HTreeClass* tree = TreeHash.Get(cacheKey);
+	if (!tree && !sourceId.Is_Empty())
+		tree = TreeHash.Get(lowerCaseName);
+	return tree;
 }
 
 
