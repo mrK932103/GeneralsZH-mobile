@@ -178,10 +178,11 @@ void SpecialPowerStore::parseSpecialPowerDefinition( INI *ini )
 		else
 		{
 			specialPower = newInstance(SpecialPowerTemplate);
-			const SpecialPowerTemplate *defaultTemplate = TheSpecialPowerStore->findSpecialPowerTemplate( "DefaultSpecialPower" );
+			const SpecialPowerTemplate *defaultTemplate = TheSpecialPowerStore->findSpecialPowerTemplate( "DefaultSpecialPower", sourceId );
 			if( defaultTemplate )
 				*specialPower = *defaultTemplate;
 			specialPower->friend_setNameAndID(name, ++TheSpecialPowerStore->m_nextSpecialPowerID);
+			specialPower->friend_setFusionSourceId(sourceId);
 			TheSpecialPowerStore->m_specialPowerTemplates.push_back(specialPower);
 		}
 	}
