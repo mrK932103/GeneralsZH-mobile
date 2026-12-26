@@ -5481,7 +5481,8 @@ void ScriptActions::doTeamUseCommandButtonOnNearestObjectType( const AsciiString
 	team->getTeamAsAIGroup(theGroup.Peek());
 #endif
 
-	const CommandButton *commandButton = TheControlBar->findCommandButton(commandAbility, team->getControllingPlayer() ? team->getControllingPlayer()->getFusionSourceId() : AsciiString::TheEmptyString);
+	const AsciiString sourceId = team->getControllingPlayer() ? team->getControllingPlayer()->getFusionSourceId() : AsciiString::TheEmptyString;
+	const CommandButton *commandButton = TheControlBar->findCommandButton(commandAbility, sourceId);
 	if (!commandButton) {
 		return;
 	}
@@ -5492,32 +5493,53 @@ void ScriptActions::doTeamUseCommandButtonOnNearestObjectType( const AsciiString
 	} else {
 		srcObj = theGroup->getCommandButtonSourceObject(commandButton->getCommandType());
 	}
-
 	if (!srcObj) {
 		return;
 	}
 
-	const ThingTemplate *thingTemplate = TheThingFactory->findTemplate(objectType, team->getControllingPlayer() ? team->getControllingPlayer()->getFusionSourceId() : AsciiString::TheEmptyString, FALSE);
-	if (!thingTemplate) {
-		return;
-	}
-
-	PartitionFilterPlayerAffiliation f1(team->getControllingPlayer(), ALLOW_ENEMIES | ALLOW_NEUTRAL, true);
-	PartitionFilterThing f2(thingTemplate, true);
-	PartitionFilterValidCommandButtonTarget f3(srcObj, commandButton, true, CMD_FROM_SCRIPT);
-	PartitionFilterSameMapStatus filterMapStatus(srcObj);
-
 	Coord3D pos;
 	theGroup->getCenter(&pos);
-
-	PartitionFilter *filters[] = { &f1, &f2, &f3, &filterMapStatus, nullptr };
-	Object *obj = ThePartitionManager->getClosestObject(&pos, REALLY_FAR, FROM_CENTER_2D, filters);
-	if (!obj) {
+	Object *bestObj = nullptr;
+	const ThingTemplate *thingTemplate = TheThingFactory->findTemplate(objectType, sourceId, FALSE);
+	if (thingTemplate) {
+		PartitionFilterPlayerAffiliation f1(team->getControllingPlayer(), ALLOW_ENEMIES | ALLOW_NEUTRAL, true);
+		PartitionFilterThing f2(thingTemplate, true);
+		PartitionFilterValidCommandButtonTarget f3(srcObj, commandButton, true, CMD_FROM_SCRIPT);
+		PartitionFilterSameMapStatus filterMapStatus(srcObj);
+		PartitionFilter *filters[] = { &f1, &f2, &f3, &filterMapStatus, nullptr };
+		bestObj = ThePartitionManager->getClosestObject(&pos, REALLY_FAR, FROM_CENTER_2D, filters);
+	} else {
+		ObjectTypes *objectTypes = TheScriptEngine->getObjectTypes(objectType, sourceId);
+		if (!objectTypes) {
+			return;
+		}
+		PartitionFilterPlayerAffiliation f1(team->getControllingPlayer(), ALLOW_ENEMIES | ALLOW_NEUTRAL, true);
+		PartitionFilterValidCommandButtonTarget f3(srcObj, commandButton, true, CMD_FROM_SCRIPT);
+		PartitionFilterSameMapStatus f4(srcObj);
+		Real closestDist = REALLY_FAR;
+		for (size_t typeIndex = 0; typeIndex < objectTypes->getListSize(); ++typeIndex) {
+			const AsciiString typeName = objectTypes->getNthInList(typeIndex);
+			const ThingTemplate *typeTemplate = TheThingFactory->findTemplate(typeName, sourceId);
+			if (!typeTemplate) {
+				continue;
+			}
+			PartitionFilterThing f2(typeTemplate, true);
+			PartitionFilter *filters[] = { &f1, &f2, &f3, &f4, nullptr };
+			Real dist = REALLY_FAR;
+			Object *candidate = ThePartitionManager->getClosestObject(&pos, REALLY_FAR, FROM_CENTER_2D, filters, &dist);
+			if (candidate && (!bestObj || dist < closestDist)) {
+				bestObj = candidate;
+				closestDist = dist;
+			}
+		}
+	}
+#if !RETAIL_COMPATIBLE_CRC
+	if (!bestObj) {
 		return;
 	}
-
+#endif
 	// already been checked for validity
-	theGroup->groupDoCommandButtonAtObject(commandButton, obj, CMD_FROM_SCRIPT);
+	theGroup->groupDoCommandButtonAtObject(commandButton, bestObj, CMD_FROM_SCRIPT);
 }
 
 //-------------------------------------------------------------------------------------------------
