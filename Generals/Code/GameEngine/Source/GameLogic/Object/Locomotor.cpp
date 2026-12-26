@@ -632,27 +632,62 @@ LocomotorTemplate *LocomotorStore::newOverride( LocomotorTemplate *locoTemplate 
 	NameKeyType namekey = NAMEKEY(token);
 	const AsciiString sourceId = ini->getSourceId();
 
-	LocomotorTemplate *loco = sourceId.isNotEmpty()
-		? const_cast<LocomotorTemplate*>(TheLocomotorStore->findLocomotorTemplate(AsciiString(token), sourceId))
-		: TheLocomotorStore->findLocomotorTemplate(namekey);
-	if (loco) {
-		if (ini->getLoadType() == INI_LOAD_CREATE_OVERRIDES) {
-			loco = TheLocomotorStore->newOverride((LocomotorTemplate*) loco->friend_getFinalOverride());
+	LocomotorTemplate *loco = nullptr;
+	if (sourceId.isNotEmpty())
+	{
+		// Definitions must only override an existing template from the same
+		// Fusion source. Base-game templates are copied below as defaults,
+		// never modified through a mod-owned INI definition.
+		for (std::vector<LocomotorTemplate*>::iterator it = TheLocomotorStore->m_fusionLocomotorTemplates.begin();
+			it != TheLocomotorStore->m_fusionLocomotorTemplates.end(); ++it)
+		{
+			LocomotorTemplate *candidate = *it;
+			if (NAMEKEY(candidate->getName().str()) == namekey &&
+				candidate->getFusionSourceId().compareNoCase(sourceId) == 0)
+			{
+				loco = candidate;
+				break;
+			}
 		}
+	}
+	else
+	{
+		loco = TheLocomotorStore->findLocomotorTemplate(namekey);
+	}
+
+	if (loco)
+	{
+		if (ini->getLoadType() == INI_LOAD_CREATE_OVERRIDES)
+			loco = TheLocomotorStore->newOverride((LocomotorTemplate*)loco->friend_getFinalOverride());
 		isOverride = true;
-	} else {
+	}
+	else
+	{
 		loco = newInstance(LocomotorTemplate);
-		if (ini->getLoadType() == INI_LOAD_CREATE_OVERRIDES) {
-			loco->markAsOverride();
+		if (sourceId.isNotEmpty())
+		{
+			// A mod may intentionally redefine a base locomotor. Seed its
+			// source-local copy from the final base values, then detach the
+			// copied Overridable links so no base/sibling chain is mutated.
+			LocomotorTemplate *baseTemplate = TheLocomotorStore->findLocomotorTemplate(namekey);
+			if (baseTemplate)
+			{
+				baseTemplate = (LocomotorTemplate*)baseTemplate->friend_getFinalOverride();
+				*loco = *baseTemplate;
+				loco->resetOverrideState();
+			}
+			loco->setFusionSourceId(sourceId);
 		}
+		if (ini->getLoadType() == INI_LOAD_CREATE_OVERRIDES)
+			loco->markAsOverride();
 	}
 
 	loco->friend_setName(token);
 	ini->initFromINI(loco, loco->getFieldParse());
 	loco->validate();
 
-	// if this is an override, then we want the pointer on the existing named locomotor to point us
-	// to the override, so don't add it to the map.
+	// Source-owned roots are registered independently. Same-source overrides
+	// remain attached to their own root and never enter the base registry.
 	if (!isOverride)
 	{
 		if (sourceId.isNotEmpty())
