@@ -282,6 +282,29 @@ Verification: call-chain source inspection only; no runtime audio test.
 
 ## W3D model and texture source-isolation audit
 
+### Runtime source propagation update
+
+The W3D file factory now carries the owning Fusion source folder in each GameFileClass. W3D/TGA/DDS file probes resolve loose files inside that source folder first, then select an archive belonging to that same mod folder; the chosen FileInstance is retained and passed to openFile. The TGA/DDS cross-extension retry now uses the same source-qualified resolver instead of the global filesystem. Empty source IDs retain legacy global behavior.
+
+W3DModelDraw now binds the owning ThingTemplate source while creating models and while entering the source-dependent animation/preload paths: model-state changes, animation selection, animation-frame changes, weather/time validation, projectile launch-offset validation, pristine-bone validation, and asset preloading. The source scope is nested and restores the previous context when each operation exits.
+
+Commits:
+- `97f4e7b4b3d5653c1efa43118f7db555746a2925` — source-bound W3D file requests.
+- `829a95b0feaccb61cb0c621f4a07f4c6a8082d94` — W3D model call-site correction.
+- `52646a768242ea35111c657f8369c1288277145c` — animation/preload source propagation and source-qualified TGA/DDS fallback.
+
+### Remaining blockers — do not treat W3D isolation as complete
+
+The W3D asset manager still has global prototype, texture and HAnim caches keyed by asset name. The file factory's source scope is not yet captured by asynchronous texture-load tasks, so a worker can open a texture after the originating scope has ended. The current source context is also a shared static value rather than a thread-local/queued per-task identity. Model/animation cache collisions therefore remain possible even though the direct file probes are source-aware.
+
+Required next implementation:
+1. Carry source identity into the W3D asset-manager request and into each queued texture-load task.
+2. Namespace prototype, texture, HAnim and HTree cache keys by source while preserving original internal W3D names and explicit base-game fallback.
+3. Ensure nested material/texture/animation references retain the same source during synchronous and asynchronous loads.
+4. Add regression tests using two mod archives with identical W3D, TGA/DDS and animation names but different contents; verify no cross-source reuse and explicit base-game fallback only.
+5. Build the native Android target and run mixed-mod Skirmish tests. No native build, Android build, cache-collision test or in-game validation has yet been run.
+
+
 ### Implementation update — source-bound W3D file requests
 
 The first runtime implementation slice is now in the W3D file factory. GameFileClass carries the owning Fusion source folder and resolves W3D/TGA/DDS requests against loose files in that folder or archives belonging to that folder via FileSystem::getFileInstanceForMod. The exact selected archive instance is retained and used when the file is opened. Empty source IDs preserve the legacy global lookup. W3DFileSystem::ScopedSource binds the source during the primary W3DModelDraw model-creation path in setModelState. A missing source-local file does not silently fall through to a sibling mod or the merged global archive view.
