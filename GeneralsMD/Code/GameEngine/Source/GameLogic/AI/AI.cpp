@@ -398,6 +398,7 @@ void AI::newOverride(const AsciiString& sourceId)
 	// Each mod starts from its own previous AI settings, or from the base-game
 	// settings when this source has not defined an override yet. Never inherit
 	// scalar AI tuning from whichever unrelated mod happened to load last.
+	TAiData *oldHead = m_aiData;
 	TAiData *cur = m_aiData;
 	TAiData *sourceData = nullptr;
 	for (TAiData *candidate = m_aiData; candidate; candidate = candidate->m_next)
@@ -434,7 +435,7 @@ void AI::newOverride(const AsciiString& sourceId)
 		m_aiData->addFactionBuildList(newbuild);
 		build = build->m_next;
 	}
-	m_aiData->m_next = cur;
+	m_aiData->m_next = oldHead;
 }
 
 const TAiData *AI::getAiData(const AsciiString& sourceId) const
@@ -500,7 +501,8 @@ void AI::parseAiDataDefinition( INI* ini )
 		// if the type of loading we're doing creates override data, we need to
 		// be loading into a new override item
 		//
-		if( ini->getLoadType() == INI_LOAD_CREATE_OVERRIDES )
+		if( ini->getLoadType() == INI_LOAD_CREATE_OVERRIDES ||
+			(TheAI->m_aiData && TheAI->m_aiData->m_fusionSourceId != ini->getSourceId()))
 			TheAI->newOverride(ini->getSourceId());
 
 		// parse the ini weapon definition
