@@ -476,14 +476,28 @@ AsciiString TheThingTemplateBeingParsedName;
 		: TheThingFactory->findTemplateInternal(name, FALSE);
 	if( !thingTemplate )
 	{
-		// no item is present, create a new one
+		// No definition exists in this source yet. A mod override of a base-game
+		// object must start from a private copy of the base template, not from
+		// DefaultThingTemplate and never from the base template's live override chain.
+		const ThingTemplate *baseTemplate = sourceId.isNotEmpty() && ini->getLoadType() == INI_LOAD_CREATE_OVERRIDES
+			? TheThingFactory->findTemplate(name, FALSE)
+			: nullptr;
+
 		thingTemplate = sourceId.isNotEmpty()
 			? TheThingFactory->newTemplate(name, sourceId)
 			: TheThingFactory->newTemplate(name);
-		if ( ini->getLoadType() == INI_LOAD_CREATE_OVERRIDES )
+
+		if (baseTemplate)
 		{
-			// This ThingTemplate is actually an override, so we will mark it as such so that it properly
-			// gets deleted on ::reset().
+			thingTemplate->copyFrom(baseTemplate->getFinalOverride());
+			thingTemplate->resetOverrideState();
+			thingTemplate->setCopiedFromDefault();
+		}
+
+		if (ini->getLoadType() == INI_LOAD_CREATE_OVERRIDES)
+		{
+			// The source-owned template is a temporary override root and is
+			// removed with other overrides when the database is reset.
 			thingTemplate->markAsOverride();
 		}
 	}
