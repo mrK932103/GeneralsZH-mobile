@@ -691,3 +691,8 @@ Desktop runtime upgrade grants now resolve source-aware UpgradeTemplates. Script
 ### Runtime upgrade source selection
 
 GrantUpgradeCreate, UpgradeDie, ObjectGrantUpgrade properties and the script `UnitReceiveUpgrade` action now prefer the owning player's non-empty Fusion source, falling back to the unit/producer template source. UpgradeCenter then resolves exact source followed by base only. This lets base-game units owned by a mod faction receive that faction's upgrade definition without selecting a sibling mod's upgrade. Build and runtime tests remain pending.
+
+
+### Script target-list namespace correction
+
+GeneralsMD team target-list actions now use the team's controlling faction source rather than an unrelated unit variable. Both engine script-context resolvers prefer non-empty faction source IDs, so neutral/base context cannot mask a mod-owned unit/team source. Build and runtime verification remain pending.
