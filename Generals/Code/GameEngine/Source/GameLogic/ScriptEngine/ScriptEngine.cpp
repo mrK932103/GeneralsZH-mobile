@@ -5110,17 +5110,27 @@ Player *ScriptEngine::getCurrentPlayer()
 
 AsciiString ScriptEngine::getCurrentFusionSourceId() const
 {
-	if (m_currentPlayer && m_currentPlayer->getPlayerTemplate())
-		return m_currentPlayer->getPlayerTemplate()->getFusionSourceId();
-	// Script actions can run for a base-game fallback unit owned by a mod
-	// faction. In that case the owning player's source is authoritative.
-	if (m_callingObject && m_callingObject->getControllingPlayer())
-		return m_callingObject->getControllingPlayer()->getFusionSourceId();
+	// Prefer a non-empty faction source. Neutral/base players can be present
+	// in script context while a mod-owned object or team supplies the actual
+	// source namespace for its definitions.
+	if (m_currentPlayer && m_currentPlayer->getPlayerTemplate()) {
+		const AsciiString sourceId = m_currentPlayer->getPlayerTemplate()->getFusionSourceId();
+		if (sourceId.isNotEmpty())
+			return sourceId;
+	}
+	if (m_callingObject && m_callingObject->getControllingPlayer()) {
+		const AsciiString sourceId = m_callingObject->getControllingPlayer()->getFusionSourceId();
+		if (sourceId.isNotEmpty())
+			return sourceId;
+	}
+	if (m_callingTeam && m_callingTeam->getControllingPlayer() &&
+		m_callingTeam->getControllingPlayer()->getPlayerTemplate()) {
+		const AsciiString sourceId = m_callingTeam->getControllingPlayer()->getPlayerTemplate()->getFusionSourceId();
+		if (sourceId.isNotEmpty())
+			return sourceId;
+	}
 	if (m_callingObject && m_callingObject->getTemplate())
 		return m_callingObject->getTemplate()->getFusionSourceId();
-	if (m_callingTeam && m_callingTeam->getControllingPlayer() &&
-		m_callingTeam->getControllingPlayer()->getPlayerTemplate())
-		return m_callingTeam->getControllingPlayer()->getPlayerTemplate()->getFusionSourceId();
 	return AsciiString::TheEmptyString;
 }
 
