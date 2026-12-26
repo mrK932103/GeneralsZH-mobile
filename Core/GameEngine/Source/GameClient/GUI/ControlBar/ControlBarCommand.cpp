@@ -271,7 +271,7 @@ void ControlBar::populateCommand( Object *obj )
 	resetBuildQueueData();
 
 	// get command set
-	commandSet = findCommandSet( obj->getCommandSetString() );
+	commandSet = findCommandSet( obj->getCommandSetString(), obj->getTemplate()->getSourceId() );
 
 	// if no command set match is found hide all the buttons
 	if( commandSet == nullptr )
@@ -396,9 +396,9 @@ void ControlBar::populateCommand( Object *obj )
 									{
 										continue;
 									}
-									commandSet1 = findCommandSet( player->getPlayerTemplate()->getPurchaseScienceCommandSetRank1() );
-									commandSet3 = findCommandSet( player->getPlayerTemplate()->getPurchaseScienceCommandSetRank3() );
-									commandSet8 = findCommandSet( player->getPlayerTemplate()->getPurchaseScienceCommandSetRank8() );
+									commandSet1 = findCommandSet( player->getPlayerTemplate()->getPurchaseScienceCommandSetRank1(), player->getPlayerTemplate()->getFusionSourceId() );
+									commandSet3 = findCommandSet( player->getPlayerTemplate()->getPurchaseScienceCommandSetRank3(), player->getPlayerTemplate()->getFusionSourceId() );
+									commandSet8 = findCommandSet( player->getPlayerTemplate()->getPurchaseScienceCommandSetRank8(), player->getPlayerTemplate()->getFusionSourceId() );
 
 									if( !commandSet1 || !commandSet3 || !commandSet8 )
 									{

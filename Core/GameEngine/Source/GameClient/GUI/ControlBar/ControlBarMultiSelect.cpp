@@ -79,7 +79,7 @@ void ControlBar::addCommonCommands( Drawable *draw, Bool firstDrawable )
 		return;
 
 	// get the command set of this drawable
-	const CommandSet *commandSet = findCommandSet( obj->getCommandSetString() );
+	const CommandSet *commandSet = findCommandSet( obj->getCommandSetString(), obj->getTemplate()->getSourceId() );
 	if( commandSet == nullptr )
 	{
 
