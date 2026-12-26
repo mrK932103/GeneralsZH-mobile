@@ -553,3 +553,18 @@ The `FS=` extension is now enabled for Zero Hour, so its bytes must be counted a
 Changed: `Core/GameEngine/Source/GameNetwork/GameInfo.cpp`.
 
 Verification: source inspection only. Stress tests with maximum-length source IDs, multi-player lobbies and actual LAN/GameSpy packets remain outstanding.
+
+
+### Desktop Generals ControlBar override parity (2026-12-26)
+
+Closed the previously recorded desktop/Android parity gap for script-driven AddCommandBarButton and RemoveCommandBarButton:
+
+- Desktop `GameLogic` now exposes source-qualified set/find ControlBar override overloads. Override keys use the same length-prefixed `GXCB1` source identity format as GeneralsMD, preventing collisions when different mods use the same CommandSet and slot.
+- The legacy overloads remain and map to the empty/base source. Legacy save keys without the `GXCB1` marker still load as base-game overrides.
+- Save restoration decodes the source identity from the stored override key and resolves the CommandButton in that source namespace.
+- Desktop `ScriptActions` now resolves the object template, CommandSet and CommandButton using the current script player's source, and writes/removes the override using the resolved template's source ID.
+- The ScriptEngine current-player propagation fix from this audit ensures object scripts and nested subroutines provide the correct player context.
+
+Files changed: `Generals/Code/GameEngine/Include/GameLogic/GameLogic.h`, `Generals/Code/GameEngine/Source/GameLogic/System/GameLogic.cpp`, and `Generals/Code/GameEngine/Source/GameLogic/ScriptEngine/ScriptActions.cpp`.
+
+Verification: source-level parity inspection only. No C++ compile, Android build, save/load round-trip, or in-game command-bar test has been run.
