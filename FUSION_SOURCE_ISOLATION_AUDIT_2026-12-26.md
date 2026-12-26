@@ -2,7 +2,7 @@
 
 Date: 2026-12-26
 Branch: `claude/generals-mod-fusion`
-Audited revision: `df2f9d53fd7d4556dbc1d0c1f677a1488083e310`
+Audited revision: `e6c8b80176259b36025dd3bf4e4838b6c6a430e0` (continued Player initialization trace)
 
 ## Findings
 
@@ -24,6 +24,15 @@ Audited revision: `df2f9d53fd7d4556dbc1d0c1f677a1488083e310`
 
 ### PlayerTemplate / faction definitions — major unresolved isolation gap
 
+Additional caller trace:
+
+- `Player::initFromDict` reads only `TheKey_playerFaction` (the faction name) from the player dictionary and calls `findPlayerTemplate(NAMEKEY(name))`.
+- The same name-only lookup is repeated when matching a multiplayer/skirmish slot to a faction's side, including the civilian-script selection path. These lookups can choose the wrong faction when two loaded mods expose the same faction name.
+- `Player::init(const PlayerTemplate*)` retains the selected template pointer and copies its side, base side, production modifiers, color, money, and handicap. This is a suitable point to retain the selected faction's source once the correct template has been resolved.
+- `PlayerTemplateStore::getTemplateNumByName` also compares only the display/name string and returns the first match; this is another ambiguous API for duplicate names.
+- The player dictionary currently carries no faction-source field. Therefore adding source-aware lookup to the store alone cannot fix runtime player creation: the source must be carried from the lobby/map/skirmish-side selection data into `Player::initFromDict`. Old maps without that field must continue to resolve through the base-game namespace.
+
+
 - `PlayerTemplateStore::parsePlayerTemplateDefinition` reads the faction name and searches by `NameKey` only.
 - `PlayerTemplateStore::findPlayerTemplate` also searches by `NameKey` only.
 - `PlayerTemplate` currently has no Fusion source-ID member or source-aware lookup overload.
@@ -32,7 +41,7 @@ Audited revision: `df2f9d53fd7d4556dbc1d0c1f677a1488083e310`
 
 ## Next implementation order
 
-1. Trace PlayerTemplate consumers and determine where the selected faction's source can be carried from lobby/map setup into the Player instance.
+1. Trace lobby/map/skirmish dictionary creation and add a backward-compatible faction-source key; pass it into Player::initFromDict and its skirmish-side matching lookups.
 2. Add source-aware PlayerTemplate storage and lookup while preserving legacy base-game lookup and old-map aliases.
 3. Fix Upgrade parsing by cloning the appropriate base template into a source namespace without mutating the base template; verify mask semantics and all lookup consumers.
 4. Audit SpecialPower runtime callers and save/load reconstruction before changing serialization.
