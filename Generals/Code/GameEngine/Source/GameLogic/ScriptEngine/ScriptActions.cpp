@@ -1184,7 +1184,7 @@ void ScriptActions::updateNamedAttackPrioritySet(const AsciiString& unitName, co
 		return;
 	}
 
-	const AttackPriorityInfo *info = TheScriptEngine->getAttackInfo(attackPrioritySet);
+	const AttackPriorityInfo *info = TheScriptEngine->getAttackInfo(attackPrioritySet, theSrcUnit->getTemplate()->getFusionSourceId());
 
 	pInterface->setAttackInfo(info);
 
@@ -1201,10 +1201,11 @@ void ScriptActions::updateTeamAttackPrioritySet(const AsciiString& teamName, con
 		return;
 	}
 
-	const AttackPriorityInfo *info = TheScriptEngine->getAttackInfo(attackPrioritySet);
+	const AsciiString sourceId = team->getControllingPlayer() ? team->getControllingPlayer()->getFusionSourceId() : AsciiString::TheEmptyString;
+	const AttackPriorityInfo *info = TheScriptEngine->getAttackInfo(attackPrioritySet, sourceId);
 
 	if (info->getName().isNotEmpty()) {
-		team->setAttackPriorityName(info->getName());
+		team->setAttackPriorityName(info->getName(), info->getFusionSourceId());
 	}
 
 	// Set team member's attack priority.
