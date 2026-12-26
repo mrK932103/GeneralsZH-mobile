@@ -283,3 +283,20 @@ Commits:
 - `2a30a09be2663e0b95aa23353ba4a6f79743d9a3` — GeneralsMD Player reset.
 
 Verification: source-level diff and call-site inspection only. No compiler, native/Android build, or in-game mixed-mod test has been run.
+
+
+### Upgrade runtime lookup parity — Generals source isolation completed
+
+A cross-tree audit found that GeneralsMD already used source-aware runtime lookup in `GrantUpgradeCreate` and `UpgradeDie`, while the corresponding Generals files still used name-only lookup. The Generals upgrade parser also retained an unsafe fallback: when a mod-owned upgrade was not yet present, `findNonConstUpgradeByKey(key, sourceId)` could return the base-game template, allowing a mod INI definition to mutate shared base data.
+
+Corrections committed to the Generals tree:
+- `UpgradeCenter::findNonConstUpgradeByKey(key, sourceId)` now returns only an exact source-owned definition for non-empty source IDs; if absent, it returns null so the parser creates a new source-owned template. Empty source IDs continue to use the legacy base-game lookup.
+- Both `GrantUpgradeCreate` resolution paths now pass the owning object's ThingTemplate Fusion source ID.
+- `UpgradeDie` now resolves the upgrade using the producer object's ThingTemplate Fusion source ID, matching the source that granted the producer's upgrade.
+
+Commits:
+- `ede2377634d6c2f9f4ba32b42d3751e710d05bc8` — prevent source-owned upgrade parsing from mutating base/sibling templates.
+- `ec4b16c5ee279b00832605ac05ebab847e7cb20b` — source-aware GrantUpgradeCreate runtime lookup.
+- `94bbf663910d4fed70e42b39ee9daa3bc170baf4` — source-aware UpgradeDie runtime lookup.
+
+GeneralsMD already contained the corresponding source-aware runtime calls and safe parser behavior; this patch brings Generals into parity. Verification: inspected both engine trees and confirmed the changed runtime call sites use the owning producer/object source. Build and mixed-mod gameplay tests remain outstanding.
