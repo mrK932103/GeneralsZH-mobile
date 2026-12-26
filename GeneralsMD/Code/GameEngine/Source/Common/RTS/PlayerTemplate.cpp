@@ -401,7 +401,7 @@ const PlayerTemplate* PlayerTemplateStore::findPlayerTemplate(NameKeyType nameke
 		#ifdef RTS_DEBUG
 		AsciiString n = KEYNAME((*it).getNameKey());
 		#endif
-		if ((*it).getNameKey() == namekey)
+		if ((*it).getNameKey() == namekey && (*it).getFusionSourceId().isEmpty())
 			return &(*it);
 	}
 	return nullptr;
