@@ -225,3 +225,32 @@ Implementation contract for the next patch:
 6. Mirror the shared-engine behavior in both Generals and GeneralsMD trees where those files are duplicated. Keep the shared typedef change in Core.
 
 This resolves the API design without depending on ThingTemplate having a source field: the modifier namespace belongs to the producing faction, not to the produced template. No parser-only or name-only partial patch has been applied.
+
+
+### Production modifier source isolation — implemented in Generals and GeneralsMD
+
+The production modifier collision identified above has now been fixed in both engine trees.
+
+Implementation:
+
+- Added source-indexed map types in shared `Core/GameEngine/Include/Common/STLTypedefs.h`: source ID NameKey -> existing build-template NameKey -> modifier value. The original unqualified map types remain unchanged for base-game/legacy definitions.
+- `PlayerTemplate` now keeps separate source-owned cost, time, and starting-veterancy maps, exposes const accessors, and copies no source data into the legacy maps.
+- The three PlayerTemplate INI parsers now read `ini->getSourceId()`. A non-empty source writes only into that source's nested map; an empty source writes to the original legacy map.
+- `Player` copies all three source maps from its selected PlayerTemplate during initialization.
+- Added source-aware overloads for cost, time, and starting-veterancy lookup. They query the exact selected faction source first and fall back only to the legacy/base map. They never scan sibling mod sources. The original one-argument APIs remain available and unchanged in behavior.
+- `ThingTemplate::calcCostToBuild` and `ThingTemplate::calcTimeToBuild` now pass the producing player's Fusion source ID to the source-aware lookup.
+- `Object` initialization now passes the controlling player's faction source ID when resolving starting veterancy. This deliberately uses the faction's source, not the produced ThingTemplate's source: the bonus belongs to the faction definition.
+- Mirrored the implementation in both `Generals/Code/GameEngine` and `GeneralsMD/Code/GameEngine`. Removed the older GeneralsMD composite-name helper so both trees use the same explicit nested source-map contract.
+
+Compatibility:
+
+- Legacy INI entries with an empty source remain in the original maps.
+- Existing one-argument Player lookup APIs continue to read those legacy maps.
+- Source-aware lookups fall back to base-game entries only when the exact faction source has no matching modifier.
+
+Review notes:
+
+- The source ID key is converted through the same `NAMEKEY` name-key generator used by the engine. Build-template keys remain ordinary `NAMEKEY(templateName)` values inside each isolated source bucket.
+- No snapshot format change is needed: these maps are faction template configuration copied into the runtime Player, not mutable per-player save-state.
+
+Verification status: all touched files were re-fetched from the branch and checked for expected declarations, parser writes, Player copies, lookup overloads, and call-site propagation. The repository has not yet been compiled in this environment; Android/native build and mixed-mod runtime tests remain outstanding.
