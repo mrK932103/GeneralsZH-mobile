@@ -562,7 +562,7 @@ void AISkirmishPlayer::buildAIBaseDefense(Bool flank)
 	const AISideInfo *resInfo = TheAI->getAiData()->m_sideInfo;
 	AsciiString defenseTemplateName;
 	while (resInfo) {
-		if (resInfo->m_side == m_player->getSide()) {
+		if (resInfo->m_side == m_player->getSide() && resInfo->m_fusionSourceId == m_player->getFusionSourceId()) {
 			defenseTemplateName = resInfo->m_baseDefenseStructure1;
 			break;
 		}
@@ -1077,7 +1077,7 @@ void AISkirmishPlayer::newMap()
 	DEBUG_LOG(("AI Player side is %s", mySide.str()));
 	const AISideBuildList *build = TheAI->getAiData()->m_sideBuildLists;
 	while (build) {
-		if (build->m_side == mySide) {
+		if (build->m_side == mySide && build->m_fusionSourceId == m_player->getFusionSourceId()) {
 			BuildListInfo *buildList = build->m_buildList->duplicate();
 			adjustBuildList(buildList); // adjust to  our start position.
 			m_player->setBuildList(buildList);
