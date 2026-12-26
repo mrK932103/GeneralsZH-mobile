@@ -538,3 +538,17 @@ Remaining: audit all object upgrade grant and special-power call sites beyond th
 A further runtime caller was found in `UpgradeDie::onDie`: the producer now resolves the upgrade name using the producer ThingTemplate's Fusion source, so same-named upgrades from sibling mods are not confused when a spawned object dies. This closes another name-only upgrade path alongside `Object::initFromProperties`, `GrantUpgradeCreate`, and player snapshot restoration.
 
 Commit: `85361bd1ca6b5405f961d46430d4fdb1bf073f7d` — source-aware UpgradeDie lookup.
+
+
+### AI and script source-context continuation (2026-12-26)
+
+The next source-context pass migrated the most important AI and script call sites in both engine trees. AI build/rebuild plans, team-prototype unit templates, AI base-defense plans and stored AI thing templates now resolve through the controlling Player's Fusion source. Team beacon cleanup uses the faction's source. Script-spawned reinforcement and team units use the controlling player's source; object-bound boobytraps, command sets and named SpecialPowers use the owning unit's source. Team command-button actions and Skirmish SpecialPower actions/conditions now use the controlling/selected player's source. Script conditions that test a ThingTemplate also use the selected player's source.
+
+Changed in both `Generals` and `GeneralsMD`:
+- `Code/GameEngine/Source/GameLogic/AI/AIPlayer.cpp`
+- `Code/GameEngine/Source/GameLogic/AI/AISkirmishPlayer.cpp`
+- `Code/GameEngine/Source/Common/RTS/Team.cpp`
+- `Code/GameEngine/Source/GameLogic/ScriptEngine/ScriptActions.cpp`
+- `Code/GameEngine/Source/GameLogic/ScriptEngine/ScriptConditions.cpp`
+
+The source-less map-script boundary remains: global map scripts without a current player or owning object/team still use legacy/base lookup. Desktop Generals Add/RemoveCommandBarButton parity also remains to be checked against the Android GeneralsMD implementation. This update records a source-level code change only; no native compile, Android build, JUnit execution, or mixed-mod gameplay test has been completed.
