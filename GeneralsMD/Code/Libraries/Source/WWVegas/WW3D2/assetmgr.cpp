@@ -113,7 +113,11 @@ public:
 	virtual const char* Get_Cache_Key() const override { return m_cacheKey; }
 	virtual const char* Get_Source_Id() const override { return m_sourceId; }
 	virtual int Get_Class_ID() const override { return m_prototype->Get_Class_ID(); }
-	virtual RenderObjClass* Create() override { return m_prototype->Create(); }
+	virtual RenderObjClass* Create() override
+	{
+		FileFactoryClass::ScopedSource sourceScope(m_sourceId.str());
+		return m_prototype->Create();
+	}
 	virtual void DeleteSelf() override
 	{
 		m_prototype->DeleteSelf();
@@ -858,6 +862,7 @@ RenderObjClass * WW3DAssetManager::Create_Render_Obj(const char * name)
 		return nullptr;		// Failed to find a prototype
 	}
 
+	FileFactoryClass::ScopedSource sourceScope(proto->Get_Source_Id());
 	return proto->Create();
 }
 

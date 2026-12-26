@@ -1,6 +1,17 @@
 # Generals Mod Fusion — project status
 
-Last updated: 2026-11-19
+Last updated: 2026-12-26
+
+### W3D prototype source-scope correction (2026-12-26)
+
+W3D render prototypes are now indexed by source-qualified cache keys, while their public asset names remain unchanged. A follow-up audit found that cache isolation alone was insufficient: cloning a source-owned prototype could run with the caller's current source instead of the prototype owner's source. `SourceQualifiedPrototypeClass::Create` now restores its stored source around prototype cloning. The base asset-manager creation path also scopes the actual clone to `PrototypeClass::Get_Source_Id()`, including the explicit base-game fallback (empty source), and the Generals-specific scale/recolor creation path does the same before cloning and building its derived prototype. This keeps lazy nested W3D dependencies and texture requests under the selected prototype's source during those operations.
+
+Files changed in this correction:
+- `GeneralsMD/Code/Libraries/Source/WWVegas/WW3D2/assetmgr.cpp`
+- `GeneralsMD/Code/GameEngineDevice/Source/W3DDevice/GameClient/W3DAssetManager.cpp`
+
+This is a targeted source-propagation fix, not proof that every W3D asset family is isolated. HAnim/HTree lifecycle, cube/volume textures, material/effect sub-assets, and end-to-end faction-to-renderable source propagation still require call-site audits. No native or Android build, nor mixed-mod gameplay test, has been run for this correction.
+
 
 Latest implementation changes include a repaired three-source faction dependency regression fixture (`b4ac6683`), mod-folder archive path separator normalization (`0845b4a1`), the Zero Hour exact-source ThingTemplate BuildVariations/ObjectReskin parity fix (`f1a7976b`, `1f23a867`), and the earlier source-qualified runtime registry and projectile save/restore work: completed the Locomotor source-aware runtime chain audit and source-qualified current-locomotor save/load restoration; then isolated weapon-linked projectile-stream, laser, and projectile detonation-weapon lookups by their owning source. It resolves slave/parent particle references only inside the owning Fusion source namespace and deliberately does not fall back to base-game or another mod. The existing unqualified overload remains unchanged for legacy callers. FXList carries its owning Fusion source ID into each FX nugget. Tracer and ray-effect ThingTemplate references and particle-system references resolve through that source namespace (with the existing explicit base-game fallback), rather than using unqualified global lookups. This closes three concrete cross-mod collision paths inside FX execution. The mod-folder-aware INI lookup remains the previous foundational change. The native filesystem resolves a requested virtual file to the highest-priority matching archive whose full path is inside that mod folder, while preserving loose-file precedence. INI single-file opens and directory membership checks use this mod-folder lookup; directory scans are filtered to files from that selected mod. Android preflight now tags INI definitions with the selected mod-folder identity, so sibling `.big` archives share one faction namespace. These changes are foundational only; they are not yet compiled or tested, and non-INI runtime registries/assets remain incomplete. OCL and production-prerequisite reference paths have been audited for source-aware lookup; DamageFX now has a source-qualified registry and source-first reference lookup; remaining registries and visual/audio assets still need a full call-site audit.
 

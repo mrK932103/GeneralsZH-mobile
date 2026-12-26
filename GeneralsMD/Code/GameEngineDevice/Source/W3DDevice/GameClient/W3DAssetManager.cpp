@@ -819,6 +819,7 @@ RenderObjClass * W3DAssetManager::Create_Render_Obj(
 		return nullptr;		// Failed to find a prototype
 	}
 
+	FileFactoryClass::ScopedSource sourceScope(proto->Get_Source_Id());
 	rendobj = proto->Create();
 
 	if (!rendobj)
