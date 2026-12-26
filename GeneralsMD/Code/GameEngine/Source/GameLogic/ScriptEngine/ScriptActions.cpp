@@ -1232,7 +1232,7 @@ void ScriptActions::updateNamedAttackPrioritySet(const AsciiString& unitName, co
 		return;
 	}
 
-	const AttackPriorityInfo *info = TheScriptEngine->getAttackInfo(attackPrioritySet, theSrcUnit->getTemplate()->getFusionSourceId());
+	const AttackPriorityInfo *info = TheScriptEngine->getAttackInfo(attackPrioritySet, theSrcUnit->getControllingPlayer() ? theSrcUnit->getControllingPlayer()->getFusionSourceId() : theSrcUnit->getTemplate()->getFusionSourceId());
 
 	pInterface->setAttackInfo(info);
 
