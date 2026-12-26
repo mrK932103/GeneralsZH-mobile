@@ -4918,7 +4918,7 @@ void ScriptActions::doMoveUnitTowardsNearest( const AsciiString& unitName, const
 		return;
 	}
 
-	const ThingTemplate *templ = TheThingFactory->findTemplate(objectType, obj->getTemplate()->getFusionSourceId(), FALSE);
+	const ThingTemplate *templ = TheThingFactory->findTemplate(objectType, obj->getControllingPlayer() ? obj->getControllingPlayer()->getFusionSourceId() : (obj->getTemplate() ? obj->getTemplate()->getFusionSourceId() : AsciiString::TheEmptyString), FALSE);
 	if (!templ) {
 		return;
 	}
