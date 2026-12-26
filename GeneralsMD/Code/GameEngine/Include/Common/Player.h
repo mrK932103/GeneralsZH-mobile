@@ -230,6 +230,7 @@ public:
 	AsciiString getBaseSide() const { return m_baseSide; }
 
 	const PlayerTemplate* getPlayerTemplate() const { return m_playerTemplate;	}
+	const AsciiString& getFusionSourceId() const;
 	/// return the Player's Handicap sub-object
 	const Handicap *getHandicap() const { return &m_handicap; }
 	Handicap *getHandicap() { return &m_handicap; }
