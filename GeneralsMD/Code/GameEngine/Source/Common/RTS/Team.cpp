@@ -1195,7 +1195,8 @@ Bool TeamPrototype::evaluateProductionCondition()
 // ------------------------------------------------------------------------
 void TeamPrototype::crc( Xfer *xfer )
 {
-
+	xfer->xferAsciiString(&m_attackPriorityName);
+	xfer->xferAsciiString(&m_attackPrioritySourceId);
 }
 
 // ------------------------------------------------------------------------
@@ -1207,7 +1208,7 @@ void TeamPrototype::xfer( Xfer *xfer )
 {
 
 	// version
-	XferVersion currentVersion = 2;
+	XferVersion currentVersion = 3;
 	XferVersion version = currentVersion;
 	xfer->xferVersion( &version, currentVersion );
 
@@ -1220,6 +1221,11 @@ void TeamPrototype::xfer( Xfer *xfer )
 
 	if (version>=2) {
 		xfer->xferAsciiString(&m_attackPriorityName);
+	}
+	if (version >= 3) {
+		xfer->xferAsciiString(&m_attackPrioritySourceId);
+	} else {
+		m_attackPrioritySourceId.clear();
 	}
 
 	// production condition
@@ -1439,6 +1445,11 @@ void Team::setControllingPlayer(Player *newController)
 void Team::setAttackPriorityName(AsciiString name)
 {
 	if (m_proto) m_proto->setAttackPriorityName(name);
+}
+
+void Team::setAttackPriorityName(AsciiString name, const AsciiString& sourceId)
+{
+	if (m_proto) m_proto->setAttackPriorityName(name, sourceId);
 }
 
 // ------------------------------------------------------------------------
