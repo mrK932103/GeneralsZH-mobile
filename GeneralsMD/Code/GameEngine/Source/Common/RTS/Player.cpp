@@ -422,6 +422,9 @@ void Player::init(const PlayerTemplate* pt)
 		m_productionCostChanges = pt->getProductionCostChanges();
 		m_productionTimeChanges = pt->getProductionTimeChanges();
 		m_productionVeterancyLevels = pt->getProductionVeterancyLevels();
+		m_sourceProductionCostChanges = pt->getSourceProductionCostChanges();
+		m_sourceProductionTimeChanges = pt->getSourceProductionTimeChanges();
+		m_sourceProductionVeterancyLevels = pt->getSourceProductionVeterancyLevels();
 		m_color = pt->getPreferredColor()->getAsInt() | 0xff000000;
 		m_nightColor = m_color;
 
@@ -1960,43 +1963,20 @@ UnsignedInt Player::getSupplyBoxValue()
 }
 
 //=============================================================================
-// Source-qualified keys mirror PlayerTemplate parsing. The separator is not
-// valid in normal INI identifiers and keeps sibling mod namespaces distinct.
-static NameKeyType makeProductionModifierKey(const AsciiString& templateName, const AsciiString& sourceId)
-{
-	if (sourceId.isEmpty())
-		return NAMEKEY(templateName);
-
-	AsciiString qualifiedName = sourceId;
-	qualifiedName.concat('\x1f');
-	qualifiedName.concat(templateName);
-	return NAMEKEY(qualifiedName);
-}
-
-//=============================================================================
-Real Player::getProductionCostChangePercent( AsciiString buildTemplateName ) const
-{
-	return getProductionCostChangePercent(buildTemplateName, AsciiString::TheEmptyString);
-}
-
 //=============================================================================
 Real Player::getProductionCostChangePercent( AsciiString buildTemplateName, const AsciiString& sourceId ) const
 {
 	if (sourceId.isNotEmpty())
 	{
-		ProductionChangeMap::const_iterator sourceIt = m_productionCostChanges.find(makeProductionModifierKey(buildTemplateName, sourceId));
-		if (sourceIt != m_productionCostChanges.end())
-			return sourceIt->second;
+		SourceProductionChangeMap::const_iterator sourceIt = m_sourceProductionCostChanges.find(NAMEKEY(sourceId.str()));
+		if (sourceIt != m_sourceProductionCostChanges.end())
+		{
+			ProductionChangeMap::const_iterator it = sourceIt->second.find(NAMEKEY(buildTemplateName));
+			if (it != sourceIt->second.end())
+				return it->second;
+		}
 	}
-
-	ProductionChangeMap::const_iterator it = m_productionCostChanges.find(NAMEKEY(buildTemplateName));
-	return it != m_productionCostChanges.end() ? it->second : 0.0f;
-}
-
-//=============================================================================
-Real Player::getProductionTimeChangePercent( AsciiString buildTemplateName ) const
-{
-	return getProductionTimeChangePercent(buildTemplateName, AsciiString::TheEmptyString);
+	return getProductionCostChangePercent(buildTemplateName);
 }
 
 //=============================================================================
@@ -2004,19 +1984,15 @@ Real Player::getProductionTimeChangePercent( AsciiString buildTemplateName, cons
 {
 	if (sourceId.isNotEmpty())
 	{
-		ProductionChangeMap::const_iterator sourceIt = m_productionTimeChanges.find(makeProductionModifierKey(buildTemplateName, sourceId));
-		if (sourceIt != m_productionTimeChanges.end())
-			return sourceIt->second;
+		SourceProductionChangeMap::const_iterator sourceIt = m_sourceProductionTimeChanges.find(NAMEKEY(sourceId.str()));
+		if (sourceIt != m_sourceProductionTimeChanges.end())
+		{
+			ProductionChangeMap::const_iterator it = sourceIt->second.find(NAMEKEY(buildTemplateName));
+			if (it != sourceIt->second.end())
+				return it->second;
+		}
 	}
-
-	ProductionChangeMap::const_iterator it = m_productionTimeChanges.find(NAMEKEY(buildTemplateName));
-	return it != m_productionTimeChanges.end() ? it->second : 0.0f;
-}
-
-//=============================================================================
-VeterancyLevel Player::getProductionVeterancyLevel( AsciiString buildTemplateName ) const
-{
-	return getProductionVeterancyLevel(buildTemplateName, AsciiString::TheEmptyString);
+	return getProductionTimeChangePercent(buildTemplateName);
 }
 
 //=============================================================================
@@ -2024,16 +2000,17 @@ VeterancyLevel Player::getProductionVeterancyLevel( AsciiString buildTemplateNam
 {
 	if (sourceId.isNotEmpty())
 	{
-		ProductionVeterancyMap::const_iterator sourceIt = m_productionVeterancyLevels.find(makeProductionModifierKey(buildTemplateName, sourceId));
-		if (sourceIt != m_productionVeterancyLevels.end())
-			return sourceIt->second;
+		SourceProductionVeterancyMap::const_iterator sourceIt = m_sourceProductionVeterancyLevels.find(NAMEKEY(sourceId.str()));
+		if (sourceIt != m_sourceProductionVeterancyLevels.end())
+		{
+			ProductionVeterancyMap::const_iterator it = sourceIt->second.find(NAMEKEY(buildTemplateName));
+			if (it != sourceIt->second.end())
+				return it->second;
+		}
 	}
-
-	ProductionVeterancyMap::const_iterator it = m_productionVeterancyLevels.find(NAMEKEY(buildTemplateName));
-	return it != m_productionVeterancyLevels.end() ? it->second : LEVEL_FIRST;
+	return getProductionVeterancyLevel(buildTemplateName);
 }
 
-//=============================================================================
 void Player::friend_setSkillset(Int skillSet)
 {
 	if (m_ai) {
