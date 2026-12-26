@@ -64,7 +64,7 @@ void TAiData::addFactionBuildList(AISideBuildList *buildList)
 
 	AISideBuildList *info = m_sideBuildLists;
 	while (info) {
-		if (buildList->m_side == info->m_side) {
+		if (buildList->m_side == info->m_side && buildList->m_fusionSourceId == info->m_fusionSourceId) {
 			deleteInstance(info->m_buildList);
 			info->m_buildList = buildList->m_buildList;
 			buildList->m_buildList = nullptr;
@@ -101,8 +101,9 @@ TAiData::~TAiData()
 ///////////////////////////////////////////////////////////////////////////////////////////////////
 // PRIVATE CLASS ///////////////////////////////////////////////////////////////////////////////////
 ///////////////////////////////////////////////////////////////////////////////////////////////////
-AISideBuildList::AISideBuildList( AsciiString side ) :
+AISideBuildList::AISideBuildList( AsciiString side, AsciiString sourceId ) :
 	m_side(side),
+	m_fusionSourceId(sourceId),
 	m_buildList(nullptr),
 	m_next(nullptr)
 {
@@ -224,7 +225,7 @@ void AI::parseSideInfo(INI *ini, void *instance, void* /*store*/, const void* /*
 
 	AISideInfo *resourceInfo = ((TAiData*)instance)->m_sideInfo;
 	while (resourceInfo) {
-		if (side == resourceInfo->m_side) {
+		if (side == resourceInfo->m_side && ini->getSourceId() == resourceInfo->m_fusionSourceId) {
 			break;
 		}
 		resourceInfo = resourceInfo->m_next;
@@ -235,6 +236,7 @@ void AI::parseSideInfo(INI *ini, void *instance, void* /*store*/, const void* /*
 		((TAiData*)instance)->addSideInfo(resourceInfo);
 	}
 	resourceInfo->m_side = side;
+	resourceInfo->m_fusionSourceId = ini->getSourceId();
 	ini->initFromINI(resourceInfo, myFieldParse);
 
 }
@@ -286,7 +288,7 @@ void AI::parseSkirmishBuildList(INI *ini, void *instance, void* /*store*/, const
 			{ nullptr,							nullptr,											nullptr, 0 }
 		};
 
-	AISideBuildList *build = newInstance(AISideBuildList)(faction);
+	AISideBuildList *build = newInstance(AISideBuildList)(faction, ini->getSourceId());
 	ini->initFromINI(build, myFieldParse);
 	((TAiData*)instance)->addFactionBuildList(build);
 
@@ -408,7 +410,7 @@ void AI::newOverride()
 	m_aiData->m_sideBuildLists = nullptr;
 	AISideBuildList *build = cur->m_sideBuildLists;
 	while (build) {
-		AISideBuildList *newbuild = newInstance(AISideBuildList)(build->m_side);
+		AISideBuildList *newbuild = newInstance(AISideBuildList)(build->m_side, build->m_fusionSourceId);
 		newbuild->m_next = nullptr;
 		newbuild->m_buildList = build->m_buildList->duplicate();
 		m_aiData->addFactionBuildList(newbuild);
