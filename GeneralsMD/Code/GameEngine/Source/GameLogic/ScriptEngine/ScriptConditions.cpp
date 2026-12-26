@@ -1901,17 +1901,19 @@ Bool ScriptConditions::evaluateSkirmishSpecialPowerIsReady(Parameter *pSkirmishP
 	if (pPower->getInt()>0 && pPower->getInt()>TheGameLogic->getFrame()) {
 		return false;
 	}
+	Player *pPlayer = playerFromParam(pSkirmishPlayerParm);
+	if (pPlayer==nullptr)
+		return false;
+
 	Int nextFrame = TheGameLogic->getFrame() + 10*LOGICFRAMES_PER_SECOND;
-	const SpecialPowerTemplate *power = TheSpecialPowerStore->findSpecialPowerTemplate(pPower->getString());
+	const SpecialPowerTemplate *power = TheSpecialPowerStore->findSpecialPowerTemplate(
+		pPower->getString(), pPlayer->getFusionSourceId());
 	if (power==nullptr) {
 		pPower->friend_setInt(-1); // flag as never true.
 		return false;
 	}
 	Bool found = false;
 	Player::PlayerTeamList::const_iterator it;
-	Player *pPlayer = playerFromParam(pSkirmishPlayerParm);
-	if (pPlayer==nullptr)
-		return false;
 
 	for (it = pPlayer->getPlayerTeams()->begin(); it != pPlayer->getPlayerTeams()->end(); ++it) {
 		for (DLINK_ITERATOR<Team> iter = (*it)->iterate_TeamInstanceList(); !iter.done(); iter.advance()) {
