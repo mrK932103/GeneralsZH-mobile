@@ -10,6 +10,8 @@ Files changed in this correction:
 - `GeneralsMD/Code/Libraries/Source/WWVegas/WW3D2/assetmgr.cpp`
 - `GeneralsMD/Code/GameEngineDevice/Source/W3DDevice/GameClient/W3DAssetManager.cpp`
 
+HTree lifecycle audit also found a compaction ownership defect in `Free_All_Trees_With_Exclusion_List`: when a retained tree moved to a lower array slot, its old slot kept the same pointer. Later full cleanup could visit and delete that pointer twice. The compaction now nulls the moved-from slot, preserving one owning array entry per tree while the source-qualified cache is rebuilt. This is a cleanup correctness fix; it has not yet been exercised by a runtime exclusion-list test.
+
 This is a targeted source-propagation fix, not proof that every W3D asset family is isolated. HAnim/HTree lifecycle, cube/volume textures, material/effect sub-assets, and end-to-end faction-to-renderable source propagation still require call-site audits. No native or Android build, nor mixed-mod gameplay test, has been run for this correction.
 
 
