@@ -612,3 +612,10 @@ Changed: Generals `GameLogic.h`, `GameLogic.cpp`, and `ScriptActions.cpp`. Compi
 ### GeneralsMD ScriptEngine source API parity
 
 Added the missing `ScriptEngine::getCurrentFusionSourceId() const` implementation to GeneralsMD, matching desktop Generals. The method returns the current player's source, then the calling object's source, then the controlling team's source, otherwise base/empty. This fixes a declaration/definition mismatch found during parity inspection. Build/link verification is still pending.
+
+
+### W3D scaled/recolored model source context
+
+Fixed both engine variants so scaled/HSV-recolored W3D model creation enters the prototype's Fusion source namespace before cloning and uniquing its mesh/material data. The scope also covers nested texture lookups and derived-prototype registration. This closes a source-context gap in a path that ordinary model creation had already handled.
+
+Changed: both `W3DAssetManager.cpp` files. Shared W3D prototype, texture, HAnim and HTree caches were inspected and already carry source-qualified keys with base-only fallback. Runtime visual validation and builds remain outstanding.
