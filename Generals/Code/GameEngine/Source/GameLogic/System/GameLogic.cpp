@@ -4213,29 +4213,75 @@ Bool GameLogic::findBuildableStatusOverride(const ThingTemplate* tt, BuildableSt
 }
 
 // ------------------------------------------------------------------------------------------------
+// Length-prefix the source ID so separators in mod IDs or set names are safe.
+// The marker allows old save entries (slot + set name) to remain readable.
+static AsciiString makeControlBarOverrideKey(const AsciiString& commandSetName, const AsciiString& sourceId, Int slot)
+{
+	AsciiString key;
+	key.format("GXCB1:%d:", sourceId.getLength());
+	key.concat(sourceId);
+	key.concat(":");
+	AsciiString slotText;
+	slotText.format("%d:", slot);
+	key.concat(slotText);
+	key.concat(commandSetName);
+	return key;
+}
+
+static AsciiString getControlBarOverrideSourceId(const AsciiString& key)
+{
+	const char* encoded = key.str();
+	static const char marker[] = "GXCB1:";
+	if (strncmp(encoded, marker, sizeof(marker) - 1) != 0)
+		return AsciiString::TheEmptyString;
+
+	char* lengthEnd = nullptr;
+	const char* lengthStart = encoded + sizeof(marker) - 1;
+	const long sourceLength = strtol(lengthStart, &lengthEnd, 10);
+	if (lengthEnd == lengthStart || sourceLength < 0 || *lengthEnd != ':')
+		return AsciiString::TheEmptyString;
+
+	const char* sourceStart = lengthEnd + 1;
+	if (static_cast<long>(strlen(sourceStart)) <= sourceLength || sourceStart[sourceLength] != ':')
+		return AsciiString::TheEmptyString;
+
+	AsciiString sourceId;
+	sourceId.set(sourceStart, static_cast<Int>(sourceLength));
+	return sourceId;
+}
+
 void GameLogic::setControlBarOverride(const AsciiString& commandSetName, Int slot, ConstCommandButtonPtr commandButton)
 {
-	char buf[256];
-	buf[0] = '0' + slot;
-	strcpy(&buf[1], commandSetName.str());
-	m_controlBarOverrides[buf] = commandButton;
+	setControlBarOverride(commandSetName, AsciiString::TheEmptyString, slot, commandButton);
+}
+
+void GameLogic::setControlBarOverride(const AsciiString& commandSetName, const AsciiString& sourceId, Int slot, ConstCommandButtonPtr commandButton)
+{
+	m_controlBarOverrides[makeControlBarOverrideKey(commandSetName, sourceId, slot)] = commandButton;
 }
 
 // ------------------------------------------------------------------------------------------------
 Bool GameLogic::findControlBarOverride(const AsciiString& commandSetName, Int slot, ConstCommandButtonPtr& commandButton) const
 {
-	char buf[256];
-	buf[0] = '0' + slot;
-	strcpy(&buf[1], commandSetName.str());
+	return findControlBarOverride(commandSetName, AsciiString::TheEmptyString, slot, commandButton);
+}
 
-	ControlBarOverrideMap::const_iterator it = m_controlBarOverrides.find(buf);
+Bool GameLogic::findControlBarOverride(const AsciiString& commandSetName, const AsciiString& sourceId, Int slot, ConstCommandButtonPtr& commandButton) const
+{
+	const AsciiString key = makeControlBarOverrideKey(commandSetName, sourceId, slot);
+	ControlBarOverrideMap::const_iterator it = m_controlBarOverrides.find(key);
+	if (it == m_controlBarOverrides.end() && sourceId.isEmpty())
+	{
+		char legacyKey[256];
+		legacyKey[0] = '0' + slot;
+		strcpy(&legacyKey[1], commandSetName.str());
+		it = m_controlBarOverrides.find(legacyKey);
+	}
 	if (it != m_controlBarOverrides.end())
 	{
-		commandButton = it->second;	// could be null.
+		commandButton = it->second;
 		return true;
 	}
-
-	// leave commandButton unmodified.
 	return false;
 }
 
@@ -4826,7 +4872,8 @@ void GameLogic::xfer( Xfer *xfer )
 				ConstCommandButtonPtr button = nullptr;
 				if (value.isNotEmpty())
 				{
-					button = TheControlBar->findCommandButton(value);
+					const AsciiString sourceId = getControlBarOverrideSourceId(name);
+					button = TheControlBar->findCommandButton(value, sourceId);
 					DEBUG_ASSERTCRASH(button != nullptr, ("Could not find button %s",value.str()));
 				}
 				m_controlBarOverrides[name] = button;
