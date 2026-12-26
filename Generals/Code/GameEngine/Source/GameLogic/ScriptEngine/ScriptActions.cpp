@@ -5897,13 +5897,23 @@ void ScriptActions::doTeamGuardInTunnelNetwork(const AsciiString& teamName)
 }
 
 //-------------------------------------------------------------------------------------------------
+static AsciiString getCurrentScriptFusionSourceId()
+{
+	Player *player = TheScriptEngine ? TheScriptEngine->getCurrentPlayer() : nullptr;
+	return player && player->getPlayerTemplate()
+		? player->getPlayerTemplate()->getFusionSourceId()
+		: AsciiString::TheEmptyString;
+}
+
+//-------------------------------------------------------------------------------------------------
 void ScriptActions::doRemoveCommandBarButton(const AsciiString& buttonName, const AsciiString& objectType)
 {
-	const ThingTemplate *templ = TheThingFactory->findTemplate(objectType);
+	const AsciiString scriptSourceId = getCurrentScriptFusionSourceId();
+	const ThingTemplate *templ = TheThingFactory->findTemplate(objectType, scriptSourceId);
 	if (!templ) {
 		return;
 	}
-	const CommandSet *cs = TheControlBar->findCommandSet(templ->friend_getCommandSetString());
+	const CommandSet *cs = TheControlBar->findCommandSet(templ->friend_getCommandSetString(), templ->getSourceId());
 	if (!cs) {
 		return;
 	}
@@ -5920,19 +5930,20 @@ void ScriptActions::doRemoveCommandBarButton(const AsciiString& buttonName, cons
 
 	if (slotNum >= 0)
 	{
-		TheGameLogic->setControlBarOverride(templ->friend_getCommandSetString(), slotNum, nullptr);
+		TheGameLogic->setControlBarOverride(templ->friend_getCommandSetString(), templ->getSourceId(), slotNum, nullptr);
 	}
 }
 
 //-------------------------------------------------------------------------------------------------
 void ScriptActions::doAddCommandBarButton(const AsciiString& buttonName, const AsciiString& objectType, Int slotNum)
 {
-	const ThingTemplate *templ = TheThingFactory->findTemplate(objectType);
+	const AsciiString scriptSourceId = getCurrentScriptFusionSourceId();
+	const ThingTemplate *templ = TheThingFactory->findTemplate(objectType, scriptSourceId);
 	if (!templ) {
 		return;
 	}
 
-	const CommandButton *commandButton = TheControlBar->findCommandButton( buttonName );
+	const CommandButton *commandButton = TheControlBar->findCommandButton( buttonName, templ->getSourceId() );
 	if (commandButton == nullptr)
 	{
 		// not here. use doRemoveCommandBarButton to remove one.
@@ -5945,7 +5956,7 @@ void ScriptActions::doAddCommandBarButton(const AsciiString& buttonName, const A
 	if (slotNum < 0 || slotNum >= MAX_COMMANDS_PER_SET)
 		return;
 
-	TheGameLogic->setControlBarOverride(templ->friend_getCommandSetString(), slotNum, commandButton);
+	TheGameLogic->setControlBarOverride(templ->friend_getCommandSetString(), templ->getSourceId(), slotNum, commandButton);
 }
 
 //-------------------------------------------------------------------------------------------------
