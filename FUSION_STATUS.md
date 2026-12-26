@@ -586,3 +586,10 @@ Fixed a deeper AI collision: faction `SideInfo` and `SkirmishBuildList` registri
 Changed in both Generals and GeneralsMD: `AI.h`, `AI.cpp`, `AIPlayer.cpp`, and `AISkirmishPlayer.cpp`.
 
 Global scalar AI tuning in `TAiData` remains shared across selected mods; incompatible global tuning still needs conflict reporting or a future per-source policy. Source inspection only; no native/Android build or AI runtime test has been completed.
+
+
+### AI base-data fallback policy (2026-12-26)
+
+Added centralized AI lookup helpers that resolve faction SideInfo and SkirmishBuildList from the exact selected source first, then fall back only to the untagged base-game record. Sibling mod records are never fallback candidates. This preserves shared base AI defaults for mods that do not ship their own SideInfo/build list while ensuring a mod-local record always wins over a same-named base record.
+
+Changed in both engine variants: `AI.h`, `AI.cpp`, `AIPlayer.cpp`, and `AISkirmishPlayer.cpp`. Source inspection only; compile and AI gameplay tests remain outstanding.
