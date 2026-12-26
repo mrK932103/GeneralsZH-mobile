@@ -4806,9 +4806,10 @@ void ScriptActions::doScreenShake( UnsignedInt intensity )
 void ScriptActions::doModifyBuildableStatus( const AsciiString& objectType, Int buildableStatus )
 {
 	Player *scriptPlayer = TheScriptEngine ? TheScriptEngine->getCurrentPlayer() : nullptr;
-	const ThingTemplate *templ = scriptPlayer
-		? TheThingFactory->findTemplate(objectType, scriptPlayer->getFusionSourceId())
-		: TheThingFactory->findTemplate(objectType);
+	const AsciiString scriptSourceId = scriptPlayer
+		? scriptPlayer->getFusionSourceId()
+		: (TheScriptEngine ? TheScriptEngine->getCurrentFusionSourceId() : AsciiString::TheEmptyString);
+	const ThingTemplate *templ = TheThingFactory->findTemplate(objectType, scriptSourceId);
 	if (!templ)
 	{
 		return;
