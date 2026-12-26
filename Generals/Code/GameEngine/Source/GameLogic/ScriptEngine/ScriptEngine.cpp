@@ -6055,30 +6055,50 @@ void ScriptEngine::setPriorityDefault( ScriptAction *pAction )
 }
 
 //-------------------------------------------------------------------------------------------------
+static AsciiString makeObjectTypeCountKey(const AsciiString& objectTypeName, const AsciiString& sourceId)
+{
+	if (sourceId.isEmpty())
+		return objectTypeName;
+	AsciiString key;
+	key.format("%d:%s%s", sourceId.getLength(), sourceId.str(), objectTypeName.str());
+	return key;
+}
+
 Int ScriptEngine::getObjectCount(Int playerIndex, const AsciiString& objectTypeName) const
 {
-	if (!ThePlayerList->getNthPlayer(playerIndex)->isPlayerActive()) {
-		// Inactive players should always pretend they have 0 objects.
+	return getObjectCount(playerIndex, objectTypeName, AsciiString::TheEmptyString);
+}
+
+Int ScriptEngine::getObjectCount(Int playerIndex, const AsciiString& objectTypeName, const AsciiString& sourceId) const
+{
+	if (!ThePlayerList->getNthPlayer(playerIndex)->isPlayerActive())
 		return 0;
-	}
 
 	const ObjectTypeCount &ocm = m_objectCounts[playerIndex];
+	ObjectTypeCount::const_iterator it = ocm.find(makeObjectTypeCountKey(objectTypeName, sourceId));
+	if (it != ocm.end())
+		return it->second;
 
-	ObjectTypeCount::const_iterator it = ocm.find(objectTypeName);
-	if (it == ocm.end()) {
-		return 0;
+	// A source-owned script may use a base-game list as its fallback. Old saves
+	// also stored unqualified counts, which are interpreted as base-source data.
+	if (sourceId.isNotEmpty()) {
+		it = ocm.find(objectTypeName);
+		if (it != ocm.end())
+			return it->second;
 	}
-
-	return it->second;
+	return 0;
 }
 
 //-------------------------------------------------------------------------------------------------
 void ScriptEngine::setObjectCount(Int playerIndex, const AsciiString& objectTypeName, Int newCount)
 {
-	// Don't really need inactive player checks here.
+	setObjectCount(playerIndex, objectTypeName, AsciiString::TheEmptyString, newCount);
+}
 
+void ScriptEngine::setObjectCount(Int playerIndex, const AsciiString& objectTypeName, const AsciiString& sourceId, Int newCount)
+{
 	ObjectTypeCount &ocm = m_objectCounts[playerIndex];
-	ocm[objectTypeName] = newCount;
+	ocm[makeObjectTypeCountKey(objectTypeName, sourceId)] = newCount;
 }
 
 //-------------------------------------------------------------------------------------------------
