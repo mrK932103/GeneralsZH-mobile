@@ -3720,7 +3720,7 @@ void ScriptActions::doNamedSetBoobytrapped( const AsciiString& thingTemplateName
 	Object *obj = TheScriptEngine->getUnitNamed( unitName );
 	if( obj )
 	{
-		const ThingTemplate *thing = TheThingFactory->findTemplate( thingTemplateName );
+		const ThingTemplate *thing = TheThingFactory->findTemplate( thingTemplateName, obj->getTemplate()->getFusionSourceId() );
 		if( thing )
 		{
 			Object *boobytrap = TheThingFactory->newObject( thing, obj->getTeam() );
@@ -5239,7 +5239,7 @@ void ScriptActions::doMoveUnitTowardsNearest( const AsciiString& unitName, const
 
 	Object *bestObj = nullptr;
 
-	const ThingTemplate *templ = TheThingFactory->findTemplate( objectType, FALSE );
+	const ThingTemplate *templ = TheThingFactory->findTemplate( objectType, obj->getTemplate()->getFusionSourceId(), FALSE );
 	if( templ )
 	{
 		PartitionFilterThing thingsToAccept(templ, true);
@@ -5269,7 +5269,7 @@ void ScriptActions::doMoveUnitTowardsNearest( const AsciiString& unitName, const
 			for( size_t typeIndex = 0; typeIndex < objectTypes->getListSize(); typeIndex++ )
 			{
 				AsciiString thisTypeName = objectTypes->getNthInList( typeIndex );
-				const ThingTemplate *thisType = TheThingFactory->findTemplate( thisTypeName );
+				const ThingTemplate *thisType = TheThingFactory->findTemplate( thisTypeName, obj->getTemplate()->getFusionSourceId() );
 				if( thisType )
 				{
 					PartitionFilterThing f2( thisType, true );
