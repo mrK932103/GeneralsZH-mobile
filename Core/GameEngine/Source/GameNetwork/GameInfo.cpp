@@ -956,6 +956,31 @@ AsciiString GameInfoToAsciiString( const GameInfo *game )
 		game->getStartingCash().countMoney(), game->oldFactionsOnly() ? 'Y' : 'N' );
 #endif
 
+#if RTS_GENERALS
+	// Build the optional faction-source extension up front so its exact size can
+	// be reserved while truncating player names for the fixed LAN options buffer.
+	AsciiString factionSourceSuffix;
+	Bool hasFactionSources = FALSE;
+	AsciiString factionSources;
+	for (Int i = 0; i < MAX_SLOTS; ++i)
+	{
+		const GameSlot *slot = game->getConstSlot(i);
+		if (slot && slot->isOccupied() && slot->getPlayerTemplate() >= 0 &&
+			slot->getPlayerTemplateSourceId().isNotEmpty())
+		{
+			if (hasFactionSources)
+				factionSources.concat('|');
+			AsciiString encodedSource = percentEncodeMapName(slot->getPlayerTemplateSourceId());
+			AsciiString entry;
+			entry.format("%d,%s", i, encodedSource.str());
+			factionSources.concat(entry);
+			hasFactionSources = TRUE;
+		}
+	}
+	if (hasFactionSources)
+		factionSourceSuffix.format("FS=%s;", factionSources.str());
+#endif
+
 	//add player info for each slot
 	optionsString.concat(slotListID);
 	optionsString.concat('=');
@@ -976,6 +1001,9 @@ AsciiString GameInfoToAsciiString( const GameInfo *game )
 				slot->getNATBehavior() );
 			//make sure name doesn't cause overflow of m_lanMaxOptionsLength
 			int lenCur = tmp.getLength() + optionsString.getLength() + 2;  //+2 for H and trailing ;
+#if RTS_GENERALS
+			lenCur += factionSourceSuffix.getLength();	// reserve the optional FS extension
+#endif
 			int lenRem = m_lanMaxOptionsLength - lenCur;  //length remaining before overflowing
 			int lenMax = lenRem / (MAX_SLOTS-i);  //share lenRem with all remaining slots
 			AsciiString name = WideCharStringToMultiByte(slot->getName().str()).c_str();
@@ -1015,31 +1043,8 @@ AsciiString GameInfoToAsciiString( const GameInfo *game )
 	optionsString.concat(';');
 
 #if RTS_GENERALS
-	// Carry the stable faction source separately from the legacy numeric slot list.
-	// Older clients safely ignore this optional key; older slot-list layouts remain unchanged.
-	Bool hasFactionSources = FALSE;
-	AsciiString factionSources;
-	for (Int i = 0; i < MAX_SLOTS; ++i)
-	{
-		const GameSlot *slot = game->getConstSlot(i);
-		if (slot && slot->isOccupied() && slot->getPlayerTemplate() >= 0 &&
-			slot->getPlayerTemplateSourceId().isNotEmpty())
-		{
-			if (hasFactionSources)
-				factionSources.concat('|');
-			AsciiString encodedSource = percentEncodeMapName(slot->getPlayerTemplateSourceId());
-			AsciiString entry;
-			entry.format("%d,%s", i, encodedSource.str());
-			factionSources.concat(entry);
-			hasFactionSources = TRUE;
-		}
-	}
-	if (hasFactionSources)
-	{
-		optionsString.concat("FS=");
-		optionsString.concat(factionSources);
-		optionsString.concat(';');
-	}
+	// Append the precomputed optional source extension after the legacy slot list.
+	optionsString.concat(factionSourceSuffix);
 #endif
 
 	DEBUG_ASSERTCRASH(!TheLAN || (optionsString.getLength() < m_lanMaxOptionsLength),
