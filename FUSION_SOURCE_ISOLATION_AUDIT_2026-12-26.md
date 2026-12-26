@@ -300,3 +300,20 @@ Commits:
 - `94bbf663910d4fed70e42b39ee9daa3bc170baf4` — source-aware UpgradeDie runtime lookup.
 
 GeneralsMD already contained the corresponding source-aware runtime calls and safe parser behavior; this patch brings Generals into parity. Verification: inspected both engine trees and confirmed the changed runtime call sites use the owning producer/object source. Build and mixed-mod gameplay tests remain outstanding.
+
+
+### SpecialPower definition isolation — override-chain leak closed
+
+A parity review of `SpecialPowerStore::parseSpecialPowerDefinition` found that both engine trees fell back to the base-game SpecialPower when a Fusion source had no same-name source-owned definition, even in `INI_LOAD_CREATE_OVERRIDES`. The parser then appended the mod's override to the base template's override chain. That made a mod-owned INI override capable of changing the final override seen by base-game and other mod references.
+
+Corrections:
+- Generals and GeneralsMD now use the legacy base-template override-chain fallback only when `sourceId` is empty.
+- When a Fusion source has no local template to override, the existing creation path builds a separate source-owned template from that source's `DefaultSpecialPower` (which can fall back to the base default as a copy), sets the source ID, and stores the template independently. It no longer links the mod override into the base template's chain.
+- Generals' ordinary (non-override) SpecialPower creation now mirrors GeneralsMD: it initializes from `DefaultSpecialPower` with source-aware lookup and records `sourceId` on the created template. Previously those templates were accidentally left source-less.
+- `INI::parseSpecialPowerTemplate` in Core already resolves non-empty source IDs through `findSpecialPowerTemplate(name, sourceId)`, which selects the exact source first and only then the base template; it does not select a sibling mod's template. No parser change was needed there.
+
+Commits:
+- `79224d516d4f08d16221437a2eabfe8bc35f1b57` — Generals SpecialPower override and ordinary definition isolation.
+- `13eef9aa8f5b1c0c5863a8e664c95b1dbdc7b930` — GeneralsMD SpecialPower override isolation.
+
+Verification: source-level comparison of both parser implementations and Core's SpecialPower reference parser. Native/Android build and mixed-mod runtime tests remain outstanding.
