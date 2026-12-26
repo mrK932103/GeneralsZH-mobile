@@ -1001,6 +1001,10 @@ AsciiString GameInfoToAsciiString( const GameInfo *game )
 			int lenCur = tmp.getLength() + optionsString.getLength() + 2;  //+2 for H and trailing ;
 			lenCur += factionSourceSuffix.getLength();	// reserve the optional FS extension
 			int lenRem = m_lanMaxOptionsLength - lenCur;  //length remaining before overflowing
+			// A large Fusion source extension must not make lenMax negative: the
+			// legacy trimming loop would otherwise keep removing from an empty name.
+			if (lenRem < 0)
+				lenRem = 0;
 			int lenMax = lenRem / (MAX_SLOTS-i);  //share lenRem with all remaining slots
 			AsciiString name = WideCharStringToMultiByte(slot->getName().str()).c_str();
 			while( name.getLength() > lenMax )
@@ -1041,9 +1045,12 @@ AsciiString GameInfoToAsciiString( const GameInfo *game )
 // Append the precomputed optional source extension after the legacy slot list.
 	optionsString.concat(factionSourceSuffix);
 
-	DEBUG_ASSERTCRASH(!TheLAN || (optionsString.getLength() < m_lanMaxOptionsLength),
-		("WARNING: options string is longer than expected!  Length is %d, but max is %d!",
-		optionsString.getLength(), m_lanMaxOptionsLength));
+	if (TheLAN && optionsString.getLength() >= m_lanMaxOptionsLength)
+	{
+		DEBUG_LOG(("Fusion faction-source extension makes LAN options exceed the packet limit (%d >= %d); refusing to publish an invalid options string.",
+			optionsString.getLength(), m_lanMaxOptionsLength));
+		return AsciiString::TheEmptyString;
+	}
 
 	return optionsString;
 }
