@@ -128,7 +128,7 @@ Bool ObjectTypes::canBuildAny(Player *player)
 {
 	AsciiStringVecIt it;
 	for (it = m_objectTypes.begin(); it != m_objectTypes.end(); ++it) {
-		const ThingTemplate *templ = TheThingFactory->findTemplate(*it);
+		const ThingTemplate *templ = TheThingFactory->findTemplate(*it, m_fusionSourceId);
 		if (templ && player->canBuild(templ)) {
 			return TRUE;
 		}
@@ -146,6 +146,7 @@ void ObjectTypes::crc(Xfer *xfer)
 // ------------------------------------------------------------------------------------------------
 /** Version Info:
 	* 1: Initial version
+	* 2: Preserve Fusion source namespace
 	*/
 // ------------------------------------------------------------------------------------------------
 void ObjectTypes::xfer(Xfer *xfer)
