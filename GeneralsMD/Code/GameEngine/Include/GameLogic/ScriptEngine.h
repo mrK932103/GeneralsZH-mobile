@@ -263,7 +263,7 @@ public:
 
 	// NOTE NOTE NOTE: do not store of the return value of this call (getObjectTypeList) beyond the life of the
 	// function it will be used in, as it can be deleted from under you if maintenance is performed on the object.
-	virtual ObjectTypes *getObjectTypes(const AsciiString& objectTypeList);
+	virtual ObjectTypes *getObjectTypes(const AsciiString& objectTypeList, const AsciiString& sourceId = AsciiString::TheEmptyString);
 	virtual void doObjectTypeListMaintenance(const AsciiString& objectTypeList, const AsciiString& objectType, Bool addObject);
 
 	/// Return the trigger area with the given name
