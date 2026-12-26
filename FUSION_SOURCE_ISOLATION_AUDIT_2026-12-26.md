@@ -599,3 +599,14 @@ While comparing both W3DAssetManager variants, found one additional discrepancy:
 Changed: `Generals/Code/GameEngineDevice/Source/W3DDevice/GameClient/W3DAssetManager.cpp`.
 
 Verification: source inspection only; build and model rendering tests remain outstanding.
+
+
+### LAN Fusion faction-source extension validation (2026-12-26)
+
+Audited the optional `FS=` extension in `Core/GameEngine/Source/GameNetwork/GameInfo.cpp`. The sender already reserves the exact encoded suffix length while truncating human player names and refuses to publish an options string at or beyond `m_lanMaxOptionsLength`; the extension is appended after the legacy `S=` slot list, so old clients can ignore it.
+
+Hardened the receiver: each slot may now appear at most once in the `FS=` list, and a source token must remain non-empty after percent decoding. Duplicate slot entries and decoded-empty source IDs invalidate the options payload rather than silently applying last-entry-wins or degrading to base-faction lookup. Existing checks for slot range, occupied slot, required fields and non-empty encoded token remain.
+
+Changed: `Core/GameEngine/Source/GameNetwork/GameInfo.cpp`.
+
+Verification: source inspection only. Network interoperability, malformed-packet tests, native build and LAN runtime tests remain outstanding.
