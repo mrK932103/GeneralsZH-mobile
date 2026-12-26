@@ -426,3 +426,16 @@ A focused follow-up over `ThingTemplate` found one remaining source-less depende
 Files changed: `Generals/Code/GameEngine/Source/Common/Thing/ThingTemplate.cpp` and `GeneralsMD/Code/GameEngine/Source/Common/Thing/ThingTemplate.cpp`.
 
 Verification: confirmed both call sites now pass `ini->getSourceId()` and that the Core `FXListStore` exposes the source-aware overload. Runtime validation with colliding FXList names and a full Android/native build remain outstanding.
+
+
+### Per-unit audio event source propagation — fixed in both engines
+
+A related issue was found beside the per-unit FXList parser:
+
+- `ThingTemplate::parsePerUnitSounds` creates `AudioEventRTS` instances for unit-specific sounds such as turret movement/loop events.
+- The parser set only the event name and left the Fusion source ID empty. This bypassed the source-aware audio file/cache routing added earlier for regular `AudioEventRTS` definitions; identical event names in multiple mods could therefore resolve against the wrong/global audio definition.
+- Both Generals and GeneralsMD now call `a.setFusionSourceId(ini->getSourceId())` when constructing each per-unit audio event. This matches the Core INI sound parser, which already assigns the active source ID to parsed audio events.
+
+Files changed: `Generals/Code/GameEngine/Source/Common/Thing/ThingTemplate.cpp` and `GeneralsMD/Code/GameEngine/Source/Common/Thing/ThingTemplate.cpp`.
+
+Verification: confirmed `AudioEventRTS::setFusionSourceId` exists and the standard INI sound parser already propagates the source. Runtime testing with identical per-unit sound event names in two mods is still outstanding.
