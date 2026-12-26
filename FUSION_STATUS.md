@@ -593,3 +593,10 @@ Global scalar AI tuning in `TAiData` remains shared across selected mods; incomp
 Added centralized AI lookup helpers that resolve faction SideInfo and SkirmishBuildList from the exact selected source first, then fall back only to the untagged base-game record. Sibling mod records are never fallback candidates. This preserves shared base AI defaults for mods that do not ship their own SideInfo/build list while ensuring a mod-local record always wins over a same-named base record.
 
 Changed in both engine variants: `AI.h`, `AI.cpp`, `AIPlayer.cpp`, and `AISkirmishPlayer.cpp`. Source inspection only; compile and AI gameplay tests remain outstanding.
+
+
+### LAN packet-size fail-safe (2026-12-26)
+
+Added a safety guard for the optional `FS=` extension: a negative remaining player-name budget is clamped to zero to prevent the legacy trimming loop from running forever, and an options string that still exceeds the LAN packet limit is rejected with an empty result rather than passed to the fixed-size network buffer. This is a fail-closed safeguard, not a packet round-trip test.
+
+Changed: `Core/GameEngine/Source/GameNetwork/GameInfo.cpp`. Stress testing and LAN/GameSpy interoperability remain unverified.
