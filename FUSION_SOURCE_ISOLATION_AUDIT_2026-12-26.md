@@ -706,3 +706,10 @@ The ThingFactory audit confirmed that Object definitions are already isolated by
 Changed: both `Source/Common/Thing/ThingFactory.cpp` files.
 
 Verification: source-level inspection only; ObjectReskin scenarios require runtime testing.
+
+
+### Attack-priority CRC uses stable keys, not pointer order (2026-12-26)
+
+A multiplayer determinism review caught a subtle issue in the newly added `AttackPriorityInfo::crc`: `AttackPriorityMap` is keyed by `ThingTemplate*`, so iterating that map directly can produce different ordering on different processes even when the logical priorities match. The CRC now re-keys entries into an ordered map using a length-prefixed `(Fusion source ID, ThingTemplate name)` key and hashes those stable keys plus priority values. This avoids address-dependent checksum divergence. Applied identically in Generals and GeneralsMD.
+
+Verification: source-level deterministic-order review only; multiplayer CRC comparison on two running clients remains pending.
