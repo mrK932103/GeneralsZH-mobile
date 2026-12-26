@@ -203,3 +203,25 @@ Changed files:
 - `GeneralsMD/Code/GameEngine/Source/GameLogic/Object/Object.cpp`
 
 Verification: reviewed the four Git diffs and traced the runtime starting-veterancy call into the source-aware overload. No compiler, native/Android build, or mixed-mod gameplay test has been run. Cost/time source-aware overloads are available for their production callers; a repository-wide compile/runtime audit is still needed to confirm every consumer passes the ThingTemplate source where applicable.
+
+
+### Production modifier call-site trace — exact runtime owners identified
+
+The three consumers have now been traced to their actual engine call sites:
+
+- `ThingTemplate::getBuildCost` calls `Player::getProductionCostChangePercent(getName())`.
+- `ThingTemplate::getBuildTime` calls `Player::getProductionTimeChangePercent(getName())`.
+- `Object` creation initializes starting veterancy through `controller->getProductionVeterancyLevel(getTemplate()->getName())`.
+
+The faction owner is already available at all three call sites as the `Player` argument/controller. `Player::getFusionSourceId()` returns the selected PlayerTemplate's stable source ID. This is the correct namespace for faction production modifiers: the modifier is declared by the faction's own PlayerTemplate, and its referenced build-template name may refer either to a template in that same mod or to a base-game template.
+
+Implementation contract for the next patch:
+
+1. Preserve the existing unqualified maps and methods for legacy/base-game definitions and callers.
+2. Add source-indexed production cost, production time, and production veterancy maps to PlayerTemplate and Player, keyed by source ID and then existing NameKeyType. Parse non-empty INI source IDs into those maps; leave empty-source definitions in the existing legacy maps.
+3. Copy the source-indexed maps from PlayerTemplate to Player during initialization.
+4. Add source-aware Player lookup overloads. They must check the exact faction source map first, then fall back to the legacy/base map; they must never inspect another mod's map.
+5. Update the three traced consumers to pass `Player::getFusionSourceId()` (or the equivalent controller source) with the build-template name.
+6. Mirror the shared-engine behavior in both Generals and GeneralsMD trees where those files are duplicated. Keep the shared typedef change in Core.
+
+This resolves the API design without depending on ThingTemplate having a source field: the modifier namespace belongs to the producing faction, not to the produced template. No parser-only or name-only partial patch has been applied.
