@@ -249,6 +249,7 @@ public:
 	virtual Team *getTeamNamed(const AsciiString& teamName); ///<  Gets the named team.  May be null.
 	virtual Player *getSkirmishEnemyPlayer(); ///< Gets the ai's enemy Human player. May be null.
 	virtual Player *getCurrentPlayer(); ///<  Gets the player that owns the current script.  May be null.
+	virtual AsciiString getCurrentFusionSourceId() const; ///< Source of the current player, object or team script context.
 	virtual Player *getPlayerFromAsciiString(const AsciiString& skirmishPlayerString);
 
 	void setObjectsShouldReceiveDifficultyBonus(Bool receive) { m_objectsShouldReceiveDifficultyBonus = receive; }
