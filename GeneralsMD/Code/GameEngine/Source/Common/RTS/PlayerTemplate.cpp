@@ -132,13 +132,28 @@ AsciiString PlayerTemplate::getStartingUnit( Int i ) const
 	return m_startingUnits[i];
 }
 
+// Production modifier keys include the owning mod namespace. The unit-separator
+// cannot occur in normal INI identifiers, avoiding collisions with same-named
+// build templates from another selected mod.
+static NameKeyType makeProductionModifierKey(const AsciiString& templateName, const AsciiString& sourceId)
+{
+	if (sourceId.isEmpty())
+		return NAMEKEY(templateName);
+
+	AsciiString qualifiedName = sourceId;
+	qualifiedName.concat('\x1f');
+	qualifiedName.concat(templateName);
+	return NAMEKEY(qualifiedName);
+}
+
 //-------------------------------------------------------------------------------------------------
 // This is is a Template, and a percent change to the cost of producing it.
 /*static*/ void PlayerTemplate::parseProductionCostChange( INI* ini, void *instance, void *store, const void* /*userData*/ )
 {
 	PlayerTemplate* self = (PlayerTemplate*)instance;
 
-	NameKeyType buildTemplateKey = NAMEKEY(ini->getNextToken());
+	AsciiString buildTemplateName = ini->getNextToken();
+	NameKeyType buildTemplateKey = makeProductionModifierKey(buildTemplateName, ini->getSourceId());
 	Real percentChange = INI::scanPercentToReal(ini->getNextToken());
 
 	self->m_productionCostChanges[buildTemplateKey] = percentChange;
@@ -149,7 +164,8 @@ AsciiString PlayerTemplate::getStartingUnit( Int i ) const
 {
 	PlayerTemplate* self = (PlayerTemplate*)instance;
 
-	NameKeyType buildTemplateKey = NAMEKEY(ini->getNextToken());
+	AsciiString buildTemplateName = ini->getNextToken();
+	NameKeyType buildTemplateKey = makeProductionModifierKey(buildTemplateName, ini->getSourceId());
 	Real percentChange = INI::scanPercentToReal(ini->getNextToken());
 
 	self->m_productionTimeChanges[buildTemplateKey] = percentChange;
@@ -162,7 +178,7 @@ AsciiString PlayerTemplate::getStartingUnit( Int i ) const
 
 	// Format is ThingTemplatename VeterancyName
 	AsciiString HACK = AsciiString(ini->getNextToken());
-	NameKeyType buildTemplateKey = NAMEKEY(HACK.str());
+	NameKeyType buildTemplateKey = makeProductionModifierKey(HACK, ini->getSourceId());
 
 	VeterancyLevel startLevel = (VeterancyLevel)INI::scanIndexList(ini->getNextToken(), TheVeterancyNames);
 	self->m_productionVeterancyLevels[buildTemplateKey] = startLevel;
