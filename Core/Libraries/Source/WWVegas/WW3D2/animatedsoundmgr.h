@@ -98,7 +98,7 @@ private:
 
 	struct AnimSoundList
 	{
-		AnimSoundList() : List(), BoneName("root") {}
+		AnimSoundList() : List(), BoneName("root"), SourceId() {}
 		~AnimSoundList()
 		{
 			for (int i = 0; i < List.Count(); i++) {
@@ -109,6 +109,7 @@ private:
 
 		SimpleDynVecClass<ANIM_SOUND_INFO*>	List;
 		StringClass									BoneName;
+		StringClass									SourceId;
 	};
 
 	typedef AnimSoundList								ANIM_SOUND_LIST;

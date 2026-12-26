@@ -60,6 +60,15 @@ HashTemplateClass<StringClass, AnimatedSoundMgrClass::ANIM_SOUND_LIST *>	Animate
 DynamicVectorClass<AnimatedSoundMgrClass::ANIM_SOUND_LIST *>					AnimatedSoundMgrClass::AnimSoundLists;
 SoundLibraryBridgeClass*																	AnimatedSoundMgrClass::SoundLibrary = nullptr;
 
+static StringClass Make_Animation_Sound_Key(const StringClass& sourceId, const StringClass& animationName)
+{
+	if (sourceId.Is_Empty()) return animationName;
+	StringClass key = sourceId;
+	key += "::";
+	key += animationName;
+	return key;
+}
+
 //////////////////////////////////////////////////////////////////////
 //	Local inlines
 //////////////////////////////////////////////////////////////////////
@@ -244,12 +253,8 @@ Is_In_Param_List
 void
 AnimatedSoundMgrClass::Initialize (const char *ini_filename)
 {
-	//
-	//	Don't re-initialize...
-	//
-	if (AnimSoundLists.Count () > 0) {
-		return ;
-	}
+	// Animation sound definitions are loaded independently for each mod source.
+	const StringClass sourceId = FileFactoryClass::GetCurrentSource();
 
 	const char *DEFAULT_INI_FILENAME	= "w3danimsound.ini";
 
@@ -289,6 +294,7 @@ AnimatedSoundMgrClass::Initialize (const char *ini_filename)
 			//	Allocate a sound list
 			//
 			ANIM_SOUND_LIST *sound_list = new ANIM_SOUND_LIST;
+			sound_list->SourceId = sourceId;
 
 			//
 			//	Loop over all the entries in this section
@@ -382,8 +388,14 @@ AnimatedSoundMgrClass::Initialize (const char *ini_filename)
 				//
 				//	Add this sound list to our hash-table and vector-array
 				//
-				AnimationNameHash.Insert (animation_name, sound_list);
-				AnimSoundLists.Add (sound_list);
+				StringClass cacheKey = Make_Animation_Sound_Key(sourceId, animation_name);
+				ANIM_SOUND_LIST *existing = AnimationNameHash.Get(cacheKey);
+				if (existing == nullptr) {
+					AnimationNameHash.Insert(cacheKey, sound_list);
+					AnimSoundLists.Add(sound_list);
+				} else {
+					delete sound_list;
+				}
 
 			} else {
 				//WWDEBUG_SAY (("AnimatedSoundMgrClass::Initialize -- No sounds added for %d!", animation_name.Peek_Buffer ()));
@@ -466,10 +478,14 @@ AnimatedSoundMgrClass::Find_Sound_List (HAnimClass *anim)
 	//
 	::strupr (full_name.Peek_Buffer ());
 
-	//
-	//	Lookup the sound list for this animation
-	//
-	ANIM_SOUND_LIST *retval = AnimationNameHash.Get (full_name);
+	// Resolve the animation's owning mod first. If that mod has no entry,
+	// retain compatibility with base-game animation sound definitions.
+	const StringClass& sourceId = anim->Get_Source_Id();
+	StringClass cacheKey = Make_Animation_Sound_Key(sourceId, full_name);
+	ANIM_SOUND_LIST *retval = AnimationNameHash.Get(cacheKey);
+	if (retval == nullptr && !sourceId.Is_Empty()) {
+		retval = AnimationNameHash.Get(full_name);
+	}
 	return retval;
 }
 
