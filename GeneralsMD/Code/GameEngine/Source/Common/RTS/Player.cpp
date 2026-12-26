@@ -1960,40 +1960,77 @@ UnsignedInt Player::getSupplyBoxValue()
 }
 
 //=============================================================================
+// Source-qualified keys mirror PlayerTemplate parsing. The separator is not
+// valid in normal INI identifiers and keeps sibling mod namespaces distinct.
+static NameKeyType makeProductionModifierKey(const AsciiString& templateName, const AsciiString& sourceId)
+{
+	if (sourceId.isEmpty())
+		return NAMEKEY(templateName);
+
+	AsciiString qualifiedName = sourceId;
+	qualifiedName.concat('\x1f');
+	qualifiedName.concat(templateName);
+	return NAMEKEY(qualifiedName);
+}
+
+//=============================================================================
 Real Player::getProductionCostChangePercent( AsciiString buildTemplateName ) const
 {
-  ProductionChangeMap::const_iterator it = m_productionCostChanges.find(NAMEKEY(buildTemplateName));
-  if (it != m_productionCostChanges.end())
+	return getProductionCostChangePercent(buildTemplateName, AsciiString::TheEmptyString);
+}
+
+//=============================================================================
+Real Player::getProductionCostChangePercent( AsciiString buildTemplateName, const AsciiString& sourceId ) const
+{
+	if (sourceId.isNotEmpty())
 	{
-		return (*it).second;
+		ProductionChangeMap::const_iterator sourceIt = m_productionCostChanges.find(makeProductionModifierKey(buildTemplateName, sourceId));
+		if (sourceIt != m_productionCostChanges.end())
+			return sourceIt->second;
 	}
 
-	return 0.0f;
+	ProductionChangeMap::const_iterator it = m_productionCostChanges.find(NAMEKEY(buildTemplateName));
+	return it != m_productionCostChanges.end() ? it->second : 0.0f;
 }
 
 //=============================================================================
 Real Player::getProductionTimeChangePercent( AsciiString buildTemplateName ) const
 {
-  ProductionChangeMap::const_iterator it = m_productionTimeChanges.find(NAMEKEY(buildTemplateName));
-  if (it != m_productionTimeChanges.end())
+	return getProductionTimeChangePercent(buildTemplateName, AsciiString::TheEmptyString);
+}
+
+//=============================================================================
+Real Player::getProductionTimeChangePercent( AsciiString buildTemplateName, const AsciiString& sourceId ) const
+{
+	if (sourceId.isNotEmpty())
 	{
-		return (*it).second;
+		ProductionChangeMap::const_iterator sourceIt = m_productionTimeChanges.find(makeProductionModifierKey(buildTemplateName, sourceId));
+		if (sourceIt != m_productionTimeChanges.end())
+			return sourceIt->second;
 	}
 
-	return 0.0f;
+	ProductionChangeMap::const_iterator it = m_productionTimeChanges.find(NAMEKEY(buildTemplateName));
+	return it != m_productionTimeChanges.end() ? it->second : 0.0f;
 }
 
 //=============================================================================
 VeterancyLevel Player::getProductionVeterancyLevel( AsciiString buildTemplateName ) const
 {
-	NameKeyType templateNameKey = NAMEKEY(buildTemplateName);
-  ProductionVeterancyMap::const_iterator it = m_productionVeterancyLevels.find(templateNameKey);
-  if (it != m_productionVeterancyLevels.end())
+	return getProductionVeterancyLevel(buildTemplateName, AsciiString::TheEmptyString);
+}
+
+//=============================================================================
+VeterancyLevel Player::getProductionVeterancyLevel( AsciiString buildTemplateName, const AsciiString& sourceId ) const
+{
+	if (sourceId.isNotEmpty())
 	{
-		return (*it).second;
+		ProductionVeterancyMap::const_iterator sourceIt = m_productionVeterancyLevels.find(makeProductionModifierKey(buildTemplateName, sourceId));
+		if (sourceIt != m_productionVeterancyLevels.end())
+			return sourceIt->second;
 	}
 
-	return LEVEL_FIRST;
+	ProductionVeterancyMap::const_iterator it = m_productionVeterancyLevels.find(NAMEKEY(buildTemplateName));
+	return it != m_productionVeterancyLevels.end() ? it->second : LEVEL_FIRST;
 }
 
 //=============================================================================
