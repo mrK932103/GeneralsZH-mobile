@@ -47,6 +47,7 @@ class GameFileClass : public FileClass
 public:
 
 	GameFileClass(char const *filename);
+	GameFileClass(char const *filename, const AsciiString& sourceId);
 	GameFileClass();
 	virtual ~GameFileClass() override;
 
@@ -72,7 +73,9 @@ protected:
 	File					*m_theFile; /// < The file
 	Bool					m_fileExists;		///< TRUE if the file exists
 	char					m_filePath[_MAX_PATH];  ///< the file name *and* path (relative)
-	char					m_filename[_MAX_PATH];	///< The file name only
+	char						m_filename[_MAX_PATH];	///< The file name only
+	AsciiString				m_sourceId;			///< Fusion mod folder; empty for the legacy merged filesystem
+	FileInstance			m_fileInstance;	///< Exact archive instance selected for this source
 
 };
 
@@ -83,6 +86,18 @@ protected:
 */
 class	W3DFileSystem : public FileFactoryClass {
 public:
+	// Temporarily bind W3D file-factory requests to one Fusion source. Nested scopes restore the prior source.
+	class ScopedSource
+	{
+	public:
+		explicit ScopedSource(const AsciiString& sourceId);
+		~ScopedSource();
+	private:
+		AsciiString m_previousSource;
+		ScopedSource(const ScopedSource&) = delete;
+		ScopedSource& operator=(const ScopedSource&) = delete;
+	};
+
 	W3DFileSystem();
 	virtual ~W3DFileSystem() override;
 
@@ -90,6 +105,7 @@ public:
 	virtual void Return_File( FileClass *file ) override;
 
 private:
+	static AsciiString s_currentSource;
 
 	static void reprioritizeTexturesBySize();
 	static void reprioritizeTexturesBySize(ArchivedDirectoryInfo& dirInfo);

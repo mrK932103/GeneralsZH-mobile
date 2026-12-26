@@ -282,6 +282,13 @@ Verification: call-chain source inspection only; no runtime audio test.
 
 ## W3D model and texture source-isolation audit
 
+### Implementation update — source-bound W3D file requests
+
+The first runtime implementation slice is now in the W3D file factory. GameFileClass carries the owning Fusion source folder and resolves W3D/TGA/DDS requests against loose files in that folder or archives belonging to that folder via FileSystem::getFileInstanceForMod. The exact selected archive instance is retained and used when the file is opened. Empty source IDs preserve the legacy global lookup. W3DFileSystem::ScopedSource binds the source during the two primary W3DModelDraw model-creation paths, including the validation-only model load. A missing source-local file does not silently fall through to a sibling mod or the merged global archive view.
+
+This is deliberately a first slice, not a completed asset-isolation claim: W3D prototype/texture/animation cache keys are still global; nested animation and texture load call sites still need source propagation; explicit retail/base-game fallback policy is not yet implemented. No build or runtime test has been run for this change.
+
+
 A source-level audit of the Android/SDL3 W3D asset path identified a major remaining Fusion gap. `W3DModelDraw` obtains render objects and animations from the single global `W3DDisplay::m_assetManager` using only the model/animation name. The W3D asset manager's prototype and texture caches are shared and keyed by asset names, without a Fusion source component.
 
 `W3DFileSystem::GameFileClass::Set_Name` checks localized and normal paths through the merged global `TheFileSystem->doesFileExist(...)`; `GameFileClass::Open` later opens through global `TheFileSystem->openFile(...)`. `W3DFileSystem::Get_File` creates a `GameFileClass` without any source identity. The same applies to W3D models and image textures (`.tga`/`.dds`). Consequently, identical relative model/texture names from different selected mods can resolve to whichever global archive entry wins, and already-cached prototypes/textures can be reused across sources.

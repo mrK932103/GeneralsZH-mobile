@@ -49,6 +49,8 @@
 #include "Common/Registry.h"
 #include "W3DDevice/GameClient/W3DFileSystem.h"
 
+#include <string>
+
 // GeneralsX @bugfix BenderAI 13/02/2026AI - io.h is Windows-specific, use unistd.h on Linux
 #ifdef _WIN32
 #include <io.h>
@@ -82,6 +84,7 @@ GameFileClass::GameFileClass( char const *filename )
 	m_fileExists = FALSE;
 	m_filePath[0] = 0;
 	m_filename[0] = 0;
+	m_fileInstance = 0;
 
 	if( filename )
 		Set_Name( filename );
@@ -90,14 +93,25 @@ GameFileClass::GameFileClass( char const *filename )
 
 //-------------------------------------------------------------------------------------------------
 //-------------------------------------------------------------------------------------------------
+GameFileClass::GameFileClass(char const *filename, const AsciiString& sourceId)
+	: m_sourceId(sourceId)
+{
+	m_fileExists = FALSE;
+	m_theFile = nullptr;
+	m_filePath[0] = 0;
+	m_filename[0] = 0;
+	m_fileInstance = 0;
+	if (filename)
+		Set_Name(filename);
+}
+
 GameFileClass::GameFileClass()
 {
-
 	m_fileExists = FALSE;
 	m_theFile = nullptr;
 	m_filePath[ 0 ] = 0;
 	m_filename[ 0 ] = 0;
-
+	m_fileInstance = 0;
 }
 
 //-------------------------------------------------------------------------------------------------
@@ -144,6 +158,33 @@ static GameFileType getFileType( char const *filename )
 	return FILE_TYPE_COMPLETELY_UNKNOWN;  // MBL FILE_TYPE_UNKNOWN change due to compile error
 }
 
+// Resolve a W3D resource strictly inside its owning Fusion source. Loose files in that
+// source folder take precedence; otherwise select an archive belonging to that folder.
+// An empty source keeps the original game-wide lookup behavior.
+static Bool resolveW3DFileForSource(char *filePath, size_t filePathSize,
+	const AsciiString& sourceId, FileInstance& instance)
+{
+	instance = 0;
+	if (sourceId.isEmpty())
+		return TheFileSystem->doesFileExist(filePath);
+
+	std::string sourceFolder(sourceId.str());
+	if (sourceFolder.empty())
+		return FALSE;
+	if (sourceFolder.back() != '/' && sourceFolder.back() != '\\')
+		sourceFolder += '/';
+
+	const std::string loosePath = sourceFolder + filePath;
+	if (loosePath.size() < filePathSize && TheFileSystem->doesFileExist(loosePath.c_str()))
+	{
+		strlcpy(filePath, loosePath.c_str(), filePathSize);
+		return TRUE;
+	}
+
+	const AsciiString modFolder(sourceFolder.c_str());
+	return TheFileSystem->getFileInstanceForMod(AsciiString(filePath), modFolder, &instance);
+}
+
 //-------------------------------------------------------------------------------------------------
 /**
 	Sets the file name, and finds the GDI asset if present.
@@ -170,6 +211,7 @@ char const * GameFileClass::Set_Name( char const *filename )
 
 	// save the filename
 	strlcpy( m_filename, filename, _MAX_PATH );
+	m_fileInstance = 0;
 
 	GameFileType fileType = getFileType(filename);
 
@@ -191,7 +233,7 @@ char const * GameFileClass::Set_Name( char const *filename )
 	}
 
 	// see if the file exists
-	m_fileExists = TheFileSystem->doesFileExist( m_filePath );
+	m_fileExists = resolveW3DFileForSource(m_filePath, ARRAY_SIZE(m_filePath), m_sourceId, m_fileInstance);
 
 
 	// Now try the main lookup of hitting local files and big files
@@ -218,7 +260,7 @@ char const * GameFileClass::Set_Name( char const *filename )
 			strlcpy(m_filePath, filename, ARRAY_SIZE(m_filePath));
 
 		// see if the file exists
-		m_fileExists = TheFileSystem->doesFileExist( m_filePath );
+		m_fileExists = resolveW3DFileForSource(m_filePath, ARRAY_SIZE(m_filePath), m_sourceId, m_fileInstance);
 	}
 
 
@@ -246,7 +288,7 @@ char const * GameFileClass::Set_Name( char const *filename )
 		}
 
 		// see if the file exists
-		m_fileExists = TheFileSystem->doesFileExist( m_filePath );
+		m_fileExists = resolveW3DFileForSource(m_filePath, ARRAY_SIZE(m_filePath), m_sourceId, m_fileInstance);
 
 	}
 	#endif
@@ -276,7 +318,7 @@ char const * GameFileClass::Set_Name( char const *filename )
 		}
 
 		// see if the file exists
-		m_fileExists = TheFileSystem->doesFileExist( m_filePath );
+		m_fileExists = resolveW3DFileForSource(m_filePath, ARRAY_SIZE(m_filePath), m_sourceId, m_fileInstance);
 
 	}
 	#endif
@@ -298,7 +340,7 @@ char const * GameFileClass::Set_Name( char const *filename )
 		}
 
 		// see if the file exists
-		m_fileExists = TheFileSystem->doesFileExist( m_filePath );
+		m_fileExists = resolveW3DFileForSource(m_filePath, ARRAY_SIZE(m_filePath), m_sourceId, m_fileInstance);
 
 	}
 
@@ -314,7 +356,7 @@ char const * GameFileClass::Set_Name( char const *filename )
 		}
 
 		// see if the file exists
-		m_fileExists = TheFileSystem->doesFileExist( m_filePath );
+		m_fileExists = resolveW3DFileForSource(m_filePath, ARRAY_SIZE(m_filePath), m_sourceId, m_fileInstance);
 
 	}
 
@@ -409,7 +451,7 @@ int  GameFileClass::Open(int rights)
 		return(false);
 	}
 
-	m_theFile = TheFileSystem->openFile( m_filePath, File::READ | File::BINARY );
+	m_theFile = TheFileSystem->openFile( m_filePath, File::READ | File::BINARY, File::BUFFERSIZE, m_fileInstance );
 
 	return (m_theFile != nullptr);
 }
@@ -480,6 +522,18 @@ void GameFileClass::Close()
 // W3DFileSystem Class ////////////////////////////////////////////////////////////////////////////
 ///////////////////////////////////////////////////////////////////////////////////////////////////
 W3DFileSystem *TheW3DFileSystem = nullptr;
+AsciiString W3DFileSystem::s_currentSource;
+
+W3DFileSystem::ScopedSource::ScopedSource(const AsciiString& sourceId)
+	: m_previousSource(W3DFileSystem::s_currentSource)
+{
+	W3DFileSystem::s_currentSource = sourceId;
+}
+
+W3DFileSystem::ScopedSource::~ScopedSource()
+{
+	W3DFileSystem::s_currentSource = m_previousSource;
+}
 
 //-------------------------------------------------------------------------------------------------
 /** Constructor.  Creating an instance of this class overrides the default
@@ -508,7 +562,7 @@ W3DFileSystem::~W3DFileSystem()
 //-------------------------------------------------------------------------------------------------
 FileClass * W3DFileSystem::Get_File( char const *filename )
 {
-	return NEW GameFileClass( filename );	// poolify
+	return NEW GameFileClass( filename, s_currentSource );	// poolify
 }
 
 //-------------------------------------------------------------------------------------------------
