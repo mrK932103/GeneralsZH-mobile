@@ -3722,7 +3722,7 @@ void ScriptActions::doNamedSetBoobytrapped( const AsciiString& thingTemplateName
 	Object *obj = TheScriptEngine->getUnitNamed( unitName );
 	if( obj )
 	{
-		const ThingTemplate *thing = TheThingFactory->findTemplate( thingTemplateName, obj->getTemplate()->getFusionSourceId() );
+		const ThingTemplate *thing = TheThingFactory->findTemplate(thingTemplateName, obj->getControllingPlayer() ? obj->getControllingPlayer()->getFusionSourceId() : (obj->getTemplate() ? obj->getTemplate()->getFusionSourceId() : AsciiString::TheEmptyString));
 		if( thing )
 		{
 			Object *boobytrap = TheThingFactory->newObject( thing, obj->getTeam() );
@@ -3761,7 +3761,7 @@ void ScriptActions::doTeamSetBoobytrapped( const AsciiString& thingTemplateName,
 	{
 		Object *obj = iter.cur();
 
-		const ThingTemplate *thing = TheThingFactory->findTemplate( thingTemplateName, obj->getTemplate()->getFusionSourceId() );
+		const ThingTemplate *thing = TheThingFactory->findTemplate(thingTemplateName, obj->getControllingPlayer() ? obj->getControllingPlayer()->getFusionSourceId() : (obj->getTemplate() ? obj->getTemplate()->getFusionSourceId() : AsciiString::TheEmptyString));
 		if( thing )
 		{
 			Object *boobytrap = TheThingFactory->newObject( thing, obj->getTeam() );
@@ -5245,7 +5245,7 @@ void ScriptActions::doMoveUnitTowardsNearest( const AsciiString& unitName, const
 
 	Object *bestObj = nullptr;
 
-	const ThingTemplate *templ = TheThingFactory->findTemplate( objectType, obj->getTemplate()->getFusionSourceId(), FALSE );
+	const ThingTemplate *templ = TheThingFactory->findTemplate(objectType, obj->getControllingPlayer() ? obj->getControllingPlayer()->getFusionSourceId() : (obj->getTemplate() ? obj->getTemplate()->getFusionSourceId() : AsciiString::TheEmptyString), FALSE);
 	if( templ )
 	{
 		PartitionFilterThing thingsToAccept(templ, true);
@@ -5262,7 +5262,7 @@ void ScriptActions::doMoveUnitTowardsNearest( const AsciiString& unitName, const
 	}
 	else
 	{
-		ObjectTypes *objectTypes = TheScriptEngine->getObjectTypes( objectType );
+		ObjectTypes *objectTypes = TheScriptEngine->getObjectTypes(objectType, obj->getControllingPlayer() ? obj->getControllingPlayer()->getFusionSourceId() : (obj->getTemplate() ? obj->getTemplate()->getFusionSourceId() : AsciiString::TheEmptyString));
 		if( objectTypes )
 		{
 			PartitionFilterPolygonTrigger acceptWithin( trig );
@@ -5275,7 +5275,7 @@ void ScriptActions::doMoveUnitTowardsNearest( const AsciiString& unitName, const
 			for( size_t typeIndex = 0; typeIndex < objectTypes->getListSize(); typeIndex++ )
 			{
 				AsciiString thisTypeName = objectTypes->getNthInList( typeIndex );
-				const ThingTemplate *thisType = TheThingFactory->findTemplate( thisTypeName, obj->getTemplate()->getFusionSourceId() );
+				const ThingTemplate *thisType = TheThingFactory->findTemplate(thisTypeName, obj->getControllingPlayer() ? obj->getControllingPlayer()->getFusionSourceId() : (obj->getTemplate() ? obj->getTemplate()->getFusionSourceId() : AsciiString::TheEmptyString));
 				if( thisType )
 				{
 					PartitionFilterThing f2( thisType, true );
@@ -5356,7 +5356,7 @@ void ScriptActions::doMoveTeamTowardsNearest( const AsciiString& teamName, const
 	else
 	{
 		//Find the closest object within the object template list.
-		ObjectTypes *objectTypes = TheScriptEngine->getObjectTypes( objectType );
+		ObjectTypes *objectTypes = TheScriptEngine->getObjectTypes(objectType, obj->getControllingPlayer() ? obj->getControllingPlayer()->getFusionSourceId() : (obj->getTemplate() ? obj->getTemplate()->getFusionSourceId() : AsciiString::TheEmptyString));
 		if( objectTypes )
 		{
 			Real closestDist;
@@ -5875,7 +5875,7 @@ void ScriptActions::doTeamUseCommandButtonOnNearestObjectType( const AsciiString
 	}
 	else
 	{
-		ObjectTypes *objectTypes = TheScriptEngine->getObjectTypes( objectType );
+		ObjectTypes *objectTypes = TheScriptEngine->getObjectTypes(objectType, obj->getControllingPlayer() ? obj->getControllingPlayer()->getFusionSourceId() : (obj->getTemplate() ? obj->getTemplate()->getFusionSourceId() : AsciiString::TheEmptyString));
 		if( objectTypes )
 		{
 			PartitionFilterPlayerAffiliation f1(team->getControllingPlayer(), ALLOW_ENEMIES | ALLOW_NEUTRAL, true);
