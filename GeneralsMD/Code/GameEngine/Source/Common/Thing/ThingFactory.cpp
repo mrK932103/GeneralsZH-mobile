@@ -489,7 +489,7 @@ AsciiString TheThingTemplateBeingParsedName;
 
 		if (baseTemplate)
 		{
-			thingTemplate->copyFrom(baseTemplate->getFinalOverride());
+			thingTemplate->copyFrom(static_cast<const ThingTemplate*>(baseTemplate->getFinalOverride()));
 			thingTemplate->resetOverrideState();
 			thingTemplate->setCopiedFromDefault();
 		}
