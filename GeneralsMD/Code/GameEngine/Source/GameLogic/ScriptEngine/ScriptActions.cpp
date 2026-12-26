@@ -4470,7 +4470,7 @@ void ScriptActions::doTeamUseCommandButtonAbility( const AsciiString& team, cons
 		return;
 	}
 
-	const CommandButton *commandButton = TheControlBar->findCommandButton( ability );
+	const CommandButton *commandButton = TheControlBar->findCommandButton( ability, theTeam->getControllingPlayer() ? theTeam->getControllingPlayer()->getFusionSourceId() : AsciiString::TheEmptyString );
 	if( !commandButton )
 	{
 		return;
@@ -4508,7 +4508,7 @@ void ScriptActions::doTeamUseCommandButtonAbilityOnNamed( const AsciiString& tea
 		return;
 	}
 
-	const CommandButton *commandButton = TheControlBar->findCommandButton( ability );
+	const CommandButton *commandButton = TheControlBar->findCommandButton( ability, theTeam->getControllingPlayer() ? theTeam->getControllingPlayer()->getFusionSourceId() : AsciiString::TheEmptyString );
 	if( !commandButton )
 	{
 		return;
@@ -4546,7 +4546,7 @@ void ScriptActions::doTeamUseCommandButtonAbilityAtWaypoint( const AsciiString& 
 		return;
 	}
 
-	const CommandButton *commandButton = TheControlBar->findCommandButton( ability );
+	const CommandButton *commandButton = TheControlBar->findCommandButton( ability, theTeam->getControllingPlayer() ? theTeam->getControllingPlayer()->getFusionSourceId() : AsciiString::TheEmptyString );
 	if( !commandButton )
 	{
 		return;
