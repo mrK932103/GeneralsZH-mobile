@@ -331,3 +331,19 @@ Commit:
 - `3abb18dc2c29c48a40a6dde8e2954e413c3e5fc1` — require exact source when restoring serialized Fusion weapons.
 
 Verification: compared both engine `Weapon::xfer` implementations and confirmed matching version-4 source-aware lookup behavior. No build or save/load runtime test has been run.
+
+
+### FXList and ParticleSystem nested-reference audit
+
+Reviewed the shared Core implementation used by both Generals and GeneralsMD:
+
+- `FXListStore::parseFXListDefinition` stores Fusion definitions under a source-qualified key and tags each `FXList` with its owning source before parsing its nuggets.
+- `FXList::addFXNugget` propagates that owner source to every nugget, including nested `FXListAtBonePos` and particle-system nuggets.
+- `INI::parseFXList` resolves nested FXList references using the active INI source ID. `findFXList(name, sourceId)` checks that exact source first and only then the untagged base-game store; it never searches sibling mod namespaces.
+- Particle-system nuggets resolve `Name` with the owning FXList source. `ParticleSystemManager::findTemplate(name, sourceId, allowBaseFallback)` performs exact source lookup and optional base-only fallback.
+- ParticleSystem definitions are stored in separate source-qualified maps. Slave systems use strict same-source lookup (`allowBaseFallback = FALSE`); per-particle attached systems allow intentional base-game fallback but not sibling-mod fallback. Particle-system save/load also records the source ID and restores with strict source lookup.
+- `INIParticleSys.cpp` is identical in behavior across Generals and GeneralsMD: it finds/overrides only within the active source and creates a separate template when a same-named definition exists only in another mod.
+
+No code change was required in this pass: the traced nested FXList/ParticleSystem path already preserves source ownership end-to-end. Remaining risk is broader call-site coverage outside these traced paths and runtime validation with two mods that deliberately reuse FXList/ParticleSystem names.
+
+Verification: source-level inspection of `Core/GameEngine/Source/GameClient/FXList.cpp`, `Core/GameEngine/Source/Common/INI/INI.cpp`, `Core/GameEngine/Source/GameClient/System/ParticleSys.cpp`, and both Generals/GeneralsMD `INIParticleSys.cpp` files. No native or Android build/gameplay test has been completed.
