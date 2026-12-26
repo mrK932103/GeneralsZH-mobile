@@ -600,3 +600,10 @@ Changed in both engine variants: `AI.h`, `AI.cpp`, `AIPlayer.cpp`, and `AISkirmi
 Added a safety guard for the optional `FS=` extension: a negative remaining player-name budget is clamped to zero to prevent the legacy trimming loop from running forever, and an options string that still exceeds the LAN packet limit is rejected with an empty result rather than passed to the fixed-size network buffer. This is a fail-closed safeguard, not a packet round-trip test.
 
 Changed: `Core/GameEngine/Source/GameNetwork/GameInfo.cpp`. Stress testing and LAN/GameSpy interoperability remain unverified.
+
+
+### Desktop ControlBar override parity restored (2026-12-26)
+
+The desktop Generals engine now matches the Android GeneralsMD source-aware Add/RemoveCommandBarButton path. It has source-qualified ControlBar override keys and APIs, retains legacy base-game override/save-key behavior, restores saved CommandButtons through their source namespace, and resolves script actions using the current script player's source. The previously noted desktop parity blocker is closed at source level.
+
+Changed: Generals `GameLogic.h`, `GameLogic.cpp`, and `ScriptActions.cpp`. Compile, save/load and in-game UI validation remain outstanding.
