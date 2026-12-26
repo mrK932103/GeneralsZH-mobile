@@ -287,6 +287,59 @@ void PlayerTemplateStore::update()
 }
 
 
+//-----------------------------------------------------------------------------
+// Legacy Skirmish enumeration deliberately hides source-tagged Fusion templates.
+Int PlayerTemplateStore::getPlayerTemplateCount() const
+{
+	Int count = 0;
+	for (PlayerTemplateVector::const_iterator it = m_playerTemplates.begin(); it != m_playerTemplates.end(); ++it)
+		if ((*it).getFusionSourceId().isEmpty())
+			++count;
+	return count;
+}
+
+//-----------------------------------------------------------------------------
+Int PlayerTemplateStore::getFusionPlayerTemplateCount() const
+{
+	Int count = 0;
+	for (PlayerTemplateVector::const_iterator it = m_playerTemplates.begin(); it != m_playerTemplates.end(); ++it)
+		if ((*it).getFusionSourceId().isNotEmpty())
+			++count;
+	return count;
+}
+
+//-----------------------------------------------------------------------------
+const PlayerTemplate* PlayerTemplateStore::getNthFusionPlayerTemplate(Int i) const
+{
+	if (i < 0)
+		return nullptr;
+	for (PlayerTemplateVector::const_iterator it = m_playerTemplates.begin(); it != m_playerTemplates.end(); ++it)
+	{
+		if ((*it).getFusionSourceId().isNotEmpty() && i-- == 0)
+			return &(*it);
+	}
+	return nullptr;
+}
+
+//-----------------------------------------------------------------------------
+// Combined selector order is stable: legacy factions first, then Fusion factions.
+Int PlayerTemplateStore::getSelectablePlayerTemplateCount() const
+{
+	return getPlayerTemplateCount() + getFusionPlayerTemplateCount();
+}
+
+//-----------------------------------------------------------------------------
+const PlayerTemplate* PlayerTemplateStore::getNthSelectablePlayerTemplate(Int i) const
+{
+	if (i < 0)
+		return nullptr;
+	const Int legacyCount = getPlayerTemplateCount();
+	if (i < legacyCount)
+		return getNthPlayerTemplate(i);
+	return getNthFusionPlayerTemplate(i - legacyCount);
+}
+
+//-----------------------------------------------------------------------------
 Int PlayerTemplateStore::getTemplateNumByName(AsciiString name) const
 {
 	for (Int num = 0; num < m_playerTemplates.size(); num++)
@@ -383,9 +436,13 @@ const PlayerTemplate* PlayerTemplateStore::findPlayerTemplate(NameKeyType nameke
 //-----------------------------------------------------------------------------
 const PlayerTemplate* PlayerTemplateStore::getNthPlayerTemplate(Int i) const
 {
-	if (i >= 0 && i < m_playerTemplates.size())
-		return &m_playerTemplates[i];
-
+	if (i < 0)
+		return nullptr;
+	for (PlayerTemplateVector::const_iterator it = m_playerTemplates.begin(); it != m_playerTemplates.end(); ++it)
+	{
+		if ((*it).getFusionSourceId().isEmpty() && i-- == 0)
+			return &(*it);
+	}
 	return nullptr;
 }
 
