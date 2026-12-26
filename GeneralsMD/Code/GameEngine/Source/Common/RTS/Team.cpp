@@ -1204,7 +1204,9 @@ void TeamPrototype::crc( Xfer *xfer )
 // ------------------------------------------------------------------------
 /** Xfer method
 	* Version Info:
-	* 1: Initial version */
+	* 1: Initial version
+	* 2: Preserve attack-priority set name
+	* 3: Preserve attack-priority source ID */
 // ------------------------------------------------------------------------
 void TeamPrototype::xfer( Xfer *xfer )
 {
@@ -1221,8 +1223,10 @@ void TeamPrototype::xfer( Xfer *xfer )
 	xfer->xferInt( &owningPlayerIndex );
 	m_owningPlayer = ThePlayerList->getNthPlayer( owningPlayerIndex );
 
-	if (version>=2) {
+	if (version >= 2) {
 		xfer->xferAsciiString(&m_attackPriorityName);
+	} else {
+		m_attackPriorityName.clear();
 	}
 	if (version >= 3) {
 		xfer->xferAsciiString(&m_attackPrioritySourceId);
