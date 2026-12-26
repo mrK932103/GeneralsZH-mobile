@@ -4074,7 +4074,7 @@ void Player::xfer( Xfer *xfer )
 {
 
 	// version
-	const XferVersion currentVersion = 8;
+	const XferVersion currentVersion = 9;
 	XferVersion version = currentVersion;
 	xfer->xferVersion( &version, currentVersion );
 
@@ -4111,6 +4111,9 @@ void Player::xfer( Xfer *xfer )
 			// write upgrade name
 			upgradeName = upgrade->getTemplate()->getUpgradeName();
 			xfer->xferAsciiString( &upgradeName );
+			AsciiString upgradeSourceId = upgrade->getTemplate()->getFusionSourceId();
+			if (version >= 9)
+				xfer->xferAsciiString( &upgradeSourceId );
 
 			// xfer upgrade data
 			xfer->xferSnapshot( upgrade );
@@ -4125,11 +4128,16 @@ void Player::xfer( Xfer *xfer )
 		for( UnsignedShort i = 0; i < upgradeCount; ++i )
 		{
 
-			// read name
+			// read name and, in current snapshots, the owning Fusion source
 			xfer->xferAsciiString( &upgradeName );
+			AsciiString upgradeSourceId;
+			if (version >= 9)
+				xfer->xferAsciiString( &upgradeSourceId );
 
-			// find template for this upgrade
-			upgradeTemplate = TheUpgradeCenter->findUpgrade( upgradeName );
+			// find template for this upgrade in its original source namespace
+			upgradeTemplate = upgradeSourceId.isNotEmpty()
+				? TheUpgradeCenter->findUpgrade(upgradeName, upgradeSourceId)
+				: TheUpgradeCenter->findUpgrade(upgradeName);
 
 			// sanity
 			if( upgradeTemplate == nullptr )
