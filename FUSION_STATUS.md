@@ -651,3 +651,8 @@ Mutable script object-type lists now have source IDs, v2 snapshot persistence, s
 ### Source-qualified named attack-priority sets
 
 Named attack-priority sets now have source IDs, source-aware lookup, copy-on-write inheritance from base sets and source-aware ThingTemplate entries. Team prototypes persist the set source; AIUpdate restores it from the owning unit's source. AttackPriorityInfo and TeamPrototype snapshot versions were advanced with legacy-version read support. Build, save/load and mixed-mod AI tests remain pending.
+
+
+### LAN faction selector parity
+
+LAN player-template combo boxes now opt into the same combined base-plus-Fusion faction list as Skirmish in both Generals and GeneralsMD. Selecting a combined index uses `GameSlot::setPlayerTemplate`, which records the selected template's source ID; the existing `FS=` packet extension then transmits it. Runtime lobby and network tests remain pending.
