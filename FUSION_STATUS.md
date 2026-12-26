@@ -686,3 +686,8 @@ Script target selection and relevant booby-trap actions now resolve target defin
 ### Runtime upgrade and script target source follow-up
 
 Desktop runtime upgrade grants now resolve source-aware UpgradeTemplates. Script context and nearest-target actions use the controlling faction source, including for base-game fallback units. GeneralsMD ObjectTypes target lists are source-qualified. Build and runtime verification remain pending.
+
+
+### Runtime upgrade source selection
+
+GrantUpgradeCreate, UpgradeDie, ObjectGrantUpgrade properties and the script `UnitReceiveUpgrade` action now prefer the owning player's non-empty Fusion source, falling back to the unit/producer template source. UpgradeCenter then resolves exact source followed by base only. This lets base-game units owned by a mod faction receive that faction's upgrade definition without selecting a sibling mod's upgrade. Build and runtime tests remain pending.
