@@ -387,3 +387,18 @@ A deeper trace of the Android OpenAL backend refined the earlier open issue:
 Files changed: `Core/GameEngine/Include/Common/GameAudio.h`, `Core/GameEngine/Source/Common/Audio/GameAudio.cpp`, `Core/GameEngineDevice/Include/OpenALAudioDevice/OpenALAudioManager.h`, `Core/GameEngineDevice/Source/OpenALAudioDevice/OpenALAudioManager.cpp`.
 
 Verification: re-fetched all four changed files and confirmed the new overload, call path, and OpenAL event-backed cache use. Native/Android compilation and runtime tests (including two mods with same relative audio path and duration queries) are still required; no build success is claimed.
+
+
+### Locomotor definitions — cross-source override leak fixed in both engines
+
+The next dependency audit found a real isolation bug in `LocomotorStore::parseLocomotorTemplateDefinition`:
+
+- Runtime lookup for a unit's locomotor was already correct: `AIUpdateModuleData::parseLocomotorSet` asks for the unit INI's source and `findLocomotorTemplate(name, sourceId)` checks that source before allowing the base-game template as a fallback.
+- Definition parsing was not correct. The same lookup function also fell back to the base template while parsing a mod-owned `LocomotorTemplate`. If the mod used a name that existed in the base game, `newOverride()` attached the mod's definition to the base template's global override chain. That could alter base units and other selected mods.
+- Fixed in both Generals and GeneralsMD: parsing a source-owned definition now searches only that source's existing locomotor roots. If none exists, it creates an independent source-owned template. When a same-named base locomotor exists, the new source-owned template is seeded from the final base values, then its copied `Overridable` chain state is detached before applying the mod's fields. Same-source later overrides remain attached only to their own source root.
+- Added `Overridable::resetOverrideState()` in both engine trees to safely detach a copied template from its original override chain without changing or deleting the original chain.
+- Base-game (empty source ID) parsing retains the legacy override behavior. Runtime lookup still intentionally permits base-game locomotors as fallbacks, but never returns a sibling mod's locomotor.
+
+Files changed: `Generals/Code/GameEngine/Include/Common/Overridable.h`, `GeneralsMD/Code/GameEngine/Include/Common/Overridable.h`, and both `GameLogic/Object/Locomotor.cpp` files.
+
+Verification: source-level review of the parser, source-qualified runtime lookup, `AIUpdateModuleData::parseLocomotorSet`, and LocomotorSet snapshot serialization in both engines. No build or in-game mixed-mod test has yet confirmed this change.
