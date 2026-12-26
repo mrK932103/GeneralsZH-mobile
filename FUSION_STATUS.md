@@ -631,3 +631,8 @@ Changed: desktop `W3DAssetManager.cpp`. Build and rendering tests remain outstan
 ### LAN source extension input validation
 
 The receiver now rejects duplicate `FS=` entries for the same slot and source tokens that decode to an empty ID. The sender's existing packet-length reservation and overflow refusal were reviewed and retained. Runtime network compatibility still needs testing.
+
+
+### Source-specific global AI settings
+
+Both desktop Generals and GeneralsMD now maintain per-Fusion-source `TAiData` snapshots. Each mod inherits its own previous AI definitions or base-game defaults, never another selected mod's last-loaded scalar tuning. Player AI, unit AI, guards, targeting/vision and group formation use the owning faction/unit source. SideInfo and SkirmishBuildList lookup now selects the corresponding source snapshot. Source identity participates in AI CRC. Source inspection is complete for the audited call sites; build, replay/CRC and mixed-mod runtime validation remain pending.
