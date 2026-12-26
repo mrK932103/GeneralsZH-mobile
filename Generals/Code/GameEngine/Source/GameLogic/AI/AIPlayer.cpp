@@ -146,7 +146,7 @@ void AIPlayer::onStructureProduced( Object *factory, Object *bldg )
 	// Look in build list & see if this is spawned from a hole.
 	for( info = m_player->getBuildList(); info; info = info->getNext() )
 	{
-		const ThingTemplate *bldgPlan = TheThingFactory->findTemplate( info->getTemplateName() );
+		const ThingTemplate *bldgPlan = TheThingFactory->findTemplate( info->getTemplateName(), m_player->getFusionSourceId() );
 		if (!bldgPlan) {
 			continue;
 		}
@@ -1349,7 +1349,7 @@ Bool AIPlayer::isPossibleToBuildTeam( TeamPrototype *proto, Bool requireIdleFact
 	for( int i=0; i<proto->getTemplateInfo()->m_numUnitsInfo; i++ )
 	{
 		const TCreateUnitsInfo *unitInfo = &proto->getTemplateInfo()->m_unitsInfo[0];
-		const ThingTemplate *thing = TheThingFactory->findTemplate( unitInfo[i].unitThingName );
+		const ThingTemplate *thing = TheThingFactory->findTemplate( unitInfo[i].unitThingName, m_player->getFusionSourceId() );
 		if (thing) {
 			Int thingCost = thing->calcCostToBuild(m_player);
 			if (nullptr == findFactory(thing, true)) {
@@ -1458,7 +1458,7 @@ Bool AIPlayer::selectTeamToReinforce( Int minPriority )
 				for( int i=0; i<team->getPrototype()->getTemplateInfo()->m_numUnitsInfo; i++ )
 				{
 					if (unitInfo[i].maxUnits < 1) continue;
-					const ThingTemplate *thing = TheThingFactory->findTemplate( unitInfo[i].unitThingName );
+					const ThingTemplate *thing = TheThingFactory->findTemplate( unitInfo[i].unitThingName, m_player->getFusionSourceId() );
 					if (thing==nullptr) continue;
 					Int count=0;
 					team->countObjectsByThingTemplate(1, &thing, false, &count);
@@ -1698,7 +1698,7 @@ void AIPlayer::buildUpgrade(const AsciiString &upgrade)
 			if( factory->getStatusBits().test( OBJECT_STATUS_SOLD ) )
 				continue;
 			Bool canUpgradeHere = false;
-			const CommandSet *commandSet = TheControlBar->findCommandSet( factory->getCommandSetString() );
+			const CommandSet *commandSet = TheControlBar->findCommandSet( factory->getCommandSetString(), factory->getTemplate()->getFusionSourceId() );
 			if( commandSet == nullptr) continue;
 			for( Int j = 0; j < MAX_COMMANDS_PER_SET; j++ )
 			{
@@ -2150,7 +2150,7 @@ void AIPlayer::buildSpecificAITeam( TeamPrototype *teamProto, Bool priorityBuild
 		// Queue up optional units.
 		for( i=0; i<teamProto->getTemplateInfo()->m_numUnitsInfo; i++ )
 		{
-			const ThingTemplate *thing = TheThingFactory->findTemplate( unitInfo[i].unitThingName );
+			const ThingTemplate *thing = TheThingFactory->findTemplate( unitInfo[i].unitThingName, m_player->getFusionSourceId() );
 			if (thing)
 			{
 				int count = unitInfo[i].maxUnits-unitInfo[i].minUnits;
@@ -2168,7 +2168,7 @@ void AIPlayer::buildSpecificAITeam( TeamPrototype *teamProto, Bool priorityBuild
 		// Queue up required units.
 		for( i=0; i<teamProto->getTemplateInfo()->m_numUnitsInfo; i++ )
 		{
-			const ThingTemplate *thing = TheThingFactory->findTemplate( unitInfo[i].unitThingName );
+			const ThingTemplate *thing = TheThingFactory->findTemplate( unitInfo[i].unitThingName, m_player->getFusionSourceId() );
 			if (thing)
 			{
 				int count = unitInfo[i].minUnits;
@@ -2263,7 +2263,7 @@ void AIPlayer::recruitSpecificAITeam(TeamPrototype *teamProto, Real recruitRadiu
 		// Recruit.
 		for( i=0; i<teamProto->getTemplateInfo()->m_numUnitsInfo; i++ )
 		{
-			const ThingTemplate *thing = TheThingFactory->findTemplate( unitInfo[i].unitThingName );
+			const ThingTemplate *thing = TheThingFactory->findTemplate( unitInfo[i].unitThingName, m_player->getFusionSourceId() );
 			if (thing)
 			{
 				int count = unitInfo[i].maxUnits;
