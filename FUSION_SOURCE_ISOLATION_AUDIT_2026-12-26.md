@@ -514,3 +514,22 @@ This allows source-aware script actions (including the current-script-player Add
 Files changed: `Generals/Code/GameEngine/Source/GameLogic/ScriptEngine/ScriptEngine.cpp` and `GeneralsMD/Code/GameEngine/Source/GameLogic/ScriptEngine/ScriptEngine.cpp`.
 
 Verification: source-level call-chain inspection only. No script execution test, native build, Android build, or mixed-mod match has been run. Truly global map scripts with no player/team/object context still need an explicit source identity from the map/script loader.
+
+
+### Faction-specific AI data and Skirmish build-list isolation (2026-12-26)
+
+A deeper AI audit found that the runtime caller fixes were not sufficient: the AI data registry itself deduplicated `SideInfo` and `SkirmishBuildList` by `Side` string alone. If two selected mods used the same Side label, the later mod could replace the earlier mod's build list and AI tuning values before runtime lookup even began.
+
+Fixed in both Generals and GeneralsMD:
+
+- `AISideInfo` now stores the defining INI Fusion source ID. Parsing matches/reuses a side record only when both Side and source ID match.
+- `AISideBuildList` now stores the defining source ID. `TAiData::addFactionBuildList` replaces only an existing record with the same Side and same source, so same-named factions from different mods coexist.
+- `parseSideInfo` and `parseSkirmishBuildList` stamp `INI::getSourceId()` on each parsed record.
+- `AI::newOverride()` preserves source IDs when cloning side records and faction build lists into override layers.
+- AIPlayer and AISkirmishPlayer now choose SideInfo/build lists by both the player's Side and PlayerTemplate Fusion source ID.
+
+Files changed in both engine trees: `Include/GameLogic/AI.h`, `Source/GameLogic/AI/AI.cpp`, `Source/GameLogic/AI/AIPlayer.cpp`, and `Source/GameLogic/AI/AISkirmishPlayer.cpp`.
+
+Scope note: faction-specific SideInfo and SkirmishBuildList records are now source-isolated. Other scalar/global `TAiData` tuning values (for example global build cadence and group behavior) still live in the shared AI data override chain; combinations where two mods require incompatible global AI tuning need explicit preflight conflict reporting or a future per-source global AI-data policy. Do not claim all AI configuration is isolated yet.
+
+Verification: source inspection only. No native compile, Android build, JUnit run, AI Skirmish test, or mixed-mod match has been run.
