@@ -577,3 +577,12 @@ Fixed both engine variants so object scripts inherit the controlling player's Fu
 Changed: both Generals and GeneralsMD `ScriptEngine.cpp`.
 
 Source inspection only; no script runtime test, native/Android build, or mixed-mod match has been run. Global map scripts with no owning player/team/object still need a source ID supplied by the map/script loading path.
+
+
+### Faction-specific AI data isolation (2026-12-26)
+
+Fixed a deeper AI collision: faction `SideInfo` and `SkirmishBuildList` registries were keyed only by Side text. They now also store the defining Fusion source ID, parsing/override cloning preserves that ID, and AIPlayer/AISkirmishPlayer select the record by both Side and the player's source. Same-named Side labels in two mods can now keep separate AI build lists and faction-specific gatherer/skill/base-defense settings.
+
+Changed in both Generals and GeneralsMD: `AI.h`, `AI.cpp`, `AIPlayer.cpp`, and `AISkirmishPlayer.cpp`.
+
+Global scalar AI tuning in `TAiData` remains shared across selected mods; incompatible global tuning still needs conflict reporting or a future per-source policy. Source inspection only; no native/Android build or AI runtime test has been completed.
