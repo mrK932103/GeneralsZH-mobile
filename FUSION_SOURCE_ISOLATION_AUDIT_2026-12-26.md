@@ -577,3 +577,16 @@ A final declaration/definition parity check found that `getCurrentFusionSourceId
 Changed: `GeneralsMD/Code/GameEngine/Source/GameLogic/ScriptEngine/ScriptEngine.cpp`.
 
 Verification: declaration/definition source inspection only. CI is queued/pending; no successful link or Android build has yet been observed.
+
+
+### Scaled/recolored W3D asset creation now preserves the prototype source (2026-12-26)
+
+The W3D audit found that the ordinary `Create_Render_Obj` path already wrapped `proto->Create()` in `FileFactoryClass::ScopedSource`, but the scaled/HSV-recolored overload did not. That overload can clone a prototype whose nested materials request textures, and those lookups use the current FileFactory source. Without a scope, a mod-owned model could resolve its nested texture/material/animation dependencies against the caller's unrelated source or base namespace.
+
+Added `ScopedSource sourceScope(proto->Get_Source_Id())` immediately before prototype creation in the scaled/recolored `W3DAssetManager::Create_Render_Obj(name, scale, hsv_shift)` implementation for both Generals and GeneralsMD. The scope remains active through unique mesh/material creation and registration of the derived W3D prototype, so `Add_Prototype` tags the generated prototype with the correct source as well.
+
+The shared W3D library already uses source-qualified prototype keys, source-aware texture cache keys, source-aware HAnim keys, source-aware HTree keys, and exact-source-then-base fallback for those resources when a source context is active. The missing source scope was the concrete gap corrected in this pass.
+
+Files changed: `Generals/Code/GameEngineDevice/Source/W3DDevice/GameClient/W3DAssetManager.cpp` and `GeneralsMD/Code/GameEngineDevice/Source/W3DDevice/GameClient/W3DAssetManager.cpp`.
+
+Verification: source inspection only. No visual asset test, native build, Android build, or mixed-mod runtime test has been completed.
