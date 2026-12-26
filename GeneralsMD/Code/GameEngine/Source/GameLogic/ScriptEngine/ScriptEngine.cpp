@@ -6053,10 +6053,8 @@ void ScriptEngine::runScript(const AsciiString& scriptName, Team *pThisTeam)
 	LatchRestore<Team *> latch(m_callingTeam, pThisTeam);
 
 	m_conditionTeam = nullptr;
-	m_currentPlayer = nullptr;
-	if (m_callingTeam) {
-		m_currentPlayer = m_callingTeam->getControllingPlayer();
-	}
+	// A nested subroutine without an explicit team inherits its caller's player.
+	m_currentPlayer = m_callingTeam ? m_callingTeam->getControllingPlayer() : savPlayer;
 	Script  *pScript = nullptr;
 	ScriptGroup *pGroup = findGroup(scriptName);
 	if (pGroup) {
@@ -6103,7 +6101,10 @@ void ScriptEngine::runObjectScript(const AsciiString& scriptName, Object *pThisO
 		return; // no script
 	}
 	Object *pSavCallingObject = m_callingObject;
+	Player *pSavPlayer = m_currentPlayer;
 	m_callingObject = pThisObject;
+	// Object scripts inherit the source identity of the object that owns them.
+	m_currentPlayer = pThisObject ? pThisObject->getControllingPlayer() : pSavPlayer;
 	Script  *pScript = nullptr;
 	ScriptGroup *pGroup = findGroup(scriptName);
 	if (pGroup) {
@@ -6133,6 +6134,7 @@ void ScriptEngine::runObjectScript(const AsciiString& scriptName, Object *pThisO
 		}
 	}
 	m_callingObject = pSavCallingObject;
+	m_currentPlayer = pSavPlayer;
 }
 
 
@@ -7155,10 +7157,8 @@ void ScriptEngine::friend_executeAction( ScriptAction *pActionHead, Team *pThisT
 	Team *pSavCallingTeam = m_callingTeam;
 	Player *pSavPlayer = m_currentPlayer;
 	m_callingTeam = pThisTeam;
-	m_currentPlayer = nullptr;
-	if (pThisTeam) {
-		m_currentPlayer = pThisTeam->getControllingPlayer();
-	}
+	// Preserve an enclosing object's source when an action is executed without a team.
+	m_currentPlayer = pThisTeam ? pThisTeam->getControllingPlayer() : pSavPlayer;
 	executeActions(pActionHead);
 	m_callingTeam = pSavCallingTeam;
 	m_currentPlayer = pSavPlayer;
