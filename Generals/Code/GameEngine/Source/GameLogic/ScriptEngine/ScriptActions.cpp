@@ -3909,7 +3909,9 @@ void ScriptActions::doEnableCountdownTimerDisplay()
 void ScriptActions::doNamedStopSpecialPowerCountdown(const AsciiString& unit, const AsciiString& specialPower, Bool stop)
 {
 	Object *theObj = TheScriptEngine->getUnitNamed( unit );
-	const SpecialPowerTemplate *power = TheSpecialPowerStore->findSpecialPowerTemplate(specialPower, theObj ? theObj->getTemplate()->getFusionSourceId() : AsciiString::TheEmptyString);
+	const SpecialPowerTemplate *power = TheSpecialPowerStore->findSpecialPowerTemplate(specialPower, theObj && theObj->getControllingPlayer() && theObj->getControllingPlayer()->getFusionSourceId().isNotEmpty()
+		? theObj->getControllingPlayer()->getFusionSourceId()
+		: (theObj ? theObj->getTemplate()->getFusionSourceId() : AsciiString::TheEmptyString));
 	if (theObj && power)
 	{
 		SpecialPowerModuleInterface *mod = theObj->getSpecialPowerModule(power);
@@ -3926,7 +3928,9 @@ void ScriptActions::doNamedStopSpecialPowerCountdown(const AsciiString& unit, co
 void ScriptActions::doNamedSetSpecialPowerCountdown( const AsciiString& unit, const AsciiString& specialPower, Int seconds )
 {
 	Object *theObj = TheScriptEngine->getUnitNamed( unit );
-	const SpecialPowerTemplate *power = TheSpecialPowerStore->findSpecialPowerTemplate(specialPower, theObj ? theObj->getTemplate()->getFusionSourceId() : AsciiString::TheEmptyString);
+	const SpecialPowerTemplate *power = TheSpecialPowerStore->findSpecialPowerTemplate(specialPower, theObj && theObj->getControllingPlayer() && theObj->getControllingPlayer()->getFusionSourceId().isNotEmpty()
+		? theObj->getControllingPlayer()->getFusionSourceId()
+		: (theObj ? theObj->getTemplate()->getFusionSourceId() : AsciiString::TheEmptyString));
 	if (theObj && power)
 	{
 		SpecialPowerModuleInterface *mod = theObj->getSpecialPowerModule(power);
@@ -3944,7 +3948,9 @@ void ScriptActions::doNamedSetSpecialPowerCountdown( const AsciiString& unit, co
 void ScriptActions::doNamedAddSpecialPowerCountdown( const AsciiString& unit, const AsciiString& specialPower, Int seconds )
 {
 	Object *theObj = TheScriptEngine->getUnitNamed( unit );
-	const SpecialPowerTemplate *power = TheSpecialPowerStore->findSpecialPowerTemplate(specialPower, theObj ? theObj->getTemplate()->getFusionSourceId() : AsciiString::TheEmptyString);
+	const SpecialPowerTemplate *power = TheSpecialPowerStore->findSpecialPowerTemplate(specialPower, theObj && theObj->getControllingPlayer() && theObj->getControllingPlayer()->getFusionSourceId().isNotEmpty()
+		? theObj->getControllingPlayer()->getFusionSourceId()
+		: (theObj ? theObj->getTemplate()->getFusionSourceId() : AsciiString::TheEmptyString));
 	if (theObj && power)
 	{
 		SpecialPowerModuleInterface *mod = theObj->getSpecialPowerModule(power);
@@ -4006,7 +4012,9 @@ void ScriptActions::doNamedFireSpecialPowerAtNamed( const AsciiString& unit, con
 {
 	Object *theObj = TheScriptEngine->getUnitNamed( unit );
 	Object *theTarget = TheScriptEngine->getUnitNamed( target );
-	const SpecialPowerTemplate *power = TheSpecialPowerStore->findSpecialPowerTemplate(specialPower, theObj ? theObj->getTemplate()->getFusionSourceId() : AsciiString::TheEmptyString);
+	const SpecialPowerTemplate *power = TheSpecialPowerStore->findSpecialPowerTemplate(specialPower, theObj && theObj->getControllingPlayer() && theObj->getControllingPlayer()->getFusionSourceId().isNotEmpty()
+		? theObj->getControllingPlayer()->getFusionSourceId()
+		: (theObj ? theObj->getTemplate()->getFusionSourceId() : AsciiString::TheEmptyString));
 	if (theObj && power && theTarget)
 	{
 		SpecialPowerModuleInterface *mod = theObj->getSpecialPowerModule(power);
