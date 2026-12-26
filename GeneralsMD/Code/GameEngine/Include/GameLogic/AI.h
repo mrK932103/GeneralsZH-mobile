@@ -290,6 +290,7 @@ public:
 	static void parseAiDataDefinition( INI* ini );
 	const TAiData *getAiData() {return m_aiData;}
 	const TAiData *getAiData(const AsciiString& sourceId) const;
+	const TAiData *getAiDataForObject(const Object *object) const;
 	const AISideInfo *findSideInfo(const AsciiString& side, const AsciiString& sourceId) const;
 	const AISideBuildList *findFactionBuildList(const AsciiString& side, const AsciiString& sourceId) const;
 
