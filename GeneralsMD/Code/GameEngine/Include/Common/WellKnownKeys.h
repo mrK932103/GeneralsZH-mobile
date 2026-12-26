@@ -832,7 +832,7 @@ DEFINE_KEY(playerFaction)
 	Type: ascii
 	Usage: optional Fusion source identity for the selected player faction; absent on legacy maps.
 */
-DEFINE_KEY(playerFactionSource)
+DEFINE_KEY(playerFusionSource)
 
 /**
 	Which: Player Properties
