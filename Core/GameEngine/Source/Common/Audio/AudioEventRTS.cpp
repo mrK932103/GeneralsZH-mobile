@@ -307,8 +307,9 @@ AudioEventRTS::~AudioEventRTS()
 void AudioEventRTS::setEventName( AsciiString name )
 {
 	if ((name != m_eventName) && m_eventInfo != nullptr) {
-		// Clear out the audio event info, cause its not valid for the new event.
+		// Clear both the cached definition and its owning source.
 		m_eventInfo = nullptr;
+		m_audioDefinitionSourceId.clear();
 	}
 
 	m_eventName = name;
@@ -542,6 +543,7 @@ const AudioEventInfo *AudioEventRTS::getAudioEventInfo() const
 			return m_eventInfo;
 		} else {
 			m_eventInfo = nullptr;
+			m_audioDefinitionSourceId.clear();
 		}
 	}
 
