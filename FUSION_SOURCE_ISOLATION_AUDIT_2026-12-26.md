@@ -533,3 +533,14 @@ Files changed in both engine trees: `Include/GameLogic/AI.h`, `Source/GameLogic/
 Scope note: faction-specific SideInfo and SkirmishBuildList records are now source-isolated. Other scalar/global `TAiData` tuning values (for example global build cadence and group behavior) still live in the shared AI data override chain; combinations where two mods require incompatible global AI tuning need explicit preflight conflict reporting or a future per-source global AI-data policy. Do not claim all AI configuration is isolated yet.
 
 Verification: source inspection only. No native compile, Android build, JUnit run, AI Skirmish test, or mixed-mod match has been run.
+
+
+### AI faction-data fallback policy correction (2026-12-26)
+
+The first AI source-isolation pass made SideInfo/SkirmishBuildList lookup exact-source only. That would leave a mod faction without AI data when it intentionally relies on shared base-game SideInfo or a base Skirmish build list. Added centralized `AI::findSideInfo(side, sourceId)` and `AI::findFactionBuildList(side, sourceId)` helpers in both engine trees. They resolve the exact selected source first, then may fall back only to the untagged base-game record; they never search sibling mod sources. AIPlayer and AISkirmishPlayer now use these helpers instead of duplicating registry traversal.
+
+This preserves shared base AI defaults while keeping same-named side data from another selected mod out of the result. It also guarantees a local mod-specific build list wins over a base record regardless of list traversal order.
+
+Files changed: both `Generals` and `GeneralsMD` `AI.h`, `AI.cpp`, `AIPlayer.cpp`, and `AISkirmishPlayer.cpp`.
+
+Verification: source inspection only; no compile or AI gameplay test.
