@@ -374,7 +374,7 @@ void AudioEventRTS::generateFilename()
 }
 
 //-------------------------------------------------------------------------------------------------
-AsciiString AudioEventRTS::getFilename()
+AsciiString AudioEventRTS::getFilename() const
 {
 	return m_filenameToLoad;
 }
