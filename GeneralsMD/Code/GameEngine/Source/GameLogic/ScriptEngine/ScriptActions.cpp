@@ -5123,9 +5123,10 @@ void ScriptActions::doScreenShake( UnsignedInt intensity )
 void ScriptActions::doModifyBuildableStatus( const AsciiString& objectType, Int buildableStatus )
 {
 	Player *scriptPlayer = TheScriptEngine ? TheScriptEngine->getCurrentPlayer() : nullptr;
-	const ThingTemplate *templ = scriptPlayer
-		? TheThingFactory->findTemplate(objectType, scriptPlayer->getFusionSourceId())
-		: TheThingFactory->findTemplate(objectType);
+	const AsciiString scriptSourceId = scriptPlayer
+		? scriptPlayer->getFusionSourceId()
+		: (TheScriptEngine ? TheScriptEngine->getCurrentFusionSourceId() : AsciiString::TheEmptyString);
+	const ThingTemplate *templ = TheThingFactory->findTemplate(objectType, scriptSourceId);
 	if (!templ)
 	{
 		return;
@@ -6391,18 +6392,13 @@ void ScriptActions::doTeamGuardInTunnelNetwork(const AsciiString& teamName)
 //-------------------------------------------------------------------------------------------------
 static AsciiString getCurrentScriptFusionSourceId()
 {
-	Player* player = TheScriptEngine ? TheScriptEngine->getCurrentPlayer() : nullptr;
-	return player && player->getPlayerTemplate()
-		? player->getPlayerTemplate()->getFusionSourceId()
-		: AsciiString::TheEmptyString;
+	return TheScriptEngine ? TheScriptEngine->getCurrentFusionSourceId() : AsciiString::TheEmptyString;
 }
 
 void ScriptActions::doRemoveCommandBarButton(const AsciiString& buttonName, const AsciiString& objectType)
 {
 	const AsciiString scriptSourceId = getCurrentScriptFusionSourceId();
-	const ThingTemplate *templ = scriptSourceId.isNotEmpty()
-		? TheThingFactory->findTemplate(objectType, scriptSourceId)
-		: TheThingFactory->findTemplate(objectType);
+	const ThingTemplate *templ = TheThingFactory->findTemplate(objectType, scriptSourceId);
 	if (!templ) {
 		return;
 	}
