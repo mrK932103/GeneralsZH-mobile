@@ -701,3 +701,8 @@ GeneralsMD team target-list actions now use the team's controlling faction sourc
 ### Team-scoped script target-list source correction
 
 GeneralsMD team nearest-target and team command-button nearest-object actions now resolve ObjectTypes lists using the controlling team's source ID. Unit-level target selection remains tied to the unit owner. Runtime/build validation remains pending.
+
+
+### Legacy TeamPrototype save compatibility
+
+TeamPrototype loading clears both attack-priority name and source metadata when reading older snapshot versions that do not contain those fields. This avoids stale source identity on reused prototypes. Runtime old-save loading still needs validation.
