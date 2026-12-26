@@ -890,7 +890,7 @@ void Player::initFromDict(const Dict* d)
 			AsciiString templateName = skirmishDict->getAsciiString(TheKey_playerFaction);
 			AsciiString sourceId = skirmishDict->getAsciiString(NAMEKEY("playerFusionSource"));
 			pt = ThePlayerTemplateStore->findPlayerTemplate(NAMEKEY(templateName), sourceId, TRUE);
-			if (pt && pt->getSide() == mySide) {
+			if (pt && pt->getFusionSourceId().compareNoCase(playerFusionSourceId) == 0 && pt->getSide() == mySide) {
 				qualTemplatePlayerName.format("%s%d", TheSidesList->getSkirmishSideInfo(skirmishNdx)->getDict()->getAsciiString(TheKey_playerName).str(), m_mpStartIndex);
 				found = true;
 				break;
