@@ -3759,7 +3759,7 @@ void ScriptActions::doTeamSetBoobytrapped( const AsciiString& thingTemplateName,
 	{
 		Object *obj = iter.cur();
 
-		const ThingTemplate *thing = TheThingFactory->findTemplate( thingTemplateName );
+		const ThingTemplate *thing = TheThingFactory->findTemplate( thingTemplateName, obj->getTemplate()->getFusionSourceId() );
 		if( thing )
 		{
 			Object *boobytrap = TheThingFactory->newObject( thing, obj->getTeam() );
@@ -5335,7 +5335,7 @@ void ScriptActions::doMoveTeamTowardsNearest( const AsciiString& teamName, const
 	PartitionFilterPolygonTrigger acceptWithin( trig );
 	Object *bestObj = nullptr;
 
-	const ThingTemplate *templ = TheThingFactory->findTemplate( objectType, FALSE );
+	const ThingTemplate *templ = TheThingFactory->findTemplate( objectType, team->getControllingPlayer() ? team->getControllingPlayer()->getFusionSourceId() : AsciiString::TheEmptyString, FALSE );
 	if( templ )
 	{
 		//Find the closest specified template.
@@ -5358,7 +5358,7 @@ void ScriptActions::doMoveTeamTowardsNearest( const AsciiString& teamName, const
 			for( size_t typeIndex = 0; typeIndex < objectTypes->getListSize(); typeIndex++ )
 			{
 				AsciiString thisTypeName = objectTypes->getNthInList( typeIndex );
-				const ThingTemplate *thisType = TheThingFactory->findTemplate( thisTypeName );
+				const ThingTemplate *thisType = TheThingFactory->findTemplate( thisTypeName, team->getControllingPlayer() ? team->getControllingPlayer()->getFusionSourceId() : AsciiString::TheEmptyString );
 				if( thisType )
 				{
 					PartitionFilterThing thingToAccept( thisType, true );
@@ -5884,7 +5884,7 @@ void ScriptActions::doTeamUseCommandButtonOnNearestObjectType( const AsciiString
 			for( size_t typeIndex = 0; typeIndex < objectTypes->getListSize(); typeIndex++ )
 			{
 				AsciiString thisTypeName = objectTypes->getNthInList( typeIndex );
-				const ThingTemplate *thisType = TheThingFactory->findTemplate( thisTypeName );
+				const ThingTemplate *thisType = TheThingFactory->findTemplate( thisTypeName, team->getControllingPlayer() ? team->getControllingPlayer()->getFusionSourceId() : AsciiString::TheEmptyString );
 				if( thisType )
 				{
 					PartitionFilterThing f2( thisType, true );
