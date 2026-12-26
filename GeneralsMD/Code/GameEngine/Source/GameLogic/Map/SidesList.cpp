@@ -743,7 +743,7 @@ void SidesList::addPlayerByTemplate(AsciiString playerTemplateName, const AsciiS
 	d.setUnicodeString(TheKey_playerDisplayName, playerDisplayName);
 	d.setAsciiString(TheKey_playerFaction, playerTemplateName);
 	if (factionSourceId.isNotEmpty())
-		d.setAsciiString(TheKey_playerFactionSource, factionSourceId);
+		d.setAsciiString(NAMEKEY("playerFusionSource"), factionSourceId);
 	d.setAsciiString(TheKey_playerAllies, AsciiString::TheEmptyString);
 	d.setAsciiString(TheKey_playerEnemies, AsciiString::TheEmptyString);
 
