@@ -804,3 +804,12 @@ A defensive correction was made in the new desktop Generals team command-button 
 Changed: Generals/Code/GameEngine/Source/GameLogic/ScriptEngine/ScriptActions.cpp.
 
 Verification: static source inspection and Generals/GeneralsMD parity review only. No compiler, Android package, or mixed-mod runtime test has completed.
+
+
+### ThingTemplate source-owned override roots (2026-12-26)
+
+A source-isolation audit found a critical inheritance gap in `ThingFactory::parseObjectDefinition` in both engine trees. When a Fusion mod first overrode a base-game object name, the parser created a new template from `DefaultThingTemplate` rather than copying the base object's effective definition. That could drop inherited base properties for partial INI overrides. The parser now creates a source-owned template, copies the final base-game ThingTemplate values into it, resets the copied Overridable chain so the new source root cannot mutate or inherit later base overrides, marks the private root for normal override cleanup, and then applies the mod's INI fields. Existing same-source definitions continue to use their own override chain; full source-owned definitions still start from the source default template.
+
+Changed in both engines: `Generals/Code/GameEngine/Source/Common/Thing/ThingFactory.cpp` and `GeneralsMD/Code/GameEngine/Source/Common/Thing/ThingFactory.cpp`.
+
+Verification: source-level parity review only. A cast from the Overridable final-override pointer to ThingTemplate was made explicit. Native/Android compilation and mixed-mod runtime tests remain required.
