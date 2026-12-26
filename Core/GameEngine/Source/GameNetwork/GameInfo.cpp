@@ -1282,13 +1282,16 @@ Bool ParseAsciiStringToGameInfo(GameInfo *game, AsciiString options)
 					optionsOk = FALSE;
 					break;
 				}
-				Int sourceSlot = atoi(slotToken);
-				if (sourceSlot < 0 || sourceSlot >= MAX_SLOTS || !newSlot[sourceSlot].isOccupied())
+				char *slotEnd = nullptr;
+				long parsedSlot = strtol(slotToken, &slotEnd, 10);
+				if (!slotEnd || *slotEnd != '\0' || slotEnd == slotToken ||
+					parsedSlot < 0 || parsedSlot >= MAX_SLOTS || sourceToken[0] == '\0' ||
+					!newSlot[parsedSlot].isOccupied())
 				{
 					optionsOk = FALSE;
 					break;
 				}
-				newSlot[sourceSlot].setPlayerTemplateSourceId(percentDecodeMapName(AsciiString(sourceToken)));
+				newSlot[parsedSlot].setPlayerTemplateSourceId(percentDecodeMapName(AsciiString(sourceToken)));
 				entry = strtok_r(nullptr, "|", &sourcePos);
 			}
 			free(sourceList);
