@@ -585,7 +585,7 @@ Fixed a deeper AI collision: faction `SideInfo` and `SkirmishBuildList` registri
 
 Changed in both Generals and GeneralsMD: `AI.h`, `AI.cpp`, `AIPlayer.cpp`, and `AISkirmishPlayer.cpp`.
 
-Global scalar AI tuning in `TAiData` remains shared across selected mods; incompatible global tuning still needs conflict reporting or a future per-source policy. Source inspection only; no native/Android build or AI runtime test has been completed.
+This earlier shared-scalar limitation was subsequently addressed by the source-specific global AI settings section below: both engines now keep per-Fusion-source `TAiData` snapshots. Native/Android build and AI runtime validation are still pending.
 
 
 ### AI base-data fallback policy (2026-12-26)
@@ -640,7 +640,7 @@ Both desktop Generals and GeneralsMD now maintain per-Fusion-source `TAiData` sn
 
 ### Script source lookup and priority snapshot parity
 
-Attack-priority snapshot format is now v2 and carries each ThingTemplate's Fusion source ID; v1 data remains readable. Script-driven priority assignment, cameo flashing and team target searches use the active player/object/team source instead of name-only cross-mod lookup. Desktop Generals team target lookup now matches GeneralsMD. Runtime script and save compatibility tests remain pending.
+AttackPriorityInfo snapshot format is now v3: v2 already carries each referenced ThingTemplate's Fusion source ID, and v3 adds the named set's own source ID. v1 and v2 layouts remain readable. Script-driven priority assignment, cameo flashing and team target searches use the active player/object/team source instead of name-only cross-mod lookup. Desktop Generals team target lookup now matches GeneralsMD. Runtime script and save compatibility tests remain pending.
 
 
 ### Source-qualified script ObjectTypes lists
