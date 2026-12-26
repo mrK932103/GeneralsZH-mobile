@@ -522,7 +522,7 @@ void GameFileClass::Close()
 // W3DFileSystem Class ////////////////////////////////////////////////////////////////////////////
 ///////////////////////////////////////////////////////////////////////////////////////////////////
 W3DFileSystem *TheW3DFileSystem = nullptr;
-AsciiString W3DFileSystem::s_currentSource;
+thread_local AsciiString W3DFileSystem::s_currentSource;
 
 W3DFileSystem::ScopedSource::ScopedSource(const AsciiString& sourceId)
 	: m_previousSource(W3DFileSystem::s_currentSource)

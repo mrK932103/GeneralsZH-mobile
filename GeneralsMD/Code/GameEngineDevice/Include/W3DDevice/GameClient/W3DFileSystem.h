@@ -105,7 +105,7 @@ public:
 	virtual void Return_File( FileClass *file ) override;
 
 private:
-	static AsciiString s_currentSource;
+	static thread_local AsciiString s_currentSource;
 
 	static void reprioritizeTexturesBySize();
 	static void reprioritizeTexturesBySize(ArchivedDirectoryInfo& dirInfo);
