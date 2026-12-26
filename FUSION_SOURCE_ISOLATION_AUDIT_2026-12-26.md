@@ -452,3 +452,25 @@ A final pass through `ThingTemplate` prerequisites found that object prerequisit
 Files changed: both `Generals/Code/GameEngine/Source/Common/Thing/ThingTemplate.cpp` and `GeneralsMD/Code/GameEngine/Source/Common/Thing/ThingTemplate.cpp`.
 
 Verification: confirmed the overload declaration and both updated parser call sites. In-game verification with colliding Science names across two selected mods remains outstanding.
+
+
+### AI build lists and script-driven runtime references — source propagation follow-up (2026-12-26)
+
+A focused caller audit found that several native AI and script paths still used name-only lookups even though the corresponding registries were already source-qualified. These paths could bind a faction's AI plan or a script-created unit/ability to a same-named definition from the base game or another selected mod.
+
+Fixed in both `Generals` and `GeneralsMD`:
+
+- `AIPlayer` now resolves build-list structures, team-prototype unit templates, supply/build requests and the stored AI thing template using `m_player->getFusionSourceId()`.
+- `AISkirmishPlayer` now resolves initial/rebuild buildings, AI base-defence structures, team-prototype unit templates and rotated base build-list entries using the owning AI player's source.
+- `Team::killTeam` resolves the controlling faction's beacon template using the PlayerTemplate source ID.
+- Script-created reinforcement transport/unit templates and team-created unit templates use the controlling player's source; unit-bound boobytrap templates use the victim object's source.
+- Scripted command-set operations use the owning unit's ThingTemplate source. Team command-button abilities use the controlling faction source.
+- Named SpecialPower script actions resolve through the named unit's source; Skirmish special-power actions/conditions resolve through the selected Player's source.
+- Script conditions that test object templates resolve against the selected player's source; command-button readiness uses the controlling team's source.
+- Buildable-status and team/object target-filter script paths now carry their current script player, unit, or team source where that context is available.
+
+Files changed include both engine variants of `AIPlayer.cpp`, `AISkirmishPlayer.cpp`, `Team.cpp`, `ScriptActions.cpp`, and `ScriptConditions.cpp`.
+
+Remaining script boundary: map-authored global scripts may have no current player or owning object/team. Such source-less script references intentionally retain legacy/base behavior until the map/script loading path itself carries a stable Fusion source identity. The Android GeneralsMD script code contains source-aware Add/RemoveCommandBarButton handling through the current script player; the desktop Generals counterpart still needs parity review. This pass is a targeted caller migration, not proof every script action/condition is source-aware.
+
+Verification: source inspection and API-signature checks only. No C++ compile, Android build, JUnit run, script runtime test, or mixed-mod Skirmish was executed.
