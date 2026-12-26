@@ -38,6 +38,7 @@
 #pragma once
 
 #include "always.h"
+#include "wwstring.h"
 #include "pivot.h"
 #include "quat.h"
 #include "matrix3d.h"
