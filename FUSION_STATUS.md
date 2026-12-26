@@ -6,7 +6,7 @@ Last updated: 2026-12-26
 
 A prior audit found that a Fusion event could successfully fall back to a base-game AudioEventInfo, but AudioEventRTS::getAudioEventInfo() then rejected that cached definition because it compared the definition owner to the event lookup source. The OpenAL cache and streaming paths also used the event lookup source as the audio-file owner. This conflated two identities.
 
-AudioEventRTS now stores the source that owns the resolved AudioEventInfo separately from the source used to look up the event. Assigning a definition records its owner; changing the event lookup source invalidates both cached metadata and the recorded owner. Cached-definition validation compares against the definition owner. Copy construction and assignment preserve it. Localization decisions and Android OpenAL sample-cache, file-open and streaming paths use the definition owner, so a base-game fallback uses the base-game/global path while a mod-local event stays in its own mod folder. The music availability scan now sets the event lookup source before assigning the definition; previously the setter invalidated the definition immediately before filename generation.
+AudioEventRTS now stores the source that owns the resolved AudioEventInfo separately from the source used to look up the event. Assigning a definition records its owner; changing the event lookup source invalidates both cached metadata and the recorded owner. Cached-definition validation compares against the definition owner. Copy construction and assignment preserve it. Renaming an event or rejecting stale cached metadata also clears the stored definition owner, preventing stale source state from surviving cache invalidation. Localization decisions and Android OpenAL sample-cache, file-open and streaming paths use the definition owner, so a base-game fallback uses the base-game/global path while a mod-local event stays in its own mod folder. The music availability scan now sets the event lookup source before assigning the definition; previously the setter invalidated the definition immediately before filename generation.
 
 Files changed:
 - Core/GameEngine/Include/Common/AudioEventRTS.h
@@ -92,7 +92,7 @@ A buildable APK alone is not acceptance. Completion requires a successful Androi
 - Working branch: `claude/generals-mod-fusion`
 - Pull request: https://github.com/mrK932103/GeneralsZH-mobile/pull/1
 - PR status at last known check: open draft; not merged.
-- Latest native runtime code commit at this status update: `c948520f2e62756d9583105142cb5cd50f5ebd71` (includes separate audio event lookup and resolved-definition ownership for Android/OpenAL, plus the source-isolated animated-sound registry and W3D/HAnim source-isolation changes; native build and mixed-mod gameplay remain unverified).
+- Latest native runtime code commit at this status update: `fc8738618e846dde58dc351a0e13f55487dde55f` (includes separate audio event lookup and resolved-definition ownership for Android/OpenAL, plus the source-isolated animated-sound registry and W3D/HAnim source-isolation changes; native build and mixed-mod gameplay remain unverified).
 
 ## Latest continuation — Locomotor source registry
 
