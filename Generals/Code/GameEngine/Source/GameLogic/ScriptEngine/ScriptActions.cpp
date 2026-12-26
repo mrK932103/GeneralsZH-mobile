@@ -4803,7 +4803,10 @@ void ScriptActions::doScreenShake( UnsignedInt intensity )
 //-------------------------------------------------------------------------------------------------
 void ScriptActions::doModifyBuildableStatus( const AsciiString& objectType, Int buildableStatus )
 {
-	const ThingTemplate *templ = TheThingFactory->findTemplate(objectType);
+	Player *scriptPlayer = TheScriptEngine ? TheScriptEngine->getCurrentPlayer() : nullptr;
+	const ThingTemplate *templ = scriptPlayer
+		? TheThingFactory->findTemplate(objectType, scriptPlayer->getFusionSourceId())
+		: TheThingFactory->findTemplate(objectType);
 	if (!templ)
 	{
 		return;
@@ -4912,7 +4915,7 @@ void ScriptActions::doMoveUnitTowardsNearest( const AsciiString& unitName, const
 		return;
 	}
 
-	const ThingTemplate *templ = TheThingFactory->findTemplate(objectType, FALSE);
+	const ThingTemplate *templ = TheThingFactory->findTemplate(objectType, obj->getTemplate()->getFusionSourceId(), FALSE);
 	if (!templ) {
 		return;
 	}
@@ -4947,7 +4950,7 @@ void ScriptActions::doMoveTeamTowardsNearest( const AsciiString& teamName, const
 		return;
 	}
 
-	const ThingTemplate *templ = TheThingFactory->findTemplate(objectType, FALSE);
+	const ThingTemplate *templ = TheThingFactory->findTemplate(objectType, team->getControllingPlayer() ? team->getControllingPlayer()->getFusionSourceId() : AsciiString::TheEmptyString, FALSE);
 	if (!templ) {
 		return;
 	}
