@@ -813,3 +813,17 @@ A source-isolation audit found a critical inheritance gap in `ThingFactory::pars
 Changed in both engines: `Generals/Code/GameEngine/Source/Common/Thing/ThingFactory.cpp` and `GeneralsMD/Code/GameEngine/Source/Common/Thing/ThingFactory.cpp`.
 
 Verification: source-level parity review only. A cast from the Overridable final-override pointer to ThingTemplate was made explicit. Native/Android compilation and mixed-mod runtime tests remain required.
+
+
+### Default and ObjectReskin override-chain detachment (2026-12-26)
+
+A deeper ThingFactory audit found two related template-copy hazards in both engine variants:
+
+- `ThingFactory::newTemplate` previously copied the default template object wholesale, including its `Overridable` chain state. A source-owned template could therefore retain a pointer into the base/default override chain. New templates now copy the effective final default values and immediately call `resetOverrideState()` before receiving their own ID, name and source ID.
+- `ObjectReskin` previously copied from the root returned by source-aware lookup. If that source template had later overrides, the reskin could miss its effective values. It now copies from the resolved template's final override while preserving the destination template's own identity and Fusion source ID through `ThingTemplate::copyFrom`.
+
+Together with the preceding source-owned partial-override clone, these changes keep base/default, source-owned and reskinned ThingTemplate override chains independent while preserving the effective inherited values.
+
+Changed in both engines: `Generals/Code/GameEngine/Source/Common/Thing/ThingFactory.cpp` and `GeneralsMD/Code/GameEngine/Source/Common/Thing/ThingFactory.cpp`.
+
+Verification: source-level parity review only. Native/Android build, ObjectReskin scenarios, map.ini overrides and mixed-mod runtime tests remain outstanding.
