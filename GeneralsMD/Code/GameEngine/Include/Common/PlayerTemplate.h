@@ -219,7 +219,11 @@ public:
 	const PlayerTemplate* getNthPlayerTemplate(Int i) const;
 	const PlayerTemplate* findPlayerTemplate(NameKeyType namekey) const;
 	const PlayerTemplate* findPlayerTemplate(NameKeyType namekey, const AsciiString& sourceId, Bool allowBaseFallback) const;
-	Int getPlayerTemplateCount() const { return m_playerTemplates.size(); }
+	Int getPlayerTemplateCount() const;
+	Int getFusionPlayerTemplateCount() const;
+	const PlayerTemplate* getNthFusionPlayerTemplate(Int i) const;
+	Int getSelectablePlayerTemplateCount() const;
+	const PlayerTemplate* getNthSelectablePlayerTemplate(Int i) const;
 	Int getTemplateNumByName(AsciiString name) const;
 	Int getTemplateNumByName(AsciiString name, const AsciiString& sourceId) const;
 
