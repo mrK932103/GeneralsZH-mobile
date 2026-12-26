@@ -400,9 +400,15 @@ TextureClass * W3DAssetManager::Find_Texture(const char * name, const int color)
 TextureClass * W3DAssetManager::Recolor_Texture(TextureClass *texture, const int color)
 {
 	const char *name=texture->Get_Texture_Name();
+	char newname[512];
+	Munge_Texture_Name(newname, ARRAY_SIZE(newname), name, color);
 
-	TextureClass *newtex = Find_Texture(name, color);
+	StringClass lowerCaseName(newname, true);
+	_strlwr(lowerCaseName.Peek_Buffer());
+	StringClass cacheKey = makeSourceTextureCacheKey(texture->Get_Source_Id(), lowerCaseName);
+	TextureClass *newtex = TextureHash.Get(cacheKey);
 	if (newtex) {
+		newtex->Add_Ref();
 		return newtex;
 	}
 

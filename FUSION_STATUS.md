@@ -12,6 +12,15 @@ Files changed in this correction:
 
 HTree lifecycle audit also found a compaction ownership defect in `Free_All_Trees_With_Exclusion_List`: when a retained tree moved to a lower array slot, its old slot kept the same pointer. Later full cleanup could visit and delete that pointer twice. The compaction now nulls the moved-from slot, preserving one owning array entry per tree while the source-qualified cache is rebuilt. This is a cleanup correctness fix; it has not yet been exercised by a runtime exclusion-list test.
 
+### Recolored texture cache ownership (2026-12-26)
+
+The team-color texture recolor lookup previously derived its cache namespace from the ambient current file scope. A texture can outlive that scope and be recolored later, so the active source may not be the texture's owning mod. The lookup now builds the recolored cache key from the source ID stored on the original texture itself, matching the source ID already applied when the recolored texture is inserted. This prevents a delayed recolor from resolving or replacing another mod's same-named team-color texture.
+
+File changed:
+- `GeneralsMD/Code/GameEngineDevice/Source/W3DDevice/GameClient/W3DAssetManager.cpp`
+
+Source-inspected only; not compiled or runtime-tested.
+
 ### W3D model-state source scope (2026-12-26)
 
 A call-path audit found that `W3DModelDraw::setModelState` installed the template's source scope only inside the branch that recreated the render object. Its same-model branch still calls `ModelConditionInfo::validateStuff`, which can lazily resolve HAnim assets and validate cached bones without that scope. The scope is now established for the full state transition method and the narrower duplicate scope was removed. This covers both render-object recreation and same-model state changes, including early-return-safe RAII restoration. The separate `validateStuffForTimeAndWeather`, projectile-bone query, pristine-bone query, animation adjustment, frame update and preload paths already establish their own template source scope.
