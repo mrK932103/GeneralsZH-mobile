@@ -679,3 +679,12 @@ Implemented in both desktop Generals and GeneralsMD:
 Changed in both engine trees: `ScriptEngine.h`, `ScriptEngine.cpp`, `ScriptActions.cpp`, `Team.h`, `Team.cpp`, and `Object/Update/AIUpdate.cpp`.
 
 Verification: source-level call-site, version-layout and parity inspection only. Native/Android build, legacy save load, new save round-trip and mixed-mod AI runtime tests remain outstanding.
+
+
+### LAN faction selectors now expose Fusion factions (2026-12-26)
+
+The faction-source audit found that the combined PlayerTemplate selector was enabled for Skirmish but LAN game-option menus still called it in legacy-only mode. Both Generals and GeneralsMD LAN menus now opt into the combined selectable faction list for the local host slot and remote/AI slots. `GameSlot::setPlayerTemplate` already maps the selected combined index back to the corresponding PlayerTemplate and captures its stable Fusion source ID, so the existing `FS=` network extension carries the chosen faction source to peers.
+
+Changed: both `Generals` and `GeneralsMD` `LanGameOptionsMenu.cpp`.
+
+Verification: source-level call-chain inspection only. LAN lobby selection, GameSpy/LAN packet round-trip and mixed-version interoperability remain untested.
