@@ -2,6 +2,16 @@
 
 Last updated: 2026-12-26
 
+### Animated sound source isolation (2026-12-26)
+
+`AnimatedSoundMgrClass` previously stored all animation sound-event lists in one global hash keyed only by animation name, and its one-time initialization guard prevented later mod sources from loading their own `w3danimsound.ini`. The registry now keys each list by source ID plus upper-case animation name, records the owning source on each list, and permits each mod source to load its own definitions. Lookup uses the source recorded on the `HAnimClass` first, then falls back to the unqualified base-game definition when a mod has no local entry. Duplicate entries for the same source/name are discarded without replacing the existing list.
+
+Files changed:
+- `Core/Libraries/Source/WWVegas/WW3D2/animatedsoundmgr.h`
+- `Core/Libraries/Source/WWVegas/WW3D2/animatedsoundmgr.cpp`
+
+Source-inspected only. Native compilation, Android APK build, and mixed-mod animation/audio playback have not been tested. Sound-definition resolution beyond the animation-event registry remains part of the audio audit.
+
 ### W3D prototype source-scope correction (2026-12-26)
 
 W3D render prototypes are now indexed by source-qualified cache keys, while their public asset names remain unchanged. A follow-up audit found that cache isolation alone was insufficient: cloning a source-owned prototype could run with the caller's current source instead of the prototype owner's source. `SourceQualifiedPrototypeClass::Create` now restores its stored source around prototype cloning. The base asset-manager creation path also scopes the actual clone to `PrototypeClass::Get_Source_Id()`, including the explicit base-game fallback (empty source), and the Generals-specific scale/recolor creation path does the same before cloning and building its derived prototype. This keeps lazy nested W3D dependencies and texture requests under the selected prototype's source during those operations.
@@ -67,7 +77,7 @@ A buildable APK alone is not acceptance. Completion requires a successful Androi
 - Working branch: `claude/generals-mod-fusion`
 - Pull request: https://github.com/mrK932103/GeneralsZH-mobile/pull/1
 - PR status at last known check: open draft; not merged.
-- Latest native runtime code commit at this status update: `91ea833ee755979ca4dbd59ca4c511410a235a4e` (includes W3D prototype source-scope preservation, source-qualified regular/cube/volume/recolored texture caches, full W3D model-state source scoping, and HAnim source-first/base-game fallback; native build and mixed-mod gameplay remain unverified).
+- Latest native runtime code commit at this status update: `ab790c04ec98f52824df798e20bebde20d8037c9` (includes source-isolated animated-sound event registries in addition to the W3D/HAnim source-isolation changes; native build and mixed-mod gameplay remain unverified).
 
 ## Latest continuation — Locomotor source registry
 
