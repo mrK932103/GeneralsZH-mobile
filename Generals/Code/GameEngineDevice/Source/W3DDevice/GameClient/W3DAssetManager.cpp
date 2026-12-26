@@ -1377,6 +1377,8 @@ RenderObjClass * W3DAssetManager::Create_Render_Obj(const char * name,float scal
 		return nullptr;		// Failed to find a prototype
 	}
 
+	// Keep nested texture/material/animation lookups in the prototype's source namespace.
+	FileFactoryClass::ScopedSource sourceScope(proto->Get_Source_Id());
 	rendobj=proto->Create();
 
 	if (!rendobj) return nullptr;
