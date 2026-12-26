@@ -2,6 +2,21 @@
 
 Last updated: 2026-12-26
 
+### Audio definition-owner correction (2026-12-26)
+
+A prior audit found that a Fusion event could successfully fall back to a base-game AudioEventInfo, but AudioEventRTS::getAudioEventInfo() then rejected that cached definition because it compared the definition owner to the event lookup source. The OpenAL cache and streaming paths also used the event lookup source as the audio-file owner. This conflated two identities.
+
+AudioEventRTS now stores the source that owns the resolved AudioEventInfo separately from the source used to look up the event. Assigning a definition records its owner; changing the event lookup source invalidates both cached metadata and the recorded owner. Cached-definition validation compares against the definition owner. Copy construction and assignment preserve it. Localization decisions and Android OpenAL sample-cache, file-open and streaming paths use the definition owner, so a base-game fallback uses the base-game/global path while a mod-local event stays in its own mod folder. The music availability scan now sets the event lookup source before assigning the definition; previously the setter invalidated the definition immediately before filename generation.
+
+Files changed:
+- Core/GameEngine/Include/Common/AudioEventRTS.h
+- Core/GameEngine/Source/Common/Audio/AudioEventRTS.cpp
+- Core/GameEngine/Source/Common/Audio/GameAudio.cpp
+- Core/GameEngineDevice/Source/OpenALAudioDevice/OpenALAudioCache.cpp
+- Core/GameEngineDevice/Source/OpenALAudioDevice/OpenALAudioManager.cpp
+
+This closes the identified source-identity mismatch in the Android/OpenAL audio path by source inspection. It has not been compiled or tested with actual audio playback; same-named audio files across two mod folders still require a runtime collision test. The separate animated-animation-sound registry work is also source-inspected only.
+
 ### Animated sound source isolation (2026-12-26)
 
 `AnimatedSoundMgrClass` previously stored all animation sound-event lists in one global hash keyed only by animation name, and its one-time initialization guard prevented later mod sources from loading their own `w3danimsound.ini`. The registry now keys each list by source ID plus upper-case animation name, records the owning source on each list, and permits each mod source to load its own definitions. Lookup uses the source recorded on the `HAnimClass` first, then falls back to the unqualified base-game definition when a mod has no local entry. Duplicate entries for the same source/name are discarded without replacing the existing list.
@@ -77,7 +92,7 @@ A buildable APK alone is not acceptance. Completion requires a successful Androi
 - Working branch: `claude/generals-mod-fusion`
 - Pull request: https://github.com/mrK932103/GeneralsZH-mobile/pull/1
 - PR status at last known check: open draft; not merged.
-- Latest native runtime code commit at this status update: `ab790c04ec98f52824df798e20bebde20d8037c9` (includes source-isolated animated-sound event registries in addition to the W3D/HAnim source-isolation changes; native build and mixed-mod gameplay remain unverified).
+- Latest native runtime code commit at this status update: `c948520f2e62756d9583105142cb5cd50f5ebd71` (includes separate audio event lookup and resolved-definition ownership for Android/OpenAL, plus the source-isolated animated-sound registry and W3D/HAnim source-isolation changes; native build and mixed-mod gameplay remain unverified).
 
 ## Latest continuation — Locomotor source registry
 
