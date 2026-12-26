@@ -373,3 +373,17 @@ Reviewed Generals and GeneralsMD `DamageFXStore` and the `DamageFX` field parser
 - The two engine trees use the same source-aware store and parser behavior; no parity patch was needed.
 
 Verification: source-level inspection of both `DamageFX.cpp` and `INIDamageFX.cpp`, plus the shared Core `INI::parseFXList` path. No code change required; runtime collision testing remains outstanding.
+
+
+### Audio asset lookup follow-up — duration path fixed
+
+A deeper trace of the Android OpenAL backend refined the earlier open issue:
+
+- Ordinary Fusion sound playback was already source-aware: `OpenALAudioFileCache::getBufferForFile(OpenFileInfo(event))` derives the owning mod folder from `AudioEventRTS::getAudioDefinitionSourceId()`, resolves the exact per-mod `FileInstance`, opens that archive slot, and includes the source ID in the audio cache key.
+- Streaming music/dialog playback in `OpenALAudioManager::play` likewise resolves the source folder and opens the corresponding archive instance. Therefore the earlier note that normal playback could choose a sibling mod's same-path file does not apply to these Android OpenAL playback paths.
+- A real remaining gap existed in `AudioManager::getAudioLengthMS`: it converted the event's attack/main/decay filenames to plain strings and called `getFileLengthMS(AsciiString)`. That discarded the event source, so duration probes could use the merged global file/cache namespace even though actual playback was source-aware.
+- Fixed by adding an event-aware `getFileLengthMS(const AudioEventRTS*)` virtual overload. The generic base implementation retains legacy behavior; Android OpenAL overrides it and measures attack, sound, and decay through event-backed `OpenFileInfo` objects, preserving the resolved definition source and source-qualified cache key.
+
+Files changed: `Core/GameEngine/Include/Common/GameAudio.h`, `Core/GameEngine/Source/Common/Audio/GameAudio.cpp`, `Core/GameEngineDevice/Include/OpenALAudioDevice/OpenALAudioManager.h`, `Core/GameEngineDevice/Source/OpenALAudioDevice/OpenALAudioManager.cpp`.
+
+Verification: re-fetched all four changed files and confirmed the new overload, call path, and OpenAL event-backed cache use. Native/Android compilation and runtime tests (including two mods with same relative audio path and duration queries) are still required; no build success is claimed.
