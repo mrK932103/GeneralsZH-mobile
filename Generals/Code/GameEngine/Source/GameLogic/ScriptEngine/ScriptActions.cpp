@@ -5001,7 +5001,7 @@ void ScriptActions::doUnitReceiveUpgrade( const AsciiString& unitName, const Asc
 	}
 
 	const UpgradeTemplate *templ = TheUpgradeCenter->findUpgrade(upgradeName,
-		obj->getControllingPlayer() ? obj->getControllingPlayer()->getFusionSourceId() : obj->getTemplate()->getFusionSourceId());
+		obj->getControllingPlayer() && obj->getControllingPlayer()->getFusionSourceId().isNotEmpty() ? obj->getControllingPlayer()->getFusionSourceId() : obj->getTemplate()->getFusionSourceId());
 	if (!templ) {
 		return;
 	}
