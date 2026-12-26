@@ -159,6 +159,7 @@ public:
 	bool	Load_W3D(ChunkLoadClass & cload);
 	WWINLINE int	Get_Type() const { return Type; }
 	WWINLINE int	Get_Pivot() const { return PivotIdx; }
+	WWINLINE void Set_Pivot(int idx) { PivotIdx = idx; }
 	WWINLINE int	Get_Bit(int frame) const;
 
 private:
