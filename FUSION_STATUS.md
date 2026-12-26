@@ -626,3 +626,8 @@ Changed: both `W3DAssetManager.cpp` files. Shared W3D prototype, texture, HAnim 
 Desktop Generals scaled/HSV model creation now matches GeneralsMD: if the active mod has no prototype, it may use the untagged base-game prototype, never a sibling mod's prototype. The creation scope follows the selected prototype's actual source.
 
 Changed: desktop `W3DAssetManager.cpp`. Build and rendering tests remain outstanding.
+
+
+### LAN source extension input validation
+
+The receiver now rejects duplicate `FS=` entries for the same slot and source tokens that decode to an empty ID. The sender's existing packet-length reservation and overflow refusal were reviewed and retained. Runtime network compatibility still needs testing.
