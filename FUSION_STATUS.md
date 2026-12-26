@@ -293,16 +293,23 @@ Commits:
 - `829a95b0feaccb61cb0c621f4a07f4c6a8082d94` — W3D model call-site correction.
 - `52646a768242ea35111c657f8369c1288277145c` — animation/preload source propagation and source-qualified TGA/DDS fallback.
 
+### Implementation update — source-aware regular texture cache and worker loading
+
+The file-source context is now owned by the common FileFactory layer as a nested, thread-local scope. W3DFileSystem delegates its scoped source to that context, and every GameFileClass created by the W3D factory receives the current source identity.
+
+Regular W3D textures now retain their source ID. W3DAssetManager::Get_Texture uses a composite cache key (`sourceId::lowercaseTextureName`) for Fusion sources while preserving the original texture filename/full path for the loader. Recolored texture variants inherit their source and use the same source-qualified cache identity. TextureHash cleanup removes entries by their cache key rather than by the visible texture name. Texture load tasks restore the texture's source context during Begin_Load, background Load, Finish_Load and thumbnail loading, so file requests on the texture worker no longer depend on a model's earlier stack scope.
+
+Commit: `f804c37d14df95880af4c84acf3b90536efcc2a1` — carries Fusion source identity into asynchronous texture loads. Follow-up: `ccf359a5eb1bd11b8fd038fa2e9c67f816cfb25e` — preserves the U8V8 bump-map mip-level rule in the new cache path.
+
+This closes the regular TGA/DDS texture-cache collision path at source level, but it is not full W3D isolation. Cube/volume texture types still use the legacy base cache. Model prototypes, HAnim and HTree caches are still global and can collide when selected mods contain identical names. Source-aware loading of nested material references and explicit base-game fallback still need validation.
+
 ### Remaining blockers — do not treat W3D isolation as complete
 
-The W3D asset manager still has global prototype, texture and HAnim caches keyed by asset name. The file factory's source scope is not yet captured by asynchronous texture-load tasks, so a worker can open a texture after the originating scope has ended. The current source context is also a shared static value rather than a thread-local/queued per-task identity. Model/animation cache collisions therefore remain possible even though the direct file probes are source-aware.
-
-Required next implementation:
-1. Carry source identity into the W3D asset-manager request and into each queued texture-load task.
-2. Namespace prototype, texture, HAnim and HTree cache keys by source while preserving original internal W3D names and explicit base-game fallback.
-3. Ensure nested material/texture/animation references retain the same source during synchronous and asynchronous loads.
-4. Add regression tests using two mod archives with identical W3D, TGA/DDS and animation names but different contents; verify no cross-source reuse and explicit base-game fallback only.
-5. Build the native Android target and run mixed-mod Skirmish tests. No native build, Android build, cache-collision test or in-game validation has yet been run.
+1. Namespace W3D prototype cache keys by source while preserving the original internal W3D object names; allow only explicit base-game fallback, never sibling-mod fallback.
+2. Namespace HAnim and HTree cache keys by source and propagate source identity into all animation/hierarchy lookups.
+3. Carry source identity through cube/volume texture constructors and any other texture asset types still using the base cache.
+4. Audit nested W3D material references and ensure every model, animation, hierarchy and texture request inherits the owning ThingTemplate source.
+5. Add regression tests using two mod archives with identical W3D, TGA/DDS and animation names but different contents; then build the native Android target and run mixed-mod Skirmish tests. No native build, Android build, cache-collision test or in-game validation has yet been run.
 
 
 ### Implementation update — source-bound W3D file requests
@@ -312,7 +319,9 @@ The first runtime implementation slice is now in the W3D file factory. GameFileC
 This is deliberately a first slice, not a completed asset-isolation claim: W3D prototype/texture/animation cache keys are still global; nested animation and texture load call sites still need source propagation; explicit retail/base-game fallback policy is not yet implemented. No build or runtime test has been run for this change.
 
 
-A source-level audit of the Android/SDL3 W3D asset path identified a major remaining Fusion gap. `W3DModelDraw` obtains render objects and animations from the single global `W3DDisplay::m_assetManager` using only the model/animation name. The W3D asset manager's prototype and texture caches are shared and keyed by asset names, without a Fusion source component.
+Historical initial audit note (written before the source-aware file-factory and regular-texture changes above): the original gap was that W3D file requests and all W3D caches used global names. The file-factory and regular texture parts have since been addressed as described above; prototype, HAnim, HTree and cube/volume texture cache isolation remain outstanding.
+
+ `W3DModelDraw` obtains render objects and animations from the single global `W3DDisplay::m_assetManager` using only the model/animation name. The W3D asset manager's prototype and texture caches are shared and keyed by asset names, without a Fusion source component.
 
 `W3DFileSystem::GameFileClass::Set_Name` checks localized and normal paths through the merged global `TheFileSystem->doesFileExist(...)`; `GameFileClass::Open` later opens through global `TheFileSystem->openFile(...)`. `W3DFileSystem::Get_File` creates a `GameFileClass` without any source identity. The same applies to W3D models and image textures (`.tga`/`.dds`). Consequently, identical relative model/texture names from different selected mods can resolve to whichever global archive entry wins, and already-cached prototypes/textures can be reused across sources.
 
