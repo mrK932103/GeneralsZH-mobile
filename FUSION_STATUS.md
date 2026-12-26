@@ -706,3 +706,8 @@ GeneralsMD team nearest-target and team command-button nearest-object actions no
 ### Legacy TeamPrototype save compatibility
 
 TeamPrototype loading clears both attack-priority name and source metadata when reading older snapshot versions that do not contain those fields. This avoids stale source identity on reused prototypes. Runtime old-save loading still needs validation.
+
+
+### ThingTemplate override inheritance isolation
+
+Partial Fusion overrides of base-game ThingTemplates now begin from a private copy of the base template's final values in both engine variants. The copied override chain is detached before applying source-specific INI fields, preventing cross-source mutation while preserving expected base properties. Full mod-owned definitions and same-source override chains retain their existing behavior. Build/runtime validation is pending.
