@@ -449,6 +449,11 @@ const TAiData *AI::getAiData(const AsciiString& sourceId) const
 
 const TAiData *AI::getAiDataForObject(const Object *object) const
 {
+	// Faction tuning belongs to the controlling player. A mod faction may
+	// legitimately build base-game fallback units, whose ThingTemplate source
+	// is empty even though their AI must use the faction's mod-owned GameData.
+	if (object && object->getControllingPlayer())
+		return getAiData(object->getControllingPlayer()->getFusionSourceId());
 	if (object && object->getTemplate())
 		return getAiData(object->getTemplate()->getFusionSourceId());
 	return getAiData(AsciiString::TheEmptyString);
