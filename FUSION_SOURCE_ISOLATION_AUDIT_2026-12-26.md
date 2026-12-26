@@ -486,3 +486,14 @@ Continued the script caller audit after the first AI/source-context entry:
 - The GeneralsMD `doAddCommandBarButton` / `doRemoveCommandBarButton` path already carries current script source through the source-aware ThingTemplate, CommandSet, CommandButton and override APIs. The Generals counterpart still uses legacy unqualified lookups and its GameLogic override API does not expose the same source-qualified overload; keep this as an explicit parity blocker rather than silently claiming desktop parity.
 
 This remains source-level work. No compile or runtime test has been performed. Map scripts without a current player/team/object still have no intrinsic source identity and need a source-aware script-loading context before arbitrary map-authored references can be isolated.
+
+
+### Zero Hour LAN/GameSpy faction-source transport enabled (2026-12-26)
+
+The faction-source extension (`FS=`) had been added to the shared GameInfo serializer/parser but was incorrectly wrapped in `#if RTS_GENERALS`. That meant the extension was emitted and parsed for the original Generals target while the Zero Hour (`GeneralsMD`) target omitted it, even though Zero Hour is the Fusion target. Removed only the target-specific guards around the optional `FS=` construction, length reservation, append, and parse branch. The existing Generals-vs-Zero-Hour differences in the main options header and other game settings remain guarded as before.
+
+The `FS=` extension now follows the legacy `S=` slot list for both game variants. The parser applies it after the slot list has populated `newSlot`, validates slot bounds, source token presence and occupied-slot state, percent-decodes the stable source identity, and leaves older option strings without `FS=` on the legacy/base path. The serializer reserves the extension's exact length while truncating human names and retains the existing final maximum-length assertion.
+
+Changed: `Core/GameEngine/Source/GameNetwork/GameInfo.cpp`.
+
+Verification: source inspection only. No LAN/GameSpy packet round-trip, mixed-version peer compatibility, packet-limit stress test, native build or Android build has been run. In particular, test maximum-length source IDs and ensure the fixed options buffer cannot be exhausted by the extension before claiming network transport complete.
