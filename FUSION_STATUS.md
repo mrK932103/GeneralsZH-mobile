@@ -607,3 +607,8 @@ Changed: `Core/GameEngine/Source/GameNetwork/GameInfo.cpp`. Stress testing and L
 The desktop Generals engine now matches the Android GeneralsMD source-aware Add/RemoveCommandBarButton path. It has source-qualified ControlBar override keys and APIs, retains legacy base-game override/save-key behavior, restores saved CommandButtons through their source namespace, and resolves script actions using the current script player's source. The previously noted desktop parity blocker is closed at source level.
 
 Changed: Generals `GameLogic.h`, `GameLogic.cpp`, and `ScriptActions.cpp`. Compile, save/load and in-game UI validation remain outstanding.
+
+
+### GeneralsMD ScriptEngine source API parity
+
+Added the missing `ScriptEngine::getCurrentFusionSourceId() const` implementation to GeneralsMD, matching desktop Generals. The method returns the current player's source, then the calling object's source, then the controlling team's source, otherwise base/empty. This fixes a declaration/definition mismatch found during parity inspection. Build/link verification is still pending.
