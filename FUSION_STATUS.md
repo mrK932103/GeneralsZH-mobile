@@ -716,3 +716,8 @@ Partial Fusion overrides of base-game ThingTemplates now begin from a private co
 ### ThingTemplate default and ObjectReskin chain isolation
 
 New source-owned ThingTemplates now copy effective final DefaultThingTemplate values and detach from the default override chain. ObjectReskin copies effective final values from the source-aware resolved template, retaining the destination's identity/source. Both changes are mirrored in Generals and GeneralsMD. Build and runtime verification remain pending.
+
+
+### ObjectReskin lifecycle fix
+
+ObjectReskin copies now restore the destination's independent Overridable state after copying final source values. Temporary overrides are explicitly re-marked for cleanup during ThingFactory::reset() in both Generals and GeneralsMD. Runtime reset/reload tests and builds remain pending.
