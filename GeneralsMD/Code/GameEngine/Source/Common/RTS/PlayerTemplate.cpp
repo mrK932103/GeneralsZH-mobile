@@ -156,7 +156,11 @@ static NameKeyType makeProductionModifierKey(const AsciiString& templateName, co
 	NameKeyType buildTemplateKey = makeProductionModifierKey(buildTemplateName, ini->getSourceId());
 	Real percentChange = INI::scanPercentToReal(ini->getNextToken());
 
-	self->m_productionCostChanges[buildTemplateKey] = percentChange;
+	AsciiString sourceId = ini->getSourceId();
+	if (sourceId.isNotEmpty())
+		self->m_sourceProductionCostChanges[NAMEKEY(sourceId.str())][buildTemplateKey] = percentChange;
+	else
+		self->m_productionCostChanges[buildTemplateKey] = percentChange;
 }
 
 //-------------------------------------------------------------------------------------------------
@@ -168,7 +172,11 @@ static NameKeyType makeProductionModifierKey(const AsciiString& templateName, co
 	NameKeyType buildTemplateKey = makeProductionModifierKey(buildTemplateName, ini->getSourceId());
 	Real percentChange = INI::scanPercentToReal(ini->getNextToken());
 
-	self->m_productionTimeChanges[buildTemplateKey] = percentChange;
+	AsciiString sourceId = ini->getSourceId();
+	if (sourceId.isNotEmpty())
+		self->m_sourceProductionTimeChanges[NAMEKEY(sourceId.str())][buildTemplateKey] = percentChange;
+	else
+		self->m_productionTimeChanges[buildTemplateKey] = percentChange;
 }
 
 //-------------------------------------------------------------------------------------------------
@@ -181,7 +189,11 @@ static NameKeyType makeProductionModifierKey(const AsciiString& templateName, co
 	NameKeyType buildTemplateKey = makeProductionModifierKey(HACK, ini->getSourceId());
 
 	VeterancyLevel startLevel = (VeterancyLevel)INI::scanIndexList(ini->getNextToken(), TheVeterancyNames);
-	self->m_productionVeterancyLevels[buildTemplateKey] = startLevel;
+	AsciiString sourceId = ini->getSourceId();
+	if (sourceId.isNotEmpty())
+		self->m_sourceProductionVeterancyLevels[NAMEKEY(sourceId.str())][buildTemplateKey] = startLevel;
+	else
+		self->m_productionVeterancyLevels[buildTemplateKey] = startLevel;
 }
 
 //-------------------------------------------------------------------------------------------------
