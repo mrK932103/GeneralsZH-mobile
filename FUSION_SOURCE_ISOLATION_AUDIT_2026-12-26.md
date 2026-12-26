@@ -474,3 +474,15 @@ Files changed include both engine variants of `AIPlayer.cpp`, `AISkirmishPlayer.
 Remaining script boundary: map-authored global scripts may have no current player or owning object/team. Such source-less script references intentionally retain legacy/base behavior until the map/script loading path itself carries a stable Fusion source identity. The Android GeneralsMD script code contains source-aware Add/RemoveCommandBarButton handling through the current script player; the desktop Generals counterpart still needs parity review. This pass is a targeted caller migration, not proof every script action/condition is source-aware.
 
 Verification: source inspection and API-signature checks only. No C++ compile, Android build, JUnit run, script runtime test, or mixed-mod Skirmish was executed.
+
+
+### Follow-up: script target filters and desktop/mobile parity review (2026-12-26)
+
+Continued the script caller audit after the first AI/source-context entry:
+
+- Android GeneralsMD now resolves boobytrap templates from the affected unit's source, unit-targeted `ThingTemplate` filters from the acting unit's source, team-target filters from the team's controlling player's source, and `doModifyBuildableStatus` from the current script player's source when available.
+- Desktop Generals received the matching current-script-player buildability lookup and unit/team target-filter source propagation for the corresponding paths.
+- Team-level command-button script actions now consistently use the controlling player's source, including nearest-enemy/object/building targeting variants.
+- The GeneralsMD `doAddCommandBarButton` / `doRemoveCommandBarButton` path already carries current script source through the source-aware ThingTemplate, CommandSet, CommandButton and override APIs. The Generals counterpart still uses legacy unqualified lookups and its GameLogic override API does not expose the same source-qualified overload; keep this as an explicit parity blocker rather than silently claiming desktop parity.
+
+This remains source-level work. No compile or runtime test has been performed. Map scripts without a current player/team/object still have no intrinsic source identity and need a source-aware script-loading context before arbitrary map-authored references can be isolated.
