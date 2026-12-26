@@ -530,6 +530,11 @@ AsciiString TheThingTemplateBeingParsedName;
 		if (reskinTmpl)
 		{
 			thingTemplate->copyFrom(static_cast<const ThingTemplate*>(reskinTmpl->getFinalOverride()));
+			// copyFrom also copies Overridable bookkeeping. Restore the destination's
+			// independent chain state so a reskin cannot lose its map-reset lifetime.
+			thingTemplate->resetOverrideState();
+			if (ini->getLoadType() == INI_LOAD_CREATE_OVERRIDES)
+				thingTemplate->markAsOverride();
 			thingTemplate->setCopiedFromDefault();
 			thingTemplate->setReskinnedFrom(reskinTmpl);
 			ini->initFromINI( thingTemplate, thingTemplate->getReskinFieldParse() );
