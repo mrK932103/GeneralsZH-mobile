@@ -173,8 +173,10 @@ ThingTemplate *ThingFactory::newTemplate( const AsciiString& name, const AsciiSt
 	if( defaultT )
 	{
 
-		// copy over static data
-		*newTemplate = *defaultT;
+		// Copy the effective default values, but never attach this new
+		// source-owned root to the default template's live override chain.
+		*newTemplate = *static_cast<const ThingTemplate*>(defaultT->getFinalOverride());
+		newTemplate->resetOverrideState();
 		newTemplate->setCopiedFromDefault();
 
 	}
