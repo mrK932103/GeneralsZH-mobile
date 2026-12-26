@@ -172,6 +172,7 @@ TextureClass *	W3DAssetManager::Get_Texture
 	)
 {
 	if (!filename || !*filename) return nullptr;
+	if (texture_format == WW3D_FORMAT_U8V8) mip_level_count = MIP_LEVELS_1;
 	if (_strnicmp(filename, "ZHC", 3) == 0) allow_reduction = false;
 	StringClass lowerCaseName(filename, true);
 	_strlwr(lowerCaseName.Peek_Buffer());
