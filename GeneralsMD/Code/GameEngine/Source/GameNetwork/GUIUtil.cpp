@@ -233,9 +233,11 @@ void PopulateColorComboBox(Int comboBox, GameWindow *comboArray[], GameInfo *myG
 
 // -----------------------------------------------------------------------------
 
-void PopulatePlayerTemplateComboBox(Int comboBox, GameWindow *comboArray[], GameInfo *myGame, Bool allowObservers)
+void PopulatePlayerTemplateComboBox(Int comboBox, GameWindow *comboArray[], GameInfo *myGame, Bool allowObservers, Bool allowFusionFactions)
 {
-	Int numPlayerTemplates = ThePlayerTemplateStore->getPlayerTemplateCount();
+	Int numPlayerTemplates = allowFusionFactions
+		? ThePlayerTemplateStore->getSelectablePlayerTemplateCount()
+		: ThePlayerTemplateStore->getPlayerTemplateCount();
 	UnicodeString playerTemplateName;
 
 	GadgetComboBoxReset(comboArray[comboBox]);
@@ -248,39 +250,62 @@ void PopulatePlayerTemplateComboBox(Int comboBox, GameWindow *comboArray[], Game
 
 	for (Int c=0; c<numPlayerTemplates; ++c)
 	{
-		const PlayerTemplate *fac = ThePlayerTemplateStore->getNthPlayerTemplate(c);
+		const PlayerTemplate *fac = allowFusionFactions
+			? ThePlayerTemplateStore->getNthSelectablePlayerTemplate(c)
+			: ThePlayerTemplateStore->getNthPlayerTemplate(c);
 		if (!fac)
 			continue;
 
 		if (fac->getStartingBuilding().isEmpty())
 			continue;
 
-		if ( myGame->oldFactionsOnly() && !fac->isOldFaction() )
-		  continue;
+		const Bool isFusionFaction = fac->getFusionSourceId().isNotEmpty();
 
-		// Prevent players from selecting the disabled Generals for use.
-		// This is also enforced at game loading (GameLogic.cpp and UserPreferences.cpp).
-		// @todo: unlock these when something rad happens
-		Bool disallowLockedGenerals = TRUE;
-		const GeneralPersona *general = TheChallengeGenerals->getGeneralByTemplateName(fac->getName());
-		Bool startsLocked = general ? !general->isStartingEnabled() : FALSE;
-		if (disallowLockedGenerals && startsLocked)
+		// Keep the original multiplayer restrictions for ordinary game factions.
+		// Source-tagged Fusion factions are explicitly opted into by the Skirmish UI.
+		if (!isFusionFaction && myGame->oldFactionsOnly() && !fac->isOldFaction())
 			continue;
 
+		// Challenge-generals locks belong to the base game's legacy faction set.
+		if (!isFusionFaction)
+		{
+			const GeneralPersona *general = TheChallengeGenerals ? TheChallengeGenerals->getGeneralByTemplateName(fac->getName()) : nullptr;
+			Bool startsLocked = general ? !general->isStartingEnabled() : FALSE;
+			if (startsLocked)
+				continue;
+		}
 
 		AsciiString side;
 		side.format("SIDE:%s", fac->getSide().str());
-		if (seenSides.find(side) != seenSides.end())
+		AsciiString sideKey = side;
+		if (isFusionFaction)
+		{
+			sideKey.concat("|");
+			sideKey.concat(fac->getFusionSourceId());
+		}
+		if (seenSides.find(sideKey) != seenSides.end())
 			continue;
 
-		seenSides.insert(side);
+		seenSides.insert(sideKey);
 
-		newIndex = GadgetComboBoxAddEntry(comboArray[comboBox], TheGameText->fetch(side), def->getColor());
+		if (isFusionFaction)
+		{
+			playerTemplateName = TheGameText->fetch(side);
+			playerTemplateName.concat(L" [");
+			UnicodeString sourceName;
+			sourceName.translate(fac->getFusionSourceId());
+			playerTemplateName.concat(sourceName);
+			playerTemplateName.concat(L"]");
+			newIndex = GadgetComboBoxAddEntry(comboArray[comboBox], playerTemplateName, def->getColor());
+		}
+		else
+		{
+			newIndex = GadgetComboBoxAddEntry(comboArray[comboBox], TheGameText->fetch(side), def->getColor());
+		}
 		GadgetComboBoxSetItemData(comboArray[comboBox], newIndex, (void *)c);
 	}
 	seenSides.clear();
 
-	// disabling observers for Multiplayer test
 	if (allowObservers)
 	{
 		def = TheMultiplayerSettings->getColor(PLAYERTEMPLATE_OBSERVER);
@@ -288,7 +313,6 @@ void PopulatePlayerTemplateComboBox(Int comboBox, GameWindow *comboArray[], Game
 		GadgetComboBoxSetItemData(comboArray[comboBox], newIndex, (void *)PLAYERTEMPLATE_OBSERVER);
 	}
 	GadgetComboBoxSetSelectedPos(comboArray[comboBox], 0);
-
 }
 
 // -----------------------------------------------------------------------------
