@@ -773,7 +773,10 @@ private:
 	Color												m_nightColor;	///<tweaked version of regular color to make it easier to see on night maps.
 	ProductionChangeMap					m_productionCostChanges;			///< Map to keep track of Faction specific discounts or penalties on prices of units
 	ProductionChangeMap					m_productionTimeChanges;			///< Map to keep track of Faction specific discounts or penalties on build times of units
-	ProductionVeterancyMap			m_productionVeterancyLevels;	///< Map to keep track of starting level of produced units
+	ProductionVeterancyMap			m_productionVeterancyLevels;
+	SourceProductionChangeMap		m_sourceProductionCostChanges;
+	SourceProductionChangeMap		m_sourceProductionTimeChanges;
+	SourceProductionVeterancyMap	m_sourceProductionVeterancyLevels;	///< Map to keep track of starting level of produced units
 	AIPlayer*										m_ai;													///< if PLAYER_COMPUTER, the entity that does the thinking
 	Int													m_mpStartIndex;								///< The player's starting index for multiplayer.
 	ResourceGatheringManager*		m_resourceGatheringManager;		///< Keeps track of all Supply Centers and Warehouses
