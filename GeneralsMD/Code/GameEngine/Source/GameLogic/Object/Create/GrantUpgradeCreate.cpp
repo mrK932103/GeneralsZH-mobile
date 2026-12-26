@@ -89,7 +89,9 @@ void GrantUpgradeCreate::onCreate()
 	{
 		if(	!currentStatus.test( OBJECT_STATUS_UNDER_CONSTRUCTION ) )
 		{
-			const AsciiString upgradeSourceId = getObject()->getTemplate()->getFusionSourceId();
+			const AsciiString upgradeSourceId = getObject()->getControllingPlayer()
+			? getObject()->getControllingPlayer()->getFusionSourceId()
+			: getObject()->getTemplate()->getFusionSourceId();
 		const UpgradeTemplate *upgradeTemplate = upgradeSourceId.isNotEmpty()
 			? TheUpgradeCenter->findUpgrade(getGrantUpgradeCreateModuleData()->m_upgradeName, upgradeSourceId)
 			: TheUpgradeCenter->findUpgrade(getGrantUpgradeCreateModuleData()->m_upgradeName);
@@ -125,7 +127,9 @@ void GrantUpgradeCreate::onBuildComplete()
 
 	CreateModule::onBuildComplete(); // extend
 
-	const AsciiString upgradeSourceId = getObject()->getTemplate()->getFusionSourceId();
+	const AsciiString upgradeSourceId = getObject()->getControllingPlayer()
+			? getObject()->getControllingPlayer()->getFusionSourceId()
+			: getObject()->getTemplate()->getFusionSourceId();
 		const UpgradeTemplate *upgradeTemplate = upgradeSourceId.isNotEmpty()
 			? TheUpgradeCenter->findUpgrade(getGrantUpgradeCreateModuleData()->m_upgradeName, upgradeSourceId)
 			: TheUpgradeCenter->findUpgrade(getGrantUpgradeCreateModuleData()->m_upgradeName);
