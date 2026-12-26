@@ -3025,6 +3025,7 @@ void W3DModelDraw::setModelState(const ModelConditionInfo* newState)
 		Matrix3D transform;
 		nukeCurrentRender(&transform);
 		Drawable* draw = getDrawable();
+		const ThingTemplate *tmplate = draw ? draw->getTemplate() : nullptr;
 
 		// create a new render object and set into drawable
 		if (newState->m_modelName.isEmpty())
