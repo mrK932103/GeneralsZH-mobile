@@ -394,7 +394,7 @@ bool HRawAnimClass::read_bit_channel(ChunkLoadClass & cload,BitChannelClass * * 
 	{
 		if (pre30)
 		{
-			channel->PivotIdx += 1;
+			channel->Set_Pivot(channel->Get_Pivot() + 1);
 		}
 
 		*newchan = channel;
