@@ -348,6 +348,8 @@ public:
 
 	Int getObjectCount(Int playerIndex, const AsciiString& objectTypeName) const;
 	void setObjectCount(Int playerIndex, const AsciiString& objectTypeName, Int newCount);
+	Int getObjectCount(Int playerIndex, const AsciiString& objectTypeName, const AsciiString& sourceId) const;
+	void setObjectCount(Int playerIndex, const AsciiString& objectTypeName, const AsciiString& sourceId, Int newCount);
 
 	//Kris: Moved to public... so that I can refresh it when building abilities in script dialogs.
 	void createNamedCache();
