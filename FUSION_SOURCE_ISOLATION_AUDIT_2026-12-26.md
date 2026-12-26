@@ -185,3 +185,21 @@ The follow-up trace is now complete for the three PlayerTemplate production-modi
 - Preserve the existing one-argument APIs for legacy/base-game callers and old maps. For Fusion objects, resolve exact source first and allow base-game fallback only; never allow a same-named sibling mod to satisfy the lookup.
 
 This confirms a real remaining cross-mod collision risk when different mods define same-named build templates and production modifiers. No code change was made yet: the call sites that supply build-template names must be migrated together with the Player API and parser. The earlier recommendation to avoid a parser-only patch remains in force.
+
+
+### Production modifier source-key isolation implemented (GeneralsMD)
+
+Implemented on the Fusion branch:
+
+- `PlayerTemplate` production modifier parsing now builds a key from the stable Fusion source ID plus the ThingTemplate name. Untagged/base-game INI entries retain their original `NAMEKEY(templateName)` key.
+- `Player` now exposes source-aware overloads for cost, time, and starting-veterancy modifier lookup. They check the exact source-qualified key first and then the base-game key; they never search a sibling mod's namespace. The original one-argument methods remain and preserve legacy/base-game behavior.
+- `Object::Object` passes the produced ThingTemplate's Fusion source ID when applying its initial production veterancy.
+- The map typedefs remain keyed by `NameKeyType`, so no snapshot/map serialization layout change was required.
+
+Changed files:
+- `GeneralsMD/Code/GameEngine/Source/Common/RTS/PlayerTemplate.cpp`
+- `GeneralsMD/Code/GameEngine/Include/Common/Player.h`
+- `GeneralsMD/Code/GameEngine/Source/Common/RTS/Player.cpp`
+- `GeneralsMD/Code/GameEngine/Source/GameLogic/Object/Object.cpp`
+
+Verification: reviewed the four Git diffs and traced the runtime starting-veterancy call into the source-aware overload. No compiler, native/Android build, or mixed-mod gameplay test has been run. Cost/time source-aware overloads are available for their production callers; a repository-wide compile/runtime audit is still needed to confirm every consumer passes the ThingTemplate source where applicable.
