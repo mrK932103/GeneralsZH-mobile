@@ -5120,7 +5120,10 @@ void ScriptActions::doScreenShake( UnsignedInt intensity )
 //-------------------------------------------------------------------------------------------------
 void ScriptActions::doModifyBuildableStatus( const AsciiString& objectType, Int buildableStatus )
 {
-	const ThingTemplate *templ = TheThingFactory->findTemplate(objectType);
+	Player *scriptPlayer = TheScriptEngine ? TheScriptEngine->getCurrentPlayer() : nullptr;
+	const ThingTemplate *templ = scriptPlayer
+		? TheThingFactory->findTemplate(objectType, scriptPlayer->getFusionSourceId())
+		: TheThingFactory->findTemplate(objectType);
 	if (!templ)
 	{
 		return;
@@ -5849,7 +5852,7 @@ void ScriptActions::doTeamUseCommandButtonOnNearestObjectType( const AsciiString
 	Object *bestObj = nullptr;
 
 	//First look for a specific object type (object lists will fail)
-	const ThingTemplate *thingTemplate = TheThingFactory->findTemplate( objectType, FALSE );
+	const ThingTemplate *thingTemplate = TheThingFactory->findTemplate( objectType, team->getControllingPlayer() ? team->getControllingPlayer()->getFusionSourceId() : AsciiString::TheEmptyString, FALSE );
 	if( thingTemplate )
 	{
 		PartitionFilterPlayerAffiliation f1(team->getControllingPlayer(), ALLOW_ENEMIES | ALLOW_NEUTRAL, true);
