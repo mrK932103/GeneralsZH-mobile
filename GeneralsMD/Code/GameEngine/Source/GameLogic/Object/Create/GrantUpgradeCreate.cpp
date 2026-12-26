@@ -89,7 +89,7 @@ void GrantUpgradeCreate::onCreate()
 	{
 		if(	!currentStatus.test( OBJECT_STATUS_UNDER_CONSTRUCTION ) )
 		{
-			const AsciiString upgradeSourceId = getObject()->getControllingPlayer()
+			const AsciiString upgradeSourceId = getObject()->getControllingPlayer() && getObject()->getControllingPlayer()->getFusionSourceId().isNotEmpty()
 			? getObject()->getControllingPlayer()->getFusionSourceId()
 			: getObject()->getTemplate()->getFusionSourceId();
 		const UpgradeTemplate *upgradeTemplate = upgradeSourceId.isNotEmpty()
