@@ -4877,7 +4877,7 @@ void AIUpdateInterface::xfer( Xfer *xfer )
 	if (xfer->getXferMode() == XFER_LOAD)
 	{
 		if (attackName.isNotEmpty()) {
-			m_attackInfo = TheScriptEngine->getAttackInfo(attackName, getObject() && getObject()->getTemplate() ? getObject()->getTemplate()->getFusionSourceId() : AsciiString::TheEmptyString);
+			m_attackInfo = TheScriptEngine->getAttackInfo(attackName, getObject() && getObject()->getControllingPlayer() ? getObject()->getControllingPlayer()->getFusionSourceId() : (getObject() && getObject()->getTemplate() ? getObject()->getTemplate()->getFusionSourceId() : AsciiString::TheEmptyString));
 		}
 	}
 
