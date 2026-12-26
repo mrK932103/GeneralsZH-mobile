@@ -562,6 +562,7 @@ static const Int PATH_DIAMETER_IN_CELLS = 6;
 Bool AIGroup::friend_computeGroundPath( const Coord3D *pos, CommandSourceType cmdSource )
 
 {
+	const TAiData *aiData = TheAI->getAiDataForObject(m_memberList.empty() ? nullptr : m_memberList.front());
 
 	if (m_dirty)
 		recompute();
@@ -577,7 +578,7 @@ Bool AIGroup::friend_computeGroundPath( const Coord3D *pos, CommandSourceType cm
 
 	Bool closeEnough = false;
 	getMinMaxAndCenter( &min, &max, &center );
-	Real distSqr = 4*sqr(TheAI->getAiData()->m_distanceRequiresGroup);
+	Real distSqr = 4*sqr(aiData->m_distanceRequiresGroup);
 
 	Int numInfantry = 0;
 	Int numVehicles = 0;
@@ -629,13 +630,13 @@ Bool AIGroup::friend_computeGroundPath( const Coord3D *pos, CommandSourceType cm
 
 	dx = max.x - min.x;
 	dy = max.y - min.y;
-	if (dx*dx + dy*dy > sqr(TheAI->getAiData()->m_distanceRequiresGroup)) {
+	if (dx*dx + dy*dy > sqr(aiData->m_distanceRequiresGroup)) {
 		distSqr = dx*dx+dy*dy;
 	}
-	if (distSqr < sqr(TheAI->getAiData()->m_minDistanceForGroup)) {
+	if (distSqr < sqr(aiData->m_minDistanceForGroup)) {
 		return false;
 	}
-	if (distSqr>sqr(TheAI->getAiData()->m_distanceRequiresGroup)) {
+	if (distSqr>sqr(aiData->m_distanceRequiresGroup)) {
 		closeEnough = true;
 	}
 	if (numInfantry>6) {
@@ -717,6 +718,7 @@ static void clampToMap(Coord3D *dest, PlayerType pt)
 Bool AIGroup::friend_moveInfantryToPos( const Coord3D *pos, CommandSourceType cmdSource )
 
 {
+	const TAiData *aiData = TheAI->getAiDataForObject(m_memberList.empty() ? nullptr : m_memberList.front());
 	if (m_groundPath==nullptr) return false;
 
 	Int numColumns = 3;
@@ -825,7 +827,7 @@ Bool AIGroup::friend_moveInfantryToPos( const Coord3D *pos, CommandSourceType cm
 		}
 
 	}
-	if (unitsToPath<TheAI->getAiData()->m_minInfantryForGroup) {
+	if (unitsToPath<aiData->m_minInfantryForGroup) {
 		return false;
 	}
 
@@ -1177,6 +1179,7 @@ void AIGroup::friend_moveFormationToPos( const Coord3D *pos, CommandSourceType c
 Bool AIGroup::friend_moveVehicleToPos( const Coord3D *pos, CommandSourceType cmdSource )
 
 {
+	const TAiData *aiData = TheAI->getAiDataForObject(m_memberList.empty() ? nullptr : m_memberList.front());
 
 	if (m_groundPath==nullptr) return false;
 
@@ -1293,7 +1296,7 @@ Bool AIGroup::friend_moveVehicleToPos( const Coord3D *pos, CommandSourceType cmd
 		}
 	}
 
-	if (unitsToPath<TheAI->getAiData()->m_minVehiclesForGroup) {
+	if (unitsToPath<aiData->m_minVehiclesForGroup) {
 		return false;
 	}
 
