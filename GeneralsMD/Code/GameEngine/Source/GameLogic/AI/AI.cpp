@@ -33,6 +33,7 @@
 #include "Common/GameState.h"
 #include "Common/PerfTimer.h"
 #include "Common/Player.h"
+#include "Common/Object.h"
 #include "Common/PlayerList.h"
 #include "Common/ThingTemplate.h"
 #include "Common/Xfer.h"
@@ -449,6 +450,13 @@ const TAiData *AI::getAiData(const AsciiString& sourceId) const
 			baseFallback = data;
 	}
 	return baseFallback;
+}
+
+const TAiData *AI::getAiDataForObject(const Object *object) const
+{
+	if (object && object->getTemplate())
+		return getAiData(object->getTemplate()->getFusionSourceId());
+	return getAiData(AsciiString::TheEmptyString);
 }
 
 const AISideInfo *AI::findSideInfo(const AsciiString& side, const AsciiString& sourceId) const
