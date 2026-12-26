@@ -4239,17 +4239,17 @@ void ScriptActions::doNamedFireSpecialPowerAtWaypoint( const AsciiString& unit, 
 	if (enemyPlayer == nullptr) return;
 	enemyNdx = enemyPlayer->getPlayerIndex();
 
-		Real radius = 50.0f;
+	Player *pPlayer = TheScriptEngine->getPlayerFromAsciiString(player);
+	if (pPlayer == nullptr) return;
+	const SpecialPowerTemplate *power = TheSpecialPowerStore->findSpecialPowerTemplate(specialPower, pPlayer->getFusionSourceId());
+	if (power == nullptr) return;
+
+	Real radius = 50.0f;
 	if (power->getRadiusCursorRadius()>radius) {
 		radius = power->getRadiusCursorRadius();
 	}
 
 	Player::PlayerTeamList::const_iterator it;
-
-	Player *pPlayer = TheScriptEngine->getPlayerFromAsciiString(player);
-	if (pPlayer==nullptr)
-		return;
-
 
 	for (it = pPlayer->getPlayerTeams()->begin(); it != pPlayer->getPlayerTeams()->end(); ++it)
 	{
