@@ -783,7 +783,7 @@ void AISkirmishPlayer::recruitSpecificAITeam(TeamPrototype *teamProto, Real recr
 		// Recruit.
 		for( i=0; i<teamProto->getTemplateInfo()->m_numUnitsInfo; i++ )
 		{
-			const ThingTemplate *thing = TheThingFactory->findTemplate( unitInfo[i].unitThingName );
+			const ThingTemplate *thing = TheThingFactory->findTemplate( unitInfo[i].unitThingName, m_player->getFusionSourceId() );
 			if (thing)
 			{
 				int count = unitInfo[i].maxUnits;
@@ -991,7 +991,7 @@ void AISkirmishPlayer::adjustBuildList(BuildListInfo *list)
 	Coord3D buildPos;
 	BuildListInfo *cur = list;
 	while (cur) {
-		const ThingTemplate *tTemplate = TheThingFactory->findTemplate(cur->getTemplateName());
+		const ThingTemplate *tTemplate = TheThingFactory->findTemplate(cur->getTemplateName(), m_player->getFusionSourceId());
 		if (tTemplate && tTemplate->isKindOf(KINDOF_COMMANDCENTER)) {
 			foundInBuildList = true;
 			buildPos = *cur->getLocation();
@@ -1043,7 +1043,7 @@ void AISkirmishPlayer::adjustBuildList(BuildListInfo *list)
 
 	cur = list;
 	while (cur) {
-		const ThingTemplate *tTemplate = TheThingFactory->findTemplate(list->getTemplateName());
+		const ThingTemplate *tTemplate = TheThingFactory->findTemplate(list->getTemplateName(), m_player->getFusionSourceId());
 		if (tTemplate && tTemplate->isKindOf(KINDOF_COMMANDCENTER)) {
 			foundInBuildList = true;
 			Coord3D curPos = *cur->getLocation();
