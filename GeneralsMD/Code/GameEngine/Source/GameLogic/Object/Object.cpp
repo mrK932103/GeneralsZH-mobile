@@ -3698,7 +3698,7 @@ void Object::updateObjValuesFromMapProperties(Dict* properties)
 
 		if (exists)
 		{
-			const UpgradeTemplate *ut = TheUpgradeCenter->findUpgrade(valStr, getControllingPlayer() ? getControllingPlayer()->getFusionSourceId() : getTemplate()->getFusionSourceId());
+			const UpgradeTemplate *ut = TheUpgradeCenter->findUpgrade(valStr, getControllingPlayer() && getControllingPlayer()->getFusionSourceId().isNotEmpty() ? getControllingPlayer()->getFusionSourceId() : getTemplate()->getFusionSourceId());
 			if (ut)
 				giveUpgrade(ut);
 		}
