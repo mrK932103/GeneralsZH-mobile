@@ -513,7 +513,7 @@ void ScriptActions::doCreateReinforcements(const AsciiString& team, const AsciiS
 	//If so, we'll be doing a lot of things differently!
 	Object *transport=nullptr;
 	ContainModuleInterface *contain = nullptr;
-	transportTemplate = TheThingFactory->findTemplate( pInfo->m_transportUnitType );
+	transportTemplate = TheThingFactory->findTemplate( pInfo->m_transportUnitType, theTeam->getControllingPlayer() ? theTeam->getControllingPlayer()->getFusionSourceId() : AsciiString::TheEmptyString );
 	if( transportTemplate )
 	{
 		transport = TheThingFactory->newObject( transportTemplate, theTeam );
@@ -549,7 +549,7 @@ void ScriptActions::doCreateReinforcements(const AsciiString& team, const AsciiS
 	for (i=0; i<pInfo->m_numUnitsInfo; i++)
 	{
 		// get thing template based from map object name
-		unitTemplate = TheThingFactory->findTemplate(pInfo->m_unitsInfo[i].unitThingName);
+		unitTemplate = TheThingFactory->findTemplate(pInfo->m_unitsInfo[i].unitThingName, theTeam->getControllingPlayer() ? theTeam->getControllingPlayer()->getFusionSourceId() : AsciiString::TheEmptyString);
 		Coord3D pos = origin;
 		if (unitTemplate && theTeam)
 		{
@@ -972,7 +972,7 @@ void ScriptActions::doCreateObject(const AsciiString& objectName, const AsciiStr
 	}
 	const ThingTemplate *thingTemplate;
 	// get thing template based from map object name
-	thingTemplate = TheThingFactory->findTemplate(thingName);
+	thingTemplate = TheThingFactory->findTemplate(thingName, theTeam->getControllingPlayer() ? theTeam->getControllingPlayer()->getFusionSourceId() : AsciiString::TheEmptyString);
 	if (thingTemplate) {
 		// create new object in the world
 		Object *obj = TheThingFactory->newObject( thingTemplate, theTeam );
@@ -1142,7 +1142,7 @@ void ScriptActions::createUnitOnTeamAt(const AsciiString& unitName, const AsciiS
 	}
 	const ThingTemplate *thingTemplate;
 	// get thing template based from map object name
-	thingTemplate = TheThingFactory->findTemplate(objType);
+	thingTemplate = TheThingFactory->findTemplate(objType, theTeam->getControllingPlayer() ? theTeam->getControllingPlayer()->getFusionSourceId() : AsciiString::TheEmptyString);
 	if (thingTemplate) {
 		// create new object in the world
 		Object *obj = TheThingFactory->newObject( thingTemplate, theTeam );
@@ -2009,7 +2009,7 @@ void ScriptActions::doTeamHuntWithCommandButton(const AsciiString& teamName, con
 	}
 
 
-	const CommandButton *commandButton = TheControlBar->findCommandButton( ability );
+	const CommandButton *commandButton = TheControlBar->findCommandButton( ability, theTeam->getControllingPlayer() ? theTeam->getControllingPlayer()->getFusionSourceId() : AsciiString::TheEmptyString);
 	if( !commandButton )
 	{
 		return;
@@ -5146,7 +5146,7 @@ void ScriptActions::doTeamUseCommandButtonOnNamed( const AsciiString& teamName, 
 	team->getTeamAsAIGroup(theGroup.Peek());
 #endif
 
-	const CommandButton *commandButton = TheControlBar->findCommandButton(commandAbility);
+	const CommandButton *commandButton = TheControlBar->findCommandButton(commandAbility, team->getControllingPlayer() ? team->getControllingPlayer()->getFusionSourceId() : AsciiString::TheEmptyString);
 	if(!commandButton) {
 		return;
 	}
