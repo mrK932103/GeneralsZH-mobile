@@ -254,3 +254,17 @@ Review notes:
 - No snapshot format change is needed: these maps are faction template configuration copied into the runtime Player, not mutable per-player save-state.
 
 Verification status: all touched files were re-fetched from the branch and checked for expected declarations, parser writes, Player copies, lookup overloads, and call-site propagation. The repository has not yet been compiled in this environment; Android/native build and mixed-mod runtime tests remain outstanding.
+
+
+### LAN/GameSpy options buffer — FS extension capacity reservation
+
+The optional `FS=` field was previously appended after the legacy slot list, but human-name truncation calculated its available capacity without accounting for the new suffix. This could make a valid long source ID push the serialized options string beyond `m_lanMaxOptionsLength` even though the old slot-name budget had been respected.
+
+Correction in `Core/GameEngine/Source/GameNetwork/GameInfo.cpp`:
+
+- The source list is now encoded once before the slot list is emitted.
+- The exact serialized `FS=...;` suffix length is reserved in the per-human-slot name budget.
+- The same precomputed suffix is appended after the unchanged legacy `S=` slot list.
+- This avoids duplicate source encoding and ensures name truncation accounts for the extension's real byte length.
+
+The existing final `m_lanMaxOptionsLength` debug assertion remains as a guard for any other fixed-field overflow. The change does not alter the legacy slot-list syntax or the source-ID parser. Multiplayer packet compatibility and mixed-version behavior still require runtime testing.
