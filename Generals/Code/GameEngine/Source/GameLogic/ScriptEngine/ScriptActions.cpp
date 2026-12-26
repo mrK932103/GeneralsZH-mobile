@@ -5899,10 +5899,7 @@ void ScriptActions::doTeamGuardInTunnelNetwork(const AsciiString& teamName)
 //-------------------------------------------------------------------------------------------------
 static AsciiString getCurrentScriptFusionSourceId()
 {
-	Player *player = TheScriptEngine ? TheScriptEngine->getCurrentPlayer() : nullptr;
-	return player && player->getPlayerTemplate()
-		? player->getPlayerTemplate()->getFusionSourceId()
-		: AsciiString::TheEmptyString;
+	return TheScriptEngine ? TheScriptEngine->getCurrentFusionSourceId() : AsciiString::TheEmptyString;
 }
 
 //-------------------------------------------------------------------------------------------------
