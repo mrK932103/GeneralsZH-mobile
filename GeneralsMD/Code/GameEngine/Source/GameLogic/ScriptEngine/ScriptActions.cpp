@@ -2161,7 +2161,7 @@ void ScriptActions::doTeamHuntWithCommandButton(const AsciiString& teamName, con
 			continue;
 		}
 		Bool foundCommand = false;
-		const CommandSet *commandSet = TheControlBar->findCommandSet( obj->getCommandSetString() );
+		const CommandSet *commandSet = TheControlBar->findCommandSet( obj->getCommandSetString(), obj->getTemplate()->getFusionSourceId() );
 		if( commandSet )
 		{
 			for( int i = 0; i < MAX_COMMANDS_PER_SET; i++ )
@@ -4157,7 +4157,7 @@ void ScriptActions::doEnableCountdownTimerDisplay()
 void ScriptActions::doNamedStopSpecialPowerCountdown(const AsciiString& unit, const AsciiString& specialPower, Bool stop)
 {
 	Object *theObj = TheScriptEngine->getUnitNamed( unit );
-	const SpecialPowerTemplate *power = TheSpecialPowerStore->findSpecialPowerTemplate(specialPower);
+	const SpecialPowerTemplate *power = TheSpecialPowerStore->findSpecialPowerTemplate(specialPower, theObj ? theObj->getTemplate()->getFusionSourceId() : AsciiString::TheEmptyString);
 	if (theObj && power)
 	{
 		SpecialPowerModuleInterface *mod = theObj->getSpecialPowerModule(power);
@@ -4174,7 +4174,7 @@ void ScriptActions::doNamedStopSpecialPowerCountdown(const AsciiString& unit, co
 void ScriptActions::doNamedSetSpecialPowerCountdown( const AsciiString& unit, const AsciiString& specialPower, Int seconds )
 {
 	Object *theObj = TheScriptEngine->getUnitNamed( unit );
-	const SpecialPowerTemplate *power = TheSpecialPowerStore->findSpecialPowerTemplate(specialPower);
+	const SpecialPowerTemplate *power = TheSpecialPowerStore->findSpecialPowerTemplate(specialPower, theObj ? theObj->getTemplate()->getFusionSourceId() : AsciiString::TheEmptyString);
 	if (theObj && power)
 	{
 		SpecialPowerModuleInterface *mod = theObj->getSpecialPowerModule(power);
@@ -4192,7 +4192,7 @@ void ScriptActions::doNamedSetSpecialPowerCountdown( const AsciiString& unit, co
 void ScriptActions::doNamedAddSpecialPowerCountdown( const AsciiString& unit, const AsciiString& specialPower, Int seconds )
 {
 	Object *theObj = TheScriptEngine->getUnitNamed( unit );
-	const SpecialPowerTemplate *power = TheSpecialPowerStore->findSpecialPowerTemplate(specialPower);
+	const SpecialPowerTemplate *power = TheSpecialPowerStore->findSpecialPowerTemplate(specialPower, theObj ? theObj->getTemplate()->getFusionSourceId() : AsciiString::TheEmptyString);
 	if (theObj && power)
 	{
 		SpecialPowerModuleInterface *mod = theObj->getSpecialPowerModule(power);
@@ -4210,7 +4210,7 @@ void ScriptActions::doNamedAddSpecialPowerCountdown( const AsciiString& unit, co
 void ScriptActions::doNamedFireSpecialPowerAtWaypoint( const AsciiString& unit, const AsciiString& specialPower, const AsciiString& waypoint )
 {
 	Object *theObj = TheScriptEngine->getUnitNamed( unit );
-	const SpecialPowerTemplate *power = TheSpecialPowerStore->findSpecialPowerTemplate(specialPower);
+	const SpecialPowerTemplate *power = TheSpecialPowerStore->findSpecialPowerTemplate(specialPower, theObj ? theObj->getTemplate()->getFusionSourceId() : AsciiString::TheEmptyString);
 	if (theObj && power)
 	{
 		SpecialPowerModuleInterface *mod = theObj->getSpecialPowerModule(power);
@@ -4235,7 +4235,7 @@ void ScriptActions::doSkirmishFireSpecialPowerAtMostCost( const AsciiString &pla
 	if (enemyPlayer == nullptr) return;
 	enemyNdx = enemyPlayer->getPlayerIndex();
 
-	const SpecialPowerTemplate *power = TheSpecialPowerStore->findSpecialPowerTemplate(specialPower);
+	const SpecialPowerTemplate *power = TheSpecialPowerStore->findSpecialPowerTemplate(specialPower, theObj ? theObj->getTemplate()->getFusionSourceId() : AsciiString::TheEmptyString);
 	if (power==nullptr)
 		return;
 	Real radius = 50.0f;
@@ -4307,7 +4307,7 @@ void ScriptActions::doNamedFireSpecialPowerAtNamed( const AsciiString& unit, con
 {
 	Object *theObj = TheScriptEngine->getUnitNamed( unit );
 	Object *theTarget = TheScriptEngine->getUnitNamed( target );
-	const SpecialPowerTemplate *power = TheSpecialPowerStore->findSpecialPowerTemplate(specialPower);
+	const SpecialPowerTemplate *power = TheSpecialPowerStore->findSpecialPowerTemplate(specialPower, theObj ? theObj->getTemplate()->getFusionSourceId() : AsciiString::TheEmptyString);
 	if (theObj && power && theTarget)
 	{
 		SpecialPowerModuleInterface *mod = theObj->getSpecialPowerModule(power);
@@ -4329,7 +4329,7 @@ void ScriptActions::doNamedUseCommandButtonAbility( const AsciiString& unit, con
 		return;
 	}
 
-	const CommandSet *commandSet = TheControlBar->findCommandSet( theObj->getCommandSetString() );
+	const CommandSet *commandSet = TheControlBar->findCommandSet( theObj->getCommandSetString(), theObj->getTemplate()->getFusionSourceId() );
 	if( commandSet )
 	{
 		for( Int i = 0; i < MAX_COMMANDS_PER_SET; i++ )
@@ -4363,7 +4363,7 @@ void ScriptActions::doNamedUseCommandButtonAbilityOnNamed( const AsciiString& un
 		return;
 	}
 
-	const CommandSet *commandSet = TheControlBar->findCommandSet( theObj->getCommandSetString() );
+	const CommandSet *commandSet = TheControlBar->findCommandSet( theObj->getCommandSetString(), theObj->getTemplate()->getFusionSourceId() );
 	if( commandSet )
 	{
 		for( Int i = 0; i < MAX_COMMANDS_PER_SET; i++ )
@@ -4397,7 +4397,7 @@ void ScriptActions::doNamedUseCommandButtonAbilityAtWaypoint( const AsciiString&
 		return;
 	}
 
-	const CommandSet *commandSet = TheControlBar->findCommandSet( theObj->getCommandSetString() );
+	const CommandSet *commandSet = TheControlBar->findCommandSet( theObj->getCommandSetString(), theObj->getTemplate()->getFusionSourceId() );
 	if( commandSet )
 	{
 		for( Int i = 0; i < MAX_COMMANDS_PER_SET; i++ )
@@ -4436,7 +4436,7 @@ void ScriptActions::doNamedUseCommandButtonAbilityUsingWaypointPath( const Ascii
 		return;
 	}
 
-	const CommandSet *commandSet = TheControlBar->findCommandSet( theObj->getCommandSetString() );
+	const CommandSet *commandSet = TheControlBar->findCommandSet( theObj->getCommandSetString(), theObj->getTemplate()->getFusionSourceId() );
 	if( commandSet )
 	{
 		for( Int i = 0; i < MAX_COMMANDS_PER_SET; i++ )
