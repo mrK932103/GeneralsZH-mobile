@@ -294,6 +294,8 @@ class AudioManager : public SubsystemInterface
 
 		// For Scripting
 		virtual Real getAudioLengthMS( const AudioEventRTS *event );
+		// Event-aware overload preserves Fusion source ownership for archive-backed audio.
+		virtual Real getFileLengthMS( const AudioEventRTS *event ) const;
 		virtual Real getFileLengthMS( AsciiString strToLoad ) const = 0;
 
 		// For the file cache to know when to remove files.
