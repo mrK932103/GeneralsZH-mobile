@@ -78,12 +78,10 @@ public:
 	void setStartPos( Int startPos ) { m_startPos = startPos; }
 	Int getStartPos() const { return m_startPos; }
 
-	void setPlayerTemplate( Int playerTemplate )
-	{ m_playerTemplate = playerTemplate;
-		if (playerTemplate <= PLAYERTEMPLATE_MIN)
-			m_startPos = -1;
-	 }
+	void setPlayerTemplate( Int playerTemplate );
 	Int getPlayerTemplate() const { return m_playerTemplate; }
+	const AsciiString& getPlayerTemplateSourceId() const { return m_playerTemplateSourceId; }
+	const AsciiString& getOriginalPlayerTemplateSourceId() const { return m_origPlayerTemplateSourceId; }
 
 	void setTeamNumber( Int teamNumber ) { m_teamNumber = teamNumber; }
 	Int getTeamNumber() const { return m_teamNumber; }
@@ -135,6 +133,8 @@ protected:
 	Int m_color;																			///< color, or -1 for random
 	Int m_startPos;																		///< start position, or -1 for random
 	Int m_playerTemplate;															///< PlayerTemplate
+	AsciiString m_playerTemplateSourceId;						///< stable Fusion source for selected faction
+	AsciiString m_origPlayerTemplateSourceId;		///< source for saved/original faction selection
 	Int m_teamNumber;																	///< alliance, -1 for none
 	Int m_origColor;																			///< color, or -1 for random
 	Int m_origStartPos;																		///< start position, or -1 for random
