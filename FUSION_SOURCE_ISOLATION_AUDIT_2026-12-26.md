@@ -713,3 +713,12 @@ Verification: source-level inspection only; ObjectReskin scenarios require runti
 A multiplayer determinism review caught a subtle issue in the newly added `AttackPriorityInfo::crc`: `AttackPriorityMap` is keyed by `ThingTemplate*`, so iterating that map directly can produce different ordering on different processes even when the logical priorities match. The CRC now re-keys entries into an ordered map using a length-prefixed `(Fusion source ID, ThingTemplate name)` key and hashes those stable keys plus priority values. This avoids address-dependent checksum divergence. Applied identically in Generals and GeneralsMD.
 
 Verification: source-level deterministic-order review only; multiplayer CRC comparison on two running clients remains pending.
+
+
+### Final AI global-settings call sites are source-aware (2026-12-26)
+
+A follow-up scan outside the dedicated AI directories found two remaining no-argument `TAiData` reads in each engine: object initialization used global `m_enableRepulsors`, and player-type selection used global `m_forceSkirmishAI`. Both now query the owning object's or player's Fusion source. The targeted scan of `GameLogic/Object`, `GameLogic/AI`, `GameLogic/Object/Update`, and `Common/RTS` found no remaining no-argument `TheAI->getAiData()` calls in those audited source groups.
+
+Changed in both engine trees: `GameLogic/Object/Object.cpp` and `Common/RTS/Player.cpp`.
+
+Verification: static source scan only. Full repository-wide compiler and runtime verification remains pending.
