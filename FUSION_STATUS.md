@@ -656,3 +656,8 @@ Named attack-priority sets now have source IDs, source-aware lookup, copy-on-wri
 ### LAN faction selector parity
 
 LAN player-template combo boxes now opt into the same combined base-plus-Fusion faction list as Skirmish in both Generals and GeneralsMD. Selecting a combined index uses `GameSlot::setPlayerTemplate`, which records the selected template's source ID; the existing `FS=` packet extension then transmits it. Runtime lobby and network tests remain pending.
+
+
+### Source-qualified script object-count history
+
+`PlayerLostObjectType` now keeps its prior-count cache per player, list/type name and Fusion source. Base counters retain legacy keys; old save keys remain readable as base history. This prevents same-named mod lists from sharing a lost-object baseline. Runtime and save tests remain pending.
