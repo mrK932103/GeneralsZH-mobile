@@ -1521,12 +1521,15 @@ void GameLogic::tryStartNewGame( Bool loadingSaveGame )
 			d.setUnicodeString(TheKey_playerDisplayName, slot->getName());
 			const PlayerTemplate* pt;
 			if (slot->getPlayerTemplate() >= 0)
-				pt = ThePlayerTemplateStore->getNthPlayerTemplate(slot->getPlayerTemplate());
+				pt = ThePlayerTemplateStore->getNthSelectablePlayerTemplate(slot->getPlayerTemplate());
 			else
 				pt = ThePlayerTemplateStore->findPlayerTemplate( TheNameKeyGenerator->nameToKey("FactionObserver") );
 			if (pt)
 			{
 				d.setAsciiString(TheKey_playerFaction, KEYNAME(pt->getNameKey()));
+				const AsciiString& factionSourceId = slot->getPlayerTemplateSourceId();
+				if (factionSourceId.isNotEmpty())
+					d.setAsciiString(TheKey_playerFactionSource, factionSourceId);
 			}
 
 			if (TheGameInfo->isPlayerPreorder(i))
