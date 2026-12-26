@@ -1712,6 +1712,11 @@ void SkirmishGameInfo::xfer( Xfer *xfer )
 		xfer->xferInt(&playerTemplate);
 		AsciiString playerTemplateSourceId = m_slot[slot]->getPlayerTemplateSourceId();
 		AsciiString origPlayerTemplateSourceId = m_slot[slot]->getOriginalPlayerTemplateSourceId();
+		if (xfer->getXferMode() == XFER_LOAD)
+		{
+			playerTemplateSourceId.clear();
+			origPlayerTemplateSourceId.clear();
+		}
 #if RTS_GENERALS
 		if (version >= 3)
 #else
