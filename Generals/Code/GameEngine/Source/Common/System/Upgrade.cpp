@@ -323,16 +323,18 @@ UpgradeTemplate *UpgradeCenter::findNonConstUpgradeByKey( NameKeyType key )
 UpgradeTemplate *UpgradeCenter::findNonConstUpgradeByKey(
 	NameKeyType key, const AsciiString& sourceId )
 {
-	if (sourceId.isNotEmpty())
+	if (sourceId.isEmpty())
+		return findNonConstUpgradeByKey(key);
+
+	// Parsing a Fusion definition must never return a base-game or sibling-mod
+	// object for mutation. The parser will create a source-owned copy if absent.
+	for (UpgradeTemplate *upgrade = m_upgradeList; upgrade; upgrade = upgrade->friend_getNext())
 	{
-		for (UpgradeTemplate *upgrade = m_upgradeList; upgrade; upgrade = upgrade->friend_getNext())
-		{
-			if (upgrade->getUpgradeNameKey() == key &&
-				upgrade->getFusionSourceId() == sourceId)
-				return upgrade;
-		}
+		if (upgrade->getUpgradeNameKey() == key &&
+			upgrade->getFusionSourceId().compareNoCase(sourceId) == 0)
+			return upgrade;
 	}
-	return findNonConstUpgradeByKey(key);
+	return nullptr;
 }
 
 // ------------------------------------------------------------------------------------------------
