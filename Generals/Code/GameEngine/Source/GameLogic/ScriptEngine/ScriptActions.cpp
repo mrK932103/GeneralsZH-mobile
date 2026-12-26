@@ -5441,7 +5441,7 @@ void ScriptActions::doTeamUseCommandButtonOnNearestObjectType( const AsciiString
 		return;
 	}
 
-	const ThingTemplate *thingTemplate = TheThingFactory->findTemplate(objectType, FALSE);
+	const ThingTemplate *thingTemplate = TheThingFactory->findTemplate(objectType, team->getControllingPlayer() ? team->getControllingPlayer()->getFusionSourceId() : AsciiString::TheEmptyString, FALSE);
 	if (!thingTemplate) {
 		return;
 	}
