@@ -227,7 +227,8 @@ int HTreeManagerClass::Load_Tree(ChunkLoadClass & cload)
 		}
 		newtree->Set_Cache_Key(cacheKey);
 
-		if (Get_Tree_ID(newtree->Get_Name()) != -1)
+		// Keep the fixed-size manager bounded when loading many mod assets.
+		if (NumTrees >= MAX_TREES || Get_Tree_ID(newtree->Get_Name()) != -1)
 		{
 			delete newtree;
 			goto Error;
@@ -319,10 +320,9 @@ HTreeClass * HTreeManagerClass::Get_Tree(const char * name)
 		cacheKey += "::";
 		cacheKey += lowerCaseName;
 	}
-	HTreeClass* tree = TreeHash.Get(cacheKey);
-	if (!tree && !sourceId.Is_Empty())
-		tree = TreeHash.Get(lowerCaseName);
-	return tree;
+	// Never fall back to an unqualified key while a mod source is active.
+	// Another mod may define the same hierarchy name with a different skeleton.
+	return TreeHash.Get(cacheKey);
 }
 
 
