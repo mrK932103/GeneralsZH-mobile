@@ -232,6 +232,7 @@ void		FileSystem::init()
 {
 	TheLocalFileSystem->init();
 	TheArchiveFileSystem->init();
+	TheArchiveFileSystem->setFocus(m_focus);
 }
 
 //============================================================================
