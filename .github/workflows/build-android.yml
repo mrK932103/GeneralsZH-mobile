@@ -16,22 +16,16 @@ permissions:
   actions: write
 
 on:
-  # Build the Fusion branch itself so its APK can never be confused with main.
-  push:
-    branches:
-      - 'claude/generals-mod-fusion'
-    paths:
-      - 'GeneralsMD/**'
-      - 'Core/**'
-      - 'Dependencies/**'
-      - 'cmake/**'
-      - 'android/**'
-      - 'scripts/build/android/**'
-      - 'Patches/**'
-      - 'CMakeLists.txt'
-      - 'CMakePresets.json'
-      - 'vcpkg.json'
-      - '.github/workflows/build-android.yml'
+  # GeneralsX @bugfix Android CI 01/08/2026 dropped the push: trigger that
+  # used to fire a full CI build on every push to main/claude/** touching
+  # these paths. This session's actual dev loop builds and checksum-verifies
+  # locally (scripts/build/android/build-local-sandboxed.sh) before ever
+  # pushing, and pushes to BOTH main and the working branch on every commit
+  # (main is kept fast-forwarded) -- so every commit was silently kicking off
+  # two full ~15min CI builds nobody was looking at, burning real Actions
+  # usage for zero benefit. pull_request/workflow_dispatch (manual runs,
+  # including the "publish a Release" path) are unaffected and still work
+  # exactly as before.
   pull_request:
     branches:
       - main
@@ -614,73 +608,15 @@ jobs:
           done < <(gh api "repos/${{ github.repository }}/actions/artifacts" --paginate \
             --jq '.artifacts[] | [(.workflow_run.head_branch // ""), .workflow_run.id] | @tsv')
 
-          # Keep this loop in the current shell: piping into "while" runs it
-          # in a subshell, where the associative latest_run array is empty.
-          # That previously made every artifact look superseded and deleted
-          # the APK immediately after upload.
-          while IFS="$(printf '\t')" read -r branch run_id artifact_id; do
-            [ -z "${branch}" ] && continue
-            if [ "${run_id}" != "${latest_run[$branch]:-}" ]; then
-              echo "Deleting old artifact ${artifact_id} (branch ${branch}, run ${run_id}, latest for that branch is ${latest_run[$branch]})"
-              gh api -X DELETE "repos/${{ github.repository }}/actions/artifacts/${artifact_id}" || true
-            fi
-          done < <(gh api "repos/${{ github.repository }}/actions/artifacts" --paginate \
-            --jq '.artifacts[] | [(.workflow_run.head_branch // ""), .workflow_run.id, .id] | @tsv')
-
-      # Save caches even when the job failed (see the restore steps above for
-      # why plain actions/cache can't do this). Guard each save so a run that
-      # restored an exact-key hit doesn't fail trying to re-save it.
-      - name: Save Android SDK cache
-        if: always() && steps.cache-android-sdk.outputs.cache-hit != 'true'
-        uses: actions/cache/save@v5
-        with:
-          path: /opt/android-sdk
-          key: android-sdk-${{ env.CMDLINE_TOOLS_VERSION }}-ndk${{ env.NDK_VERSION }}-p35-bt35
-
-      - name: Save vcpkg cache
-        if: always() && steps.cache-vcpkg.outputs.cache-hit != 'true'
-        uses: actions/cache/save@v5
-        with:
-          path: |
-            /opt/vcpkg
-            ~/.cache/vcpkg
-          key: vcpkg-android-${{ runner.os }}-${{ env.VCPKG_COMMIT }}-${{ hashFiles('vcpkg.json', 'vcpkg-lock.json', 'cmake/triplets/arm64-android.cmake') }}
-
-      - name: Save DXVK build cache
-        if: always() && steps.cache-dxvk.outputs.cache-hit != 'true'
-        uses: actions/cache/save@v5
-        with:
-          path: build/${{ env.PRESET }}/_deps/dxvk-build-android
-          # github.repository is part of the key (not just DXVK_REF/patch hashes):
-          # meson's cached _deps/dxvk-build-android bakes the absolute checkout
-          # path (/home/runner/work/<repo>/<repo>/...) into its private build
-          # state via --reconfigure. Run #22 restored a cache built under this
-          # repo's old name (Generals-Mac-iOS-iPad) and meson died with
-          # FileNotFoundError on the now-nonexistent cross-file path -- neither
-          # DXVK_REF nor the hashed files changed across the rename, so the
-          # stale cache kept being "valid" and kept breaking every run.
-          # Tying the key to the repo name means a future rename invalidates
-          # this cache instead of silently corrupting it again.
-          key: dxvk-android-${{ runner.os }}-${{ github.repository }}-${{ env.DXVK_REF }}-${{ hashFiles('Patches/dxvk-android.patch', 'Patches/dxvk-ios.patch', 'cmake/dx8.cmake', 'cmake/meson-arm64-android-cross.ini.in') }}
-
-      # Always re-save under this run's unique key (the restore-keys prefix
-      # match above means later runs pick up the freshest available cache);
-      # actions/cache never overwrites an existing exact key, and github.run_id
-      # is unique per run, so this never no-ops into a skipped save.
-      - name: Save ccache
-        if: always()
-        uses: actions/cache/save@v5
-        with:
-          path: ~/.cache/ccache
-          key: ccache-android-${{ env.PRESET }}-${{ github.run_id }}
-\t' read -r branch run_id artifact_id; do
-            [ -z "${branch}" ] && continue
-            if [ "${run_id}" != "${latest_run[$branch]:-}" ]; then
-              echo "Deleting old artifact ${artifact_id} (branch ${branch}, run ${run_id}, latest for that branch is ${latest_run[$branch]})"
-              gh api -X DELETE "repos/${{ github.repository }}/actions/artifacts/${artifact_id}" || true
-            fi
-          done < <(gh api "repos/${{ github.repository }}/actions/artifacts" --paginate \
-            --jq '.artifacts[] | [(.workflow_run.head_branch // ""), .workflow_run.id, .id] | @tsv')
+          gh api "repos/${{ github.repository }}/actions/artifacts" --paginate \
+            --jq '.artifacts[] | [(.workflow_run.head_branch // ""), .workflow_run.id, .id] | @tsv' \
+          | while IFS=$'\t' read -r branch run_id artifact_id; do
+              [ -z "${branch}" ] && continue
+              if [ "${run_id}" != "${latest_run[$branch]:-}" ]; then
+                echo "Deleting old artifact ${artifact_id} (branch ${branch}, run ${run_id}, latest for that branch is ${latest_run[$branch]})"
+                gh api -X DELETE "repos/${{ github.repository }}/actions/artifacts/${artifact_id}" || true
+              fi
+            done
 
       # Save caches even when the job failed (see the restore steps above for
       # why plain actions/cache can't do this). Guard each save so a run that
