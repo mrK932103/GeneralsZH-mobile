@@ -969,9 +969,17 @@ AsciiString GameInfoToAsciiString( const GameInfo *game )
 		{
 			if (hasFactionSources)
 				factionSources.concat('|');
+			const PlayerTemplate *faction = ThePlayerTemplateStore->getNthSelectablePlayerTemplate(
+				slot->getPlayerTemplate());
+			if (faction == nullptr || faction->getFusionSourceId() != slot->getPlayerTemplateSourceId())
+			{
+				DEBUG_LOG(("GameInfo: refusing to publish a Fusion faction with a stale template/source pair in slot %d.", i));
+				return AsciiString::TheEmptyString;
+			}
 			AsciiString encodedSource = percentEncodeMapName(slot->getPlayerTemplateSourceId());
+			AsciiString encodedFaction = percentEncodeMapName(faction->getName());
 			AsciiString entry;
-			entry.format("%d,%s", i, encodedSource.str());
+			entry.format("%d,%s,%s", i, encodedSource.str(), encodedFaction.str());
 			factionSources.concat(entry);
 			hasFactionSources = TRUE;
 		}
@@ -1285,6 +1293,7 @@ Bool ParseAsciiStringToGameInfo(GameInfo *game, AsciiString options)
 				char *entryPos = nullptr;
 				char *slotToken = strtok_r(entry, ",", &entryPos);
 				char *sourceToken = strtok_r(nullptr, ",", &entryPos);
+				char *factionToken = strtok_r(nullptr, ",", &entryPos);
 				if (!slotToken || !sourceToken)
 				{
 					optionsOk = FALSE;
@@ -1304,6 +1313,33 @@ Bool ParseAsciiStringToGameInfo(GameInfo *game, AsciiString options)
 				{
 					optionsOk = FALSE;
 					break;
+				}
+				// Resolve the faction by its stable INI name and source, not a peer-local index.
+				// The optional third field keeps compatibility with earlier Fusion builds.
+				if (factionToken != nullptr && factionToken[0] != '\0')
+				{
+					AsciiString decodedFaction = percentDecodeMapName(AsciiString(factionToken));
+					Int resolvedTemplate = -1;
+					for (Int templateIndex = 0;
+						templateIndex < ThePlayerTemplateStore->getSelectablePlayerTemplateCount();
+						++templateIndex)
+					{
+						const PlayerTemplate *candidate =
+							ThePlayerTemplateStore->getNthSelectablePlayerTemplate(templateIndex);
+						if (candidate != nullptr &&
+							candidate->getFusionSourceId() == decodedSource &&
+							candidate->getName().compareNoCase(decodedFaction) == 0)
+						{
+							resolvedTemplate = templateIndex;
+							break;
+						}
+					}
+					if (decodedFaction.isEmpty() || resolvedTemplate < 0)
+					{
+						optionsOk = FALSE;
+						break;
+					}
+					newSlot[parsedSlot].setPlayerTemplate(resolvedTemplate);
 				}
 				seenFusionSource[parsedSlot] = TRUE;
 				newSlot[parsedSlot].setPlayerTemplateSourceId(decodedSource);
