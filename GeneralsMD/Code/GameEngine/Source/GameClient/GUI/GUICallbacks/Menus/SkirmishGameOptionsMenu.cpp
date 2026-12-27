@@ -956,7 +956,16 @@ static void handlePlayerTemplateSelection(int index)
 		GameSlot * slot = myGame->getSlot(index);
     if(!slot)
       return;
-		if (playerTemplate == slot->getPlayerTemplate())
+		const PlayerTemplate *selectedFaction =
+			ThePlayerTemplateStore->getNthSelectablePlayerTemplate(playerTemplate);
+		if (selectedFaction == nullptr)
+			return;
+
+		// A numeric selector index is not a stable faction identity when multiple
+		// Fusion sources are loaded. Only treat the selection as unchanged when
+		// both the index and its owning source still match the slot.
+		if (playerTemplate == slot->getPlayerTemplate() &&
+			selectedFaction->getFusionSourceId() == slot->getPlayerTemplateSourceId())
 			return;
 
 		slot->setPlayerTemplate(playerTemplate);
