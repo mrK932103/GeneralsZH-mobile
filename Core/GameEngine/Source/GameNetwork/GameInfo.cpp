@@ -712,9 +712,10 @@ void GameInfo::setMapSize( UnsignedInt mapSize )
 			DEBUG_LOG(("GameInfo::setMapSize - could not find map file."));
 			getSlot(getLocalSlotNum())->setMapAvailability(false);
 		}
-		else if (m_mapCRC != it->second.m_CRC)
+		else if (m_mapCRC != it->second.m_CRC || m_mapSize != it->second.m_filesize)
 		{
-			DEBUG_LOG(("GameInfo::setMapSize - map CRC's do not match."));
+			DEBUG_LOG(("GameInfo::setMapSize - map CRC or size does not match (%X/%X, %u/%u).",
+				m_mapCRC, it->second.m_CRC, m_mapSize, it->second.m_filesize));
 			getSlot(getLocalSlotNum())->setMapAvailability(false);
 		}
 		else
