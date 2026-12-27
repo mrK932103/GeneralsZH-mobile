@@ -320,9 +320,14 @@ HTreeClass * HTreeManagerClass::Get_Tree(const char * name)
 		cacheKey += "::";
 		cacheKey += lowerCaseName;
 	}
-	// Never fall back to an unqualified key while a mod source is active.
-	// Another mod may define the same hierarchy name with a different skeleton.
-	return TreeHash.Get(cacheKey);
+	// A source-owned hierarchy wins, but shared base-game hierarchies remain valid
+	// dependencies when the selected mod does not provide its own copy. The
+	// unqualified key is reserved for base-game entries; sibling mods use their
+	// own source-qualified keys and can never be selected by this fallback.
+	HTreeClass *tree = TreeHash.Get(cacheKey);
+	if (tree == nullptr && !sourceId.Is_Empty())
+		tree = TreeHash.Get(lowerCaseName);
+	return tree;
 }
 
 
