@@ -337,18 +337,21 @@ UnsignedInt INI::loadDirectory( AsciiString dirName, INILoadType loadType, Xfer 
 
 	FilenameList filenameList;
 	dirName.concat('\\');
-	TheFileSystem->getFileListInDirectory(dirName, "*.ini", filenameList, subdirs);
-	// The global directory scan is a union of all mounted archives. For Fusion,
-	// retain only entries physically present in this source archive.
 	if (sourceId.isNotEmpty())
 	{
-		FilenameList sourceFiles;
-		for (FilenameList::const_iterator sourceIt = filenameList.begin(); sourceIt != filenameList.end(); ++sourceIt)
-		{
-			if (gxFusionSourceContainsFile(*sourceIt, sourceId))
-				sourceFiles.insert(*sourceIt);
-		}
-		filenameList.swap(sourceFiles);
+		// Reforged enumerates a focused source tree directly. Filtering the merged
+		// list afterwards can miss a sibling mod's same-named entry because the
+		// merged tree exposes only its winning entry for that path.
+		const std::string source(sourceId.str());
+		const std::string::size_type separator = source.find('!');
+		if (separator == std::string::npos || separator == 0)
+			throw INIException("Fusion source identity must contain a mod folder path and entry path");
+		const AsciiString modFolder(source.substr(0, separator).c_str());
+		TheFileSystem->getFileListInDirectoryForMod(modFolder, dirName, "*.ini", filenameList, subdirs);
+	}
+	else
+	{
+		TheFileSystem->getFileListInDirectory(dirName, "*.ini", filenameList, subdirs);
 	}
 	// GeneralsX @feature Android port 13/07/2026 GitHub issue #5: a real
 	// low-RAM device died silently (no exception, no crash.log) somewhere
