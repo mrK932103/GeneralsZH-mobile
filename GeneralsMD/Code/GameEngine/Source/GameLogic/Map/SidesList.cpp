@@ -602,6 +602,7 @@ void SidesList::loadModSkirmishScripts()
 			sideDict.setAsciiString(TheKey_playerFaction, pt->getName());
 			sideDict.setAsciiString(TheKey_playerFusionSource, pt->getFusionSourceId());
 			sideDict.setBool(TheKey_playerIsHuman, FALSE);
+			sideDict.setBool(TheKey_playerIsSkirmish, TRUE);
 			Bool hasDisplayName = FALSE;
 			sideDict.getUnicodeString(TheKey_playerDisplayName, &hasDisplayName);
 			if (!hasDisplayName)
