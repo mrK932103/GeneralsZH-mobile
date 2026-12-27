@@ -333,12 +333,12 @@ void ArchiveFileSystem::loadManagedMods()
 			const AsciiString archivePath = archiveFile->getPath();
 			std::string normalizedArchivePath(archivePath.str());
 			for (size_t p = 0; p < normalizedArchivePath.size(); ++p)
-				if (normalizedArchivePath[p] == '\\\\') normalizedArchivePath[p] = '/';
+				if (normalizedArchivePath[p] == '\\') normalizedArchivePath[p] = '/';
 			for (size_t folderIndex = 0; folderIndex < modFolders.size(); ++folderIndex)
 			{
 				std::string normalizedFolder = modFolders[folderIndex];
 				for (size_t p = 0; p < normalizedFolder.size(); ++p)
-					if (normalizedFolder[p] == '\\\\') normalizedFolder[p] = '/';
+					if (normalizedFolder[p] == '\\') normalizedFolder[p] = '/';
 				while (!normalizedFolder.empty() && normalizedFolder[normalizedFolder.size() - 1] == '/') normalizedFolder.erase(normalizedFolder.size() - 1);
 				if (!normalizedFolder.empty() && normalizedArchivePath.size() > normalizedFolder.size()
 					&& strncasecmp(normalizedArchivePath.c_str(), normalizedFolder.c_str(), normalizedFolder.size()) == 0
@@ -652,8 +652,8 @@ ArchiveFile* ArchiveFileSystem::getModArchiveFile(const AsciiString& filename, c
 	{
 		std::string requested(modFolder.str());
 		std::string configured(folders[i]);
-		for (size_t p = 0; p < requested.size(); ++p) if (requested[p] == '\\\\') requested[p] = '/';
-		for (size_t p = 0; p < configured.size(); ++p) if (configured[p] == '\\\\') configured[p] = '/';
+		for (size_t p = 0; p < requested.size(); ++p) if (requested[p] == '\\') requested[p] = '/';
+		for (size_t p = 0; p < configured.size(); ++p) if (configured[p] == '\\') configured[p] = '/';
 		while (!requested.empty() && requested[requested.size() - 1] == '/') requested.erase(requested.size() - 1);
 		while (!configured.empty() && configured[configured.size() - 1] == '/') configured.erase(configured.size() - 1);
 		if (requested.compare(0, configured.size(), configured) != 0 || requested.size() != configured.size())
