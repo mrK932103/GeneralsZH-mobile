@@ -3838,7 +3838,7 @@ void W3DDisplay::preloadTextureAssets( AsciiString texture )
 
 //-------------------------------------------------------------------------------------------------
 //-------------------------------------------------------------------------------------------------
-void W3DDisplay::doSmartAssetPurgeAndPreload(const char* usageFileName)
+void W3DDisplay::doSmartAssetPurgeAndPreload(const char* usageFileName, FileInstance instance)
 {
 	if (!m_assetManager || !usageFileName || !*usageFileName)
 		return;
@@ -3846,7 +3846,7 @@ void W3DDisplay::doSmartAssetPurgeAndPreload(const char* usageFileName)
 	DynamicVectorClass<StringClass> names(8000);
 
 	// use TheFileSystem here so we can bigify these files
-	File* f = TheFileSystem->openFile(usageFileName, File::READ | File::TEXT);
+	File* f = TheFileSystem->openFile(usageFileName, File::READ | File::TEXT, File::BUFFERSIZE, instance);
 	if (f)
 	{
 		for (;;)

@@ -2696,7 +2696,18 @@ void GameLogic::loadMapINI( AsciiString mapName )
 		const char* ASSET_USAGE_FILE_NAME = "AssetUsage.txt";
 		snprintf(fullFledgeFilename, ARRAY_SIZE(fullFledgeFilename), "%s\\%s", filename, ASSET_USAGE_FILE_NAME);
 		// note: call this EVEN IF THE FILE IN QUESTION DOES NOT EXIST.
-		TheDisplay->doSmartAssetPurgeAndPreload(fullFledgeFilename);
+		FileInstance assetUsageInstance = 0;
+		if (mapSourceId.isNotEmpty())
+		{
+			const std::string source(mapSourceId.str());
+			const std::string::size_type separator = source.find('!');
+			if (separator != std::string::npos && separator > 0)
+			{
+				const AsciiString modFolder(source.substr(0, separator).c_str());
+				TheFileSystem->getFileInstanceForMod(fullFledgeFilename, modFolder, &assetUsageInstance);
+			}
+		}
+		TheDisplay->doSmartAssetPurgeAndPreload(fullFledgeFilename, assetUsageInstance);
 	}
 
 }
