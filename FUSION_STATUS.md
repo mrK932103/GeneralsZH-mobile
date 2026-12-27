@@ -805,3 +805,18 @@ Commits:
 - be00f467596ece5de7e84a618fd08e8ccc69d9c0
 
 Verification: source-level inspection only. No compile, Android build, filesystem test, or mixed-mod runtime test has been run. This API is not yet wired into the full mod-faction load lifecycle; the next step is to port the Reforged GlobalData focus loop and align PlayerTemplate's m_modIndex with Android's managed-mod order before adapting the complete SidesList script namespace.
+
+
+### PlayerTemplate Reforged identity parity started (2026-12-27)
+
+Added the Reforged-compatible zero-based mod identity to Android PlayerTemplate while retaining the existing Fusion source ID used by Android's source-qualified registries. New templates derive m_modIndex from the managed-mod folder prefix in the INI source identity (<folder>!<archive>), matching GXManagedMods::folders() order; base-game or non-managed sources remain -1. The header now exposes setModIndex/getModIndex/isRandomExcluded, and the constructor initializes the index to -1 as in Reforged.
+
+Files changed:
+- GeneralsMD/Code/GameEngine/Include/Common/PlayerTemplate.h
+- GeneralsMD/Code/GameEngine/Source/Common/RTS/PlayerTemplate.cpp
+
+Commits:
+- 0e55d14fb2fffcf7d6ed8635418c9cae42ea58a3
+- 5f1a61697a9146a9de44892b483fc79e39f7bacf
+
+Verification: source-level inspection only. This does not yet change faction enumeration, random exclusion, source focus during INI loading, or Skirmish script ownership. Those remain pending; no native compile or Android build has been run.
