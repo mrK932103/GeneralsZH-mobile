@@ -48,11 +48,56 @@
 
 #include "Common/GameCommon.h"
 #include "Common/PlayerTemplate.h"
+#include "Common/GXManagedMods.h"
+
+#include <cctype>
+#include <string>
 #include "Common/Player.h"
 #include "Common/INI.h"
 #include "Common/Science.h"
 #include "GameClient/Image.h"
 
+
+
+// Map the Android source identity ("<managed mod folder>!<archive>") to the
+// same zero-based mod index used by Reforged's PlayerTemplate::m_modIndex.
+static Int gxPlayerTemplateModIndex(const AsciiString& sourceId)
+{
+	if (sourceId.isEmpty())
+		return -1;
+
+	const std::string source(sourceId.str());
+	const std::string::size_type separator = source.find('!');
+	if (separator == std::string::npos || separator == 0)
+		return -1;
+
+	std::string wanted = source.substr(0, separator);
+	for (size_t i = 0; i < wanted.size(); ++i)
+	{
+		if (wanted[i] == '\\\\')
+			wanted[i] = '/';
+		wanted[i] = static_cast<char>(std::tolower(static_cast<unsigned char>(wanted[i])));
+	}
+	while (!wanted.empty() && wanted[wanted.size() - 1] == '/')
+		wanted.erase(wanted.size() - 1);
+
+	const std::vector<std::string>& folders = GXManagedMods::folders();
+	for (size_t mod = 0; mod < folders.size(); ++mod)
+	{
+		std::string candidate = folders[mod];
+		for (size_t i = 0; i < candidate.size(); ++i)
+		{
+			if (candidate[i] == '\\\\')
+				candidate[i] = '/';
+			candidate[i] = static_cast<char>(std::tolower(static_cast<unsigned char>(candidate[i])));
+		}
+		while (!candidate.empty() && candidate[candidate.size() - 1] == '/')
+			candidate.erase(candidate.size() - 1);
+		if (candidate == wanted)
+			return static_cast<Int>(mod);
+	}
+	return -1;
+}
 
 ///////////////////////////////////////////////////////////////////////////////////////////////////
 // PRIVATE DATA ///////////////////////////////////////////////////////////////////////////////////
@@ -205,6 +250,7 @@ AsciiString PlayerTemplate::getStartingUnit( Int i ) const
 //-----------------------------------------------------------------------------
 PlayerTemplate::PlayerTemplate() :
 	m_nameKey(NAMEKEY_INVALID),
+	m_modIndex(-1),
 	m_observer(false),
 	m_playableSide(false),
   m_oldFaction(false),
@@ -513,6 +559,7 @@ void PlayerTemplateStore::getAllSideStrings(AsciiStringList *outStringList)
 		ini->initFromINI( &npt, npt.getFieldParse() );
 		npt.setNameKey(namekey);
 		npt.setFusionSourceId(sourceId);
+		npt.setModIndex(gxPlayerTemplateModIndex(sourceId));
 		ThePlayerTemplateStore->m_playerTemplates.push_back(npt);
 	}
 
