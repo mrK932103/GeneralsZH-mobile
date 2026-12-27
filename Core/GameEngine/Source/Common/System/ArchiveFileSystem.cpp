@@ -169,7 +169,15 @@ static Bool gxIsDataModArchive(const AsciiString &baseName, ArchiveFile *archive
 // ArchivedFileInfo
 //------------------------------------------------------
 ArchiveFileSystem::ArchiveFileSystem()
+	: m_focus(FILE_FOCUS_ALL)
 {
+}
+
+void ArchiveFileSystem::setFocus(Int focus)
+{
+	if (focus == FILE_FOCUS_ALL || focus == FILE_FOCUS_RETAIL
+		|| (focus >= 0 && static_cast<size_t>(focus) < m_managedModRoots.size()))
+		m_focus = focus;
 }
 
 ArchiveFileSystem::~ArchiveFileSystem()
@@ -316,6 +324,15 @@ static void gxManagedModArchives(std::vector<AsciiString> &out)
 void ArchiveFileSystem::loadManagedMods()
 {
 	const std::vector<std::string>& modFolders = GXManagedMods::folders();
+	// Reforged keeps the retail tree available while each selected mod owns an isolated tree.
+	// Snapshot the already-mounted game archives before adding any launcher-managed mod archives.
+	if (m_managedModArchives.empty())
+	{
+		m_retailRoot = m_rootDirectory;
+		m_retailArchives.clear();
+		for (ArchiveFileMap::const_iterator archive = m_archiveFileMap.begin(); archive != m_archiveFileMap.end(); ++archive)
+			m_retailArchives.push_back(archive->first);
+	}
 	m_managedModRoots.clear();
 	m_managedModRoots.resize(modFolders.size());
 	std::vector<AsciiString> managedArchives;
@@ -549,14 +566,7 @@ void ArchiveFileSystem::loadMods()
 
 Bool ArchiveFileSystem::doesFileExist(const Char *filename, FileInstance instance) const
 {
-	ArchivedDirectoryInfoResult result = const_cast<ArchiveFileSystem*>(this)->getArchivedDirectoryInfo(filename);
-
-	if (!result.valid())
-		return false;
-
-	stl::const_range<ArchivedFileLocationMap> range = stl::get_range(result.dirInfo->m_files, result.lastToken, instance);
-
-	return range.valid();
+	return filename != nullptr && getArchiveFile(AsciiString(filename), instance) != nullptr;
 }
 
 ArchivedDirectoryInfo* ArchiveFileSystem::friend_getArchivedDirectoryInfo(const Char* directory)
@@ -628,7 +638,16 @@ Bool ArchiveFileSystem::getFileInfo(const AsciiString& filename, FileInfo *fileI
 
 ArchiveFile* ArchiveFileSystem::getArchiveFile(const AsciiString& filename, FileInstance instance) const
 {
-	ArchivedDirectoryInfoResult result = const_cast<ArchiveFileSystem*>(this)->getArchivedDirectoryInfo(filename.str());
+	ArchivedDirectoryInfo* root = nullptr;
+	if (m_focus == FILE_FOCUS_RETAIL)
+		root = const_cast<ArchivedDirectoryInfo*>(&m_retailRoot);
+	else if (m_focus >= 0)
+	{
+		if (static_cast<size_t>(m_focus) >= m_managedModRoots.size())
+			return nullptr;
+		root = const_cast<ArchivedDirectoryInfo*>(&m_managedModRoots[static_cast<size_t>(m_focus)]);
+	}
+	ArchivedDirectoryInfoResult result = const_cast<ArchiveFileSystem*>(this)->getArchivedDirectoryInfo(filename.str(), root);
 
 	if (!result.valid())
 		return nullptr;
@@ -785,11 +804,26 @@ Bool ArchiveFileSystem::getFileInstanceForMod(const AsciiString& filename, const
 
 void ArchiveFileSystem::getFileListInDirectory(const AsciiString& currentDirectory, const AsciiString& originalDirectory, const AsciiString& searchName, FilenameList &filenameList, Bool searchSubdirectories) const
 {
-	ArchiveFileMap::const_iterator it = m_archiveFileMap.begin();
-	while (it != m_archiveFileMap.end()) {
-		it->second->getFileListInDirectory(currentDirectory, originalDirectory, searchName, filenameList, searchSubdirectories);
-		it++;
+	if (m_focus >= 0)
+	{
+		const std::vector<std::string>& folders = GXManagedMods::folders();
+		if (static_cast<size_t>(m_focus) < folders.size())
+			getFileListInDirectoryForMod(AsciiString(folders[static_cast<size_t>(m_focus)].c_str()), originalDirectory, searchName, filenameList, searchSubdirectories);
+		return;
 	}
+	if (m_focus == FILE_FOCUS_RETAIL)
+	{
+		for (std::vector<AsciiString>::const_iterator it = m_retailArchives.begin(); it != m_retailArchives.end(); ++it)
+		{
+			ArchiveFileMap::const_iterator archive = m_archiveFileMap.find(*it);
+			if (archive != m_archiveFileMap.end() && archive->second != nullptr)
+				archive->second->getFileListInDirectory(currentDirectory, originalDirectory, searchName, filenameList, searchSubdirectories);
+		}
+		return;
+	}
+	for (ArchiveFileMap::const_iterator it = m_archiveFileMap.begin(); it != m_archiveFileMap.end(); ++it)
+		if (it->second != nullptr)
+			it->second->getFileListInDirectory(currentDirectory, originalDirectory, searchName, filenameList, searchSubdirectories);
 }
 
 // Enumerate files from one managed mod only. Archives are visited from highest
