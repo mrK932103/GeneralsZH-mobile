@@ -153,7 +153,7 @@ public:
 	void removeSide(Int i);
 	inline SidesInfo *getSideInfo(Int side);
 	inline SidesInfo *getSkirmishSideInfo(Int side);
-	Int getNumSkirmishSides() { return m_numSkirmishSides; }
+	Int getNumSkirmishSides() { return m_numSkirmishSides + (Int)m_modSkirmishSides.size(); }
 	SidesInfo *findSideInfo(AsciiString name, Int* index = nullptr);
 	SidesInfo *findSkirmishSideInfo(AsciiString name, Int* index = nullptr);
 
@@ -166,7 +166,7 @@ public:
 
 	inline TeamsInfo *getTeamInfo(Int team);
 	inline TeamsInfo *getSkirmishTeamInfo(Int team);
-	Int getNumSkirmishTeams() { return m_skirmishTeamrec.getNumTeams(); }
+	Int getNumSkirmishTeams() { return m_skirmishTeamrec.getNumTeams() + m_modSkirmishTeamrec.getNumTeams(); }
  	void addSkirmishTeam(const Dict* d);
 
 	TeamsInfo *findTeamInfo(AsciiString name, Int* index = nullptr);
@@ -198,6 +198,9 @@ protected:
 
 	TeamsInfoRec	m_teamrec;
 	TeamsInfoRec	m_skirmishTeamrec;
+	// Each managed mod owns its own AI player namespace; these records stay separate from map scripts.
+	std::vector<SidesInfo> m_modSkirmishSides;
+	TeamsInfoRec m_modSkirmishTeamrec;
 
 	Bool validateAllyEnemyList(const AsciiString& tname, AsciiString& allies);
 };
@@ -210,7 +213,9 @@ inline TeamsInfo * SidesList::getTeamInfo(Int team)
 
 inline TeamsInfo * SidesList::getSkirmishTeamInfo(Int team)
 {
-	return m_skirmishTeamrec.getTeamInfo(team);
+	if (team >= 0 && team < m_skirmishTeamrec.getNumTeams())
+		return m_skirmishTeamrec.getTeamInfo(team);
+	return m_modSkirmishTeamrec.getTeamInfo(team - m_skirmishTeamrec.getNumTeams());
 }
 
 inline SidesInfo * SidesList::getSideInfo(Int side)
@@ -226,10 +231,10 @@ inline SidesInfo * SidesList::getSideInfo(Int side)
 
 inline SidesInfo * SidesList::getSkirmishSideInfo(Int side)
 {
-	if (side>=0&&side<m_numSkirmishSides)
-	{
-		return(&m_skirmishSides[side]);
-	}
+	if (side >= 0 && side < m_numSkirmishSides)
+		return &m_skirmishSides[side];
+	if (side >= m_numSkirmishSides && side < getNumSkirmishSides())
+		return &m_modSkirmishSides[side - m_numSkirmishSides];
 	DEBUG_CRASH(("Out of range."));
 	throw ERROR_BAD_ARG;
 	return nullptr;
