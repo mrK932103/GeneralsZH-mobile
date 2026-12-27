@@ -755,3 +755,28 @@ Verification: source-level review only. No compile or W3D runtime test has yet v
 Inspected the current managed-mod archive implementation and its FileSystem/INI call paths. Source-tagged INI directory enumeration uses the selected mod's isolated archive tree; single-file existence checks and `prepFile()` use the same source-local tree; source-qualified reads do not use the merged sibling-mod view. The archive resolver normalizes slash styles and checks a folder boundary when assigning archives to each managed-mod root. Loose files are deliberately excluded from the mod-owned tree and remain global overrides for legacy unqualified reads.
 
 Still unverified: archive priority among multiple BIG files in one mod folder, duplicate relative paths across sibling mods, path-case behavior, loose-file precedence expectations, missing-file behavior, and all startup INI entry points. Add runtime or focused native tests before treating the archive layer as proven. No test was run as part of this audit.
+
+
+### Direction correction — Reforged is the implementation source (2026-12-27)
+
+The requested implementation rule is explicit: do not invent a separate Fusion architecture. Port the mechanisms that already exist in CnCGeneralsZH-Reforged, adapting only platform-specific details required by the Android port.
+
+Direct source comparison confirms the central Reforged design is broader than the current Android source-qualified registries:
+
+- `ArchiveFileSystem::loadMods()` + `keepModsApart()` + `addModArchive()` build one isolated archive root per mod. Retail remains the shared/default root.
+- `ArchiveFileSystem::focusedRoot()`, `inFocus()`, and `FileSystem::setFocus()` select the active mod's complete file view. `FILE_FOCUS_RETAIL` and mod focus also govern loose-file layers.
+- `FileSystem::modLayers()`, `modFolderFile()`, and `splitModName()` implement mod folders, patches, and explicit `M<n>~` source paths.
+- `PlayerTemplate::m_modIndex` is the source identity model for faction definitions.
+- `SidesList::loadModSkirmishScripts()`, `renameModMapNames()`, and `ModScriptNames` handle mod-owned Skirmish scripts, map sides, teams, build lists and script references through the same namespace model.
+
+The current Android branch instead has a managed-mod folder-root implementation, source-tagged INI loading, and many individually source-qualified runtime registries. These changes are not automatically equivalent to Reforged's focus/namespace architecture. They must be audited and reconciled against the reference implementation before being described as complete. The target is behavior parity, not preserving custom additions merely because they already exist.
+
+The assistant's previous HTree fallback edit was not supported by the Reforged implementation (whose HTree lookup is not modified in that way). That edit was reverted in commit `cdd502c5ab5d6918b593059a0987e333f934b425`. No further HTree behavior change should be made without a direct Reforged counterpart and a documented Android-specific reason.
+
+Reference files inspected:
+- Reforged `GeneralsMD/Code/GameEngine/Source/Common/System/ArchiveFileSystem.cpp`
+- Reforged `GeneralsMD/Code/GameEngine/Source/Common/System/FileSystem.cpp`
+- Reforged `GeneralsMD/Code/GameEngine/Source/Common/RTS/PlayerTemplate.cpp`
+- Reforged `GeneralsMD/Code/GameEngine/Source/GameLogic/Map/SidesList.cpp`
+
+Next implementation sequence must follow these reference files in order: first port the archive-root/focus model into the Android ArchiveFileSystem/FileSystem without losing Android managed-mod discovery and patch paths; then align PlayerTemplate identity to Reforged's mod-index model; then port the full SidesList script/map/team namespace logic. After that, audit the remaining runtime registries and resource loaders against Reforged call sites. Each change must cite its exact Reforged counterpart and record only actual verification.
