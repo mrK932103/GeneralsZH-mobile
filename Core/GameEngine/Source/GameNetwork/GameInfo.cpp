@@ -1134,12 +1134,8 @@ Bool ParseAsciiStringToGameInfo(GameInfo *game, AsciiString options)
 	char *strPos, *keyValPair;
 	GameSlot newSlot[MAX_SLOTS];
 	Bool seenFusionSource[MAX_SLOTS];
-	Bool seenFusionFactionName[MAX_SLOTS];
 	for (Int slotIndex = 0; slotIndex < MAX_SLOTS; ++slotIndex)
-	{
 		seenFusionSource[slotIndex] = FALSE;
-		seenFusionFactionName[slotIndex] = FALSE;
-	}
 	Bool optionsOk = true;
 	AsciiString mapName;
 	Int mapContentsMask;
@@ -1344,7 +1340,6 @@ Bool ParseAsciiStringToGameInfo(GameInfo *game, AsciiString options)
 						break;
 					}
 					newSlot[parsedSlot].setPlayerTemplate(resolvedTemplate);
-					seenFusionFactionName[parsedSlot] = TRUE;
 				}
 				else
 				{
