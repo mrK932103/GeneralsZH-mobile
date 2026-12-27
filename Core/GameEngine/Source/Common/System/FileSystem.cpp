@@ -372,6 +372,26 @@ Bool FileSystem::getFileInstanceForMod(const AsciiString& filename, const AsciiS
 	return TRUE;
 }
 
+// Open/read helpers that deliberately bypass the global merged archive view.
+File* FileSystem::openModFile(const Char* filename, const AsciiString& modFolder, Int access, FileInstance instance)
+{
+	if (TheArchiveFileSystem == nullptr || filename == nullptr)
+		return nullptr;
+	return TheArchiveFileSystem->openModFile(filename, modFolder, access, instance);
+}
+
+Bool FileSystem::doesModFileExist(const Char* filename, const AsciiString& modFolder, FileInstance instance) const
+{
+	return TheArchiveFileSystem != nullptr && filename != nullptr
+		? TheArchiveFileSystem->doesModFileExist(filename, modFolder, instance) : FALSE;
+}
+
+Bool FileSystem::getModFileInfo(const AsciiString& filename, const AsciiString& modFolder, FileInfo* fileInfo, FileInstance instance) const
+{
+	return TheArchiveFileSystem != nullptr
+		? TheArchiveFileSystem->getModFileInfo(filename, modFolder, fileInfo, instance) : FALSE;
+}
+
 //============================================================================
 // FileSystem::createDirectory
 //============================================================================

@@ -182,7 +182,7 @@ ArchiveFileSystem::~ArchiveFileSystem()
 	}
 }
 
-void ArchiveFileSystem::loadIntoDirectoryTree(ArchiveFile *archiveFile, Bool overwrite, Bool sortedByName)
+void ArchiveFileSystem::loadIntoDirectoryTree(ArchiveFile *archiveFile, Bool overwrite, Bool sortedByName, ArchivedDirectoryInfo* root)
 {
 
 	FilenameList filenameList;
@@ -193,7 +193,7 @@ void ArchiveFileSystem::loadIntoDirectoryTree(ArchiveFile *archiveFile, Bool ove
 
 	while (it != filenameList.end())
 	{
-		ArchivedDirectoryInfo *dirInfo = &m_rootDirectory;
+		ArchivedDirectoryInfo *dirInfo = root != nullptr ? root : &m_rootDirectory;
 
 		AsciiString path;
 		AsciiString token;
@@ -315,6 +315,9 @@ static void gxManagedModArchives(std::vector<AsciiString> &out)
 // from the same archive placed in the game folder.
 void ArchiveFileSystem::loadManagedMods()
 {
+	const std::vector<std::string>& modFolders = GXManagedMods::folders();
+	m_managedModRoots.clear();
+	m_managedModRoots.resize(modFolders.size());
 	std::vector<AsciiString> managedArchives;
 	gxManagedModArchives(managedArchives);
 	for (size_t m = 0; m < managedArchives.size(); ++m)
@@ -325,6 +328,26 @@ void ArchiveFileSystem::loadManagedMods()
 		if (archiveFile != nullptr)
 		{
 			loadIntoDirectoryTree(archiveFile, TRUE);
+			// Keep a second, source-local tree alongside the legacy merged view.
+			// Runtime callers can now resolve files without seeing sibling mods' overrides.
+			const AsciiString archivePath = archiveFile->getPath();
+			std::string normalizedArchivePath(archivePath.str());
+			for (size_t p = 0; p < normalizedArchivePath.size(); ++p)
+				if (normalizedArchivePath[p] == '\\\\') normalizedArchivePath[p] = '/';
+			for (size_t folderIndex = 0; folderIndex < modFolders.size(); ++folderIndex)
+			{
+				std::string normalizedFolder = modFolders[folderIndex];
+				for (size_t p = 0; p < normalizedFolder.size(); ++p)
+					if (normalizedFolder[p] == '\\\\') normalizedFolder[p] = '/';
+				while (!normalizedFolder.empty() && normalizedFolder[normalizedFolder.size() - 1] == '/') normalizedFolder.erase(normalizedFolder.size() - 1);
+				if (!normalizedFolder.empty() && normalizedArchivePath.size() > normalizedFolder.size()
+					&& strncasecmp(normalizedArchivePath.c_str(), normalizedFolder.c_str(), normalizedFolder.size()) == 0
+					&& normalizedArchivePath[normalizedFolder.size()] == '/')
+				{
+					loadIntoDirectoryTree(archiveFile, TRUE, FALSE, &m_managedModRoots[folderIndex]);
+					break;
+				}
+			}
 			m_archiveFileMap[managedArchives[m]] = archiveFile;
 			m_managedModArchives.push_back(managedArchives[m]);
 		}
@@ -543,10 +566,10 @@ ArchivedDirectoryInfo* ArchiveFileSystem::friend_getArchivedDirectoryInfo(const 
 	return result.dirInfo;
 }
 
-ArchiveFileSystem::ArchivedDirectoryInfoResult ArchiveFileSystem::getArchivedDirectoryInfo(const Char* directory)
+ArchiveFileSystem::ArchivedDirectoryInfoResult ArchiveFileSystem::getArchivedDirectoryInfo(const Char* directory, ArchivedDirectoryInfo* root)
 {
 	ArchivedDirectoryInfoResult result;
-	ArchivedDirectoryInfo* dirInfo = &m_rootDirectory;
+	ArchivedDirectoryInfo* dirInfo = root != nullptr ? root : &m_rootDirectory;
 
 	AsciiString token;
 	AsciiString tokenizer = directory;
@@ -616,6 +639,52 @@ ArchiveFile* ArchiveFileSystem::getArchiveFile(const AsciiString& filename, File
 		return nullptr;
 	
 	return range.get()->second;
+}
+
+// Reforged-style source-local lookup. modFolder is the stable source identity
+// used by the Android launcher; each folder owns an independent archive tree.
+ArchiveFile* ArchiveFileSystem::getModArchiveFile(const AsciiString& filename, const AsciiString& modFolder, FileInstance instance) const
+{
+	if (filename.isEmpty() || modFolder.isEmpty())
+		return nullptr;
+	const std::vector<std::string>& folders = GXManagedMods::folders();
+	for (size_t i = 0; i < folders.size() && i < m_managedModRoots.size(); ++i)
+	{
+		std::string requested(modFolder.str());
+		std::string configured(folders[i]);
+		for (size_t p = 0; p < requested.size(); ++p) if (requested[p] == '\\\\') requested[p] = '/';
+		for (size_t p = 0; p < configured.size(); ++p) if (configured[p] == '\\\\') configured[p] = '/';
+		while (!requested.empty() && requested[requested.size() - 1] == '/') requested.erase(requested.size() - 1);
+		while (!configured.empty() && configured[configured.size() - 1] == '/') configured.erase(configured.size() - 1);
+		if (requested.compare(0, configured.size(), configured) != 0 || requested.size() != configured.size())
+			continue;
+		ArchivedDirectoryInfoResult result = const_cast<ArchiveFileSystem*>(this)->getArchivedDirectoryInfo(filename.str(), const_cast<ArchivedDirectoryInfo*>(&m_managedModRoots[i]));
+		if (!result.valid())
+			return nullptr;
+		stl::const_range<ArchivedFileLocationMap> range = stl::get_range(result.dirInfo->m_files, result.lastToken, instance);
+		return range.valid() ? range.get()->second : nullptr;
+	}
+	return nullptr;
+}
+
+File* ArchiveFileSystem::openModFile(const Char* filename, const AsciiString& modFolder, Int access, FileInstance instance)
+{
+	ArchiveFile* archive = getModArchiveFile(AsciiString(filename), modFolder, instance);
+	return archive != nullptr ? archive->openFile(filename, access) : nullptr;
+}
+
+Bool ArchiveFileSystem::doesModFileExist(const Char* filename, const AsciiString& modFolder, FileInstance instance) const
+{
+	return getModArchiveFile(AsciiString(filename), modFolder, instance) != nullptr;
+}
+
+Bool ArchiveFileSystem::getModFileInfo(const AsciiString& filename, const AsciiString& modFolder, FileInfo* fileInfo, FileInstance instance) const
+{
+	if (fileInfo == nullptr)
+		return FALSE;
+	memset(fileInfo, 0, sizeof(*fileInfo));
+	ArchiveFile* archive = getModArchiveFile(filename, modFolder, instance);
+	return archive != nullptr && archive->getFileInfo(filename, fileInfo);
 }
 
 // Resolve the duplicate-file slot for one exact archive. FileInstance is a

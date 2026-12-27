@@ -146,6 +146,10 @@ public:
 
 	// Unprotected this for copy-protection routines
 	ArchiveFile* getArchiveFile(const AsciiString& filename, FileInstance instance = 0) const;
+	ArchiveFile* getModArchiveFile(const AsciiString& filename, const AsciiString& modFolder, FileInstance instance = 0) const;
+	File* openModFile(const Char* filename, const AsciiString& modFolder, Int access = 0, FileInstance instance = 0);
+	Bool doesModFileExist(const Char* filename, const AsciiString& modFolder, FileInstance instance = 0) const;
+	Bool getModFileInfo(const AsciiString& filename, const AsciiString& modFolder, FileInfo* fileInfo, FileInstance instance = 0) const;
 	Bool getFileInstanceForArchive(const AsciiString& filename, const AsciiString& archiveFilename, FileInstance *instance) const; ///< find the per-file instance belonging to one exact archive
 	Bool getFileInstanceForMod(const AsciiString& filename, const AsciiString& modFolder, FileInstance *instance) const; ///< find the highest-priority matching file in one selected mod folder
 
@@ -164,13 +168,14 @@ protected:
 		AsciiString lastToken; ///< Synonymous for file name if the search directory was a file path
 	};
 
-	ArchivedDirectoryInfoResult getArchivedDirectoryInfo(const Char* directory);
+	ArchivedDirectoryInfoResult getArchivedDirectoryInfo(const Char* directory, ArchivedDirectoryInfo* root = nullptr);
 
-	virtual void loadIntoDirectoryTree(ArchiveFile *archiveFile, Bool overwrite = FALSE, Bool sortedByName = FALSE);	///< load the archive file's header information and apply it to the global archive directory tree. sortedByName inserts by archive filename order (the addon-number convention), ignoring overwrite.
+	virtual void loadIntoDirectoryTree(ArchiveFile *archiveFile, Bool overwrite = FALSE, Bool sortedByName = FALSE, ArchivedDirectoryInfo* root = nullptr);	///< load the archive file's header information and apply it to the global archive directory tree. sortedByName inserts by archive filename order (the addon-number convention), ignoring overwrite.
 
 	ArchiveFileMap m_archiveFileMap;
 	ArchivedDirectoryInfo m_rootDirectory;
 	std::vector<AsciiString> m_managedModArchives; ///< mounted by loadManagedMods, lowest priority first
+	std::vector<ArchivedDirectoryInfo> m_managedModRoots; ///< Reforged-style isolated archive tree for each enabled mod folder (GXManagedMods order).
 };
 
 
