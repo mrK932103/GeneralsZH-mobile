@@ -836,3 +836,43 @@ Findings:
 No behavior change was made in this audit. The next implementation unit is to preserve source ownership for parsed SkirmishScripts players and teams, then add a source-qualified mod-AI side registry and route AI faction selection through it. Script parameter references must be audited before enabling those scripts, so same-named players/teams/assets cannot cross mod boundaries.
 
 Verification: repository source inspection only. No compile, Android build, or runtime AI test.
+
+
+### Managed-mod Skirmish AI ownership port (2026-12-27)
+
+Implemented a first Android adaptation of Reforged's per-mod SkirmishScripts ownership flow.
+
+Changed:
+- `PlayerTemplateStore::findPlayerTemplateForMod(nameKey, modIndex)` resolves a faction definition from the managed-mod index. When a mod contains duplicate definitions across its BIG archives, the last loaded definition is selected to follow archive priority.
+- `SidesList` now keeps managed-mod AI sides and their `ScriptTeams` in separate containers from map/retail skirmish data. The public skirmish-side/team accessors expose both collections to the existing `Player::initFromDict` source-aware matching path.
+- `ParsePlayersDataChunk` now retains the per-player Dicts instead of discarding them, and a separate parser retains each mod's ScriptTeams until its owners are resolved.
+- Each enabled managed mod is checked through its isolated `M<n>~Data\\Scripts\\SkirmishScripts.scb` path. This uses the Android FileSystem's managed-mod path resolver rather than switching the global focus during game loading.
+- A mod AI side receives the exact faction `FusionSourceId`, `playerIsSkirmish`, and the matching mod's faction definition. Player and default-team names plus SIDE/TEAM script parameters receive the Reforged-style `M<n>~` namespace.
+- Mod-owned ScriptTeams are kept separately and namespaced by their owner; map/retail teams remain in the existing team record.
+- Temporary player dictionaries and ScriptTeams are cleared between files and after the retail script load.
+
+Files:
+- `GeneralsMD/Code/GameEngine/Include/Common/PlayerTemplate.h`
+- `GeneralsMD/Code/GameEngine/Source/Common/RTS/PlayerTemplate.cpp`
+- `GeneralsMD/Code/GameEngine/Include/GameLogic/SidesList.h`
+- `GeneralsMD/Code/GameEngine/Source/GameLogic/Map/SidesList.cpp`
+
+Commits:
+- `0d7e3dc` — mod-index faction lookup declaration
+- `87eb368` — mod-index faction lookup implementation
+- `357411a` — separate mod-side and mod-team containers
+- `69f3a2c` — SidesList loader declaration
+- `3f81f4e` — managed-mod SkirmishScripts loader and ownership
+- `6d667ea` — mark imported mod script players as skirmish AI
+- `fccc90a` — reset per-file script metadata and explicit algorithm include
+
+Important remaining parity work:
+- Reforged's `ModScriptNames` also rewrites typed references to mod-owned objects, upgrades, sciences, special powers, command buttons, audio, and own-map assets. This Android increment currently rewrites SIDE and default TEAM references only. The typed references need a source-aware resolver or the corresponding namespace layer before claiming full script isolation for mods that reuse object names.
+- The mod script's typed references and ScriptTeams unit-type fields have not yet been tested with colliding names across two mods.
+- No C++ compile, Android APK build, emulator/device run, multiplayer determinism test, or skirmish AI runtime test has passed for this increment yet.
+
+CI for current source commit `fccc90a` was queued/pending when checked:
+- Build Android: run `52084812145`
+- GeneralsX CI: run `52084812142`
+
+This is a real source implementation increment, not a verified working multi-mod release.
