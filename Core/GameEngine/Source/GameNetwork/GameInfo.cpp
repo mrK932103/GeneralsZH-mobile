@@ -681,9 +681,10 @@ void GameInfo::setMapCRC( UnsignedInt mapCRC )
 			*/
 			getSlot(getLocalSlotNum())->setMapAvailability(false);
 		}
-		else if (m_mapCRC != it->second.m_CRC)
+		else if (m_mapCRC != it->second.m_CRC || m_mapSize != it->second.m_filesize)
 		{
-			DEBUG_LOG(("GameInfo::setMapCRC - map CRC's do not match (%X/%X).", m_mapCRC, it->second.m_CRC));
+			DEBUG_LOG(("GameInfo::setMapCRC - map CRC or size does not match (%X/%X, %u/%u).",
+				m_mapCRC, it->second.m_CRC, m_mapSize, it->second.m_filesize));
 			getSlot(getLocalSlotNum())->setMapAvailability(false);
 		}
 		else
