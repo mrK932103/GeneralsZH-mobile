@@ -1183,11 +1183,14 @@ const MapMetaData *MapCache::findMap(AsciiString mapName)
 // ------------------------------------------------------------------------------------------------
 /** Embed the pristine map into the xfer stream */
 // ------------------------------------------------------------------------------------------------
-static void copyFromBigToDir( const AsciiString& infile, const AsciiString& outfile )
+static void copyFromBigToDir( const AsciiString& infile, const AsciiString& outfile, const AsciiString& sourceId )
 {
-	// open the map file
+	// Open the preview from the same managed mod archive as the map.
+	FileInstance instance = 0;
+	if (!resolveMapFileInstance(infile, sourceId, &instance))
+		throw SC_INVALID_DATA;
 
-	File *file = TheFileSystem->openFile( infile.str(), File::READ | File::BINARY );
+	File *file = TheFileSystem->openFile( infile.str(), File::READ | File::BINARY, File::BUFFERSIZE, instance );
 	if( file == nullptr )
 	{
 		DEBUG_CRASH(( "copyFromBigToDir - Error opening source file '%s'", infile.str() ));
@@ -1234,6 +1237,12 @@ static void copyFromBigToDir( const AsciiString& infile, const AsciiString& outf
 
 Image *getMapPreviewImage( AsciiString mapName )
 {
+	const MapMetaData *mapData = TheMapCache ? TheMapCache->findMap(mapName) : nullptr;
+	return getMapPreviewImage(mapName, mapData ? mapData->m_fusionSourceId : AsciiString::TheEmptyString);
+}
+
+Image *getMapPreviewImage( AsciiString mapName, AsciiString sourceId )
+{
 	if(!TheGlobalData)
 		return nullptr;
 	DEBUG_LOG(("%s Map Name", mapName.str()));
@@ -1255,6 +1264,17 @@ Image *getMapPreviewImage( AsciiString mapName )
 			tempName.concat(c);
 	}
 
+	// Keep previews from different Fusion sources in separate image-cache entries.
+	if (sourceId.isNotEmpty())
+	{
+		tempName.concat("_");
+		for (Int i = 0; i < sourceId.getLength(); ++i)
+		{
+			const char ch = sourceId.getCharAt(i);
+			tempName.concat((ch == '\\\\' || ch == '/' || ch == ':' || ch == '!') ? '_' : ch);
+		}
+	}
+
 	name = tempName;
 	name.concat(".tga");
 
@@ -1266,8 +1286,6 @@ Image *getMapPreviewImage( AsciiString mapName )
 	if(!image)
 	{
 
-		if(!TheFileSystem->doesFileExist(tgaName.str()))
-			return nullptr;
 		AsciiString mapPreviewDir;
 		mapPreviewDir.format(MAP_PREVIEW_DIR_PATH, TheGlobalData->getPath_UserData().str());
 		TheFileSystem->createDirectory(mapPreviewDir);
@@ -1277,7 +1295,7 @@ Image *getMapPreviewImage( AsciiString mapName )
 		Bool success = false;
 		try
 		{
-			copyFromBigToDir(tgaName, mapPreviewDir);
+			copyFromBigToDir(tgaName, mapPreviewDir, sourceId);
 			success = true;
 		}
 		catch (...)

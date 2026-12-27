@@ -144,6 +144,7 @@ Int populateMapListbox( GameWindow *listbox, Bool useSystemMaps, Bool isMultipla
 Int populateMapListboxNoReset( GameWindow *listbox, Bool useSystemMaps, Bool isMultiplayer, AsciiString mapToSelect = AsciiString::TheEmptyString );		/// Read a list of maps from the run directory and fill in the listbox.  Return the selected index
 Bool isValidMap( AsciiString mapName, Bool isMultiplayer );						/// Validate a map
 Image *getMapPreviewImage( AsciiString mapName );
+Image *getMapPreviewImage( AsciiString mapName, AsciiString sourceId );
 AsciiString getDefaultMap( Bool isMultiplayer );											/// Find a valid map
 AsciiString getDefaultOfficialMap();
 Bool isOfficialMap( AsciiString mapName );

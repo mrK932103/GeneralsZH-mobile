@@ -479,8 +479,9 @@ WindowMsgHandledType SkirmishMapSelectMenuSystem( GameWindow *window, UnsignedIn
 					else
 						asciiMap.translate( map );
 					asciiMap.toLower();
-					Image *image = getMapPreviewImage(asciiMap);
-					winMapPreview->winSetUserData((void *)TheMapCache->findMap(asciiMap));
+					const MapMetaData *mapData = TheMapCache->findMap(asciiMap);
+					Image *image = getMapPreviewImage(asciiMap, mapData ? mapData->m_fusionSourceId : AsciiString::TheEmptyString);
+					winMapPreview->winSetUserData((void *)mapData);
 					if(image)
 					{
 						winMapPreview->winSetEnabledImage(0, image);
