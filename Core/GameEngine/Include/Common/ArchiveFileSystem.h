@@ -155,6 +155,7 @@ public:
 
 	void loadMods();
 	void loadManagedMods(); ///< GeneralsX: the mods switched on in the Android launcher's Mods screen (GXManagedMods.h)
+	void setFocus(Int focus); ///< Reforged FILE_FOCUS: select retail, merged, or one managed mod's archive tree.
 
 	ArchivedDirectoryInfo* friend_getArchivedDirectoryInfo(const Char* directory);
 
@@ -174,6 +175,9 @@ protected:
 
 	ArchiveFileMap m_archiveFileMap;
 	ArchivedDirectoryInfo m_rootDirectory;
+	ArchivedDirectoryInfo m_retailRoot; ///< snapshot of the base-game archive tree before managed mods are mounted.
+	std::vector<AsciiString> m_retailArchives; ///< archives present before managed mods are mounted.
+	Int m_focus; ///< FILE_FOCUS_ALL, FILE_FOCUS_RETAIL, or a zero-based managed-mod index.
 	std::vector<AsciiString> m_managedModArchives; ///< mounted by loadManagedMods, lowest priority first
 	std::vector<ArchivedDirectoryInfo> m_managedModRoots; ///< Reforged-style isolated archive tree for each enabled mod folder (GXManagedMods order).
 };
