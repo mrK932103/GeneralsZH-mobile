@@ -820,3 +820,19 @@ Commits:
 - 5f1a61697a9146a9de44892b483fc79e39f7bacf
 
 Verification: source-level inspection only. This does not yet change faction enumeration, random exclusion, source focus during INI loading, or Skirmish script ownership. Those remain pending; no native compile or Android build has been run.
+
+
+### Reforged Skirmish AI / faction ownership audit (2026-12-27)
+
+Compared the Android `SidesList` path with Reforged's `loadModSkirmishScripts`, `findSkirmishSideFor`, `findSkirmishSideNamed`, `ModScriptNames`, and `renameModMap` flow.
+
+Findings:
+- Android currently loads only the shared `Data\\Scripts\\SkirmishScripts.scb` in `prepareForMP_or_Skirmish` and matches script players to map sides by player-name string.
+- Android's `ParsePlayersDataChunk` reads optional per-player dictionaries but discards them. Reforged retains those dictionaries to identify the faction each script player belongs to.
+- Reforged keeps mod-owned AI sides and teams in separate records, qualifies player/default-team names, rewrites script references to objects/upgrades/sciences/powers/command buttons/audio, and selects a script side by both faction side and mod index. This is substantially more than loading one additional SCB file.
+- Android does not contain Reforged's `ModNamespace` scanner/name-rewrite subsystem. Android already has source-qualified registries and source IDs, so the port must adapt Reforged's ownership model to source IDs rather than copy its `M<n>~` text rewriting blindly.
+- `GXManagedMods::folders()` defines a stable zero-based order from `mods_active.txt`, highest priority first; `PlayerTemplate::m_modIndex` is derived from that same order.
+
+No behavior change was made in this audit. The next implementation unit is to preserve source ownership for parsed SkirmishScripts players and teams, then add a source-qualified mod-AI side registry and route AI faction selection through it. Script parameter references must be audited before enabling those scripts, so same-named players/teams/assets cannot cross mod boundaries.
+
+Verification: repository source inspection only. No compile, Android build, or runtime AI test.
