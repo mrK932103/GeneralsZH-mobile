@@ -2687,7 +2687,7 @@ void GameLogic::loadMapINI( AsciiString mapName )
 	snprintf(fullFledgeFilename, ARRAY_SIZE(fullFledgeFilename), "%s\\map.str", filename);
 
 	if (TheFileSystem->doesFileExist(fullFledgeFilename)) {
-		TheGameText->initMapStringFile(fullFledgeFilename);
+		TheGameText->initMapStringFile(fullFledgeFilename, mapSourceId);
 	}
 
 	// we want to do this before doing the actual map load!

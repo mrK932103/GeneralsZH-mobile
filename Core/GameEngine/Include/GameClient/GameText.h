@@ -84,7 +84,7 @@ class GameTextInterface : public SubsystemInterface
 		// This function is not performance tuned.. Its really only for Worldbuilder. jkmcd
 		virtual AsciiStringVec& getStringsWithLabelPrefix(AsciiString label) = 0;
 
-		virtual void					initMapStringFile( const AsciiString& filename ) = 0;
+		virtual void					initMapStringFile( const AsciiString& filename, AsciiString sourceId = AsciiString::TheEmptyString ) = 0;
 
 #if __cplusplus < 201103L // TheSuperHackers @todo Remove function when abandoning VC6
 		inline UnicodeString FETCH_OR_SUBSTITUTE_FORMAT( const Char *label, const WideChar *substituteFormat, ... )

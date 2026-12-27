@@ -163,7 +163,7 @@ class GameTextManager : public GameTextInterface
 
 		virtual AsciiStringVec& getStringsWithLabelPrefix(AsciiString label) override;
 
-		virtual void					initMapStringFile( const AsciiString& filename ) override;
+		virtual void					initMapStringFile( const AsciiString& filename, AsciiString sourceId = AsciiString::TheEmptyString ) override;
 
 	protected:
 
@@ -209,11 +209,11 @@ class GameTextManager : public GameTextInterface
 		void						readToEndOfQuote( File *file, Char *in, Char *out, Char *wavefile, Int maxBufLen );
 		void						reverseWord ( Char *file, Char *lp );
 		void						translateCopy( WideChar *outbuf, Char *inbuf );
-		Bool						getStringCount( const Char *filename, Int& textCount );
+		Bool						getStringCount( const Char *filename, Int& textCount, FileInstance instance = 0 );
 		Bool						getCSFInfo ( const Char *filename, Int& textCount, LanguageID& language, FileInstance instance = 0 );
 		Bool						parseCSF(  const Char *filename, StringInfo *stringInfo, Int textCount, Int& maxLabelLen, FileInstance instance = 0 );
 		Bool						parseStringFile( const char *filename );
-		Bool						parseMapStringFile( const char *filename );
+		Bool						parseMapStringFile( const char *filename, FileInstance instance = 0 );
 		Bool						readLine( char *buffer, Int max, File *file );
 		Char						readChar( File *file );
 };
@@ -1337,14 +1337,14 @@ void GameTextManager::translateCopy( WideChar *outbuf, Char *inbuf )
 // GameTextManager::getStringCount
 //============================================================================
 
-Bool GameTextManager::getStringCount( const char *filename, Int& textCount )
+Bool GameTextManager::getStringCount( const char *filename, Int& textCount, FileInstance instance )
 {
 	Int ok = TRUE;
 
 	textCount = 0;
 
 	File *file;
-	file = TheFileSystem->openFile(filename, File::READ | File::TEXT);
+	file = TheFileSystem->openFile(filename, File::READ | File::TEXT, File::BUFFERSIZE, instance);
 	DEBUG_LOG(("Looking in %s for string file", filename));
 
 	if ( file == nullptr )
@@ -1697,14 +1697,26 @@ quit:
 // GameTextManager::initMapStringFile
 //============================================================================
 
-void GameTextManager::initMapStringFile( const AsciiString& filename )
+void GameTextManager::initMapStringFile( const AsciiString& filename, AsciiString sourceId )
 {
+	FileInstance instance = 0;
+	if (sourceId.isNotEmpty())
+	{
+		const std::string source(sourceId.str());
+		const std::string::size_type separator = source.find('!');
+		if (separator == std::string::npos || separator == 0)
+			return;
+		const AsciiString modFolder(source.substr(0, separator).c_str());
+		if (!TheFileSystem->getFileInstanceForMod(filename, modFolder, &instance))
+			return;
+	}
+
 	m_mapTextCount = 0;
-	getStringCount( filename.str(), m_mapTextCount );
+	getStringCount( filename.str(), m_mapTextCount, instance );
 
 	m_mapStringInfo = NEW StringInfo[m_mapTextCount];
 
-	parseMapStringFile( filename.str() );
+	parseMapStringFile( filename.str(), instance );
 
 	m_mapStringLUT = NEW StringLookUp[m_mapTextCount];
 
@@ -1726,14 +1738,14 @@ void GameTextManager::initMapStringFile( const AsciiString& filename )
 // GameTextManager::parseMapStringFile
 //============================================================================
 
-Bool GameTextManager::parseMapStringFile( const char *filename )
+Bool GameTextManager::parseMapStringFile( const char *filename, FileInstance instance )
 {
 	Int listCount = 0;
 	Int ok = TRUE;
 
 	File *file;
 
-	file = TheFileSystem->openFile(filename, File::READ | File::TEXT);
+	file = TheFileSystem->openFile(filename, File::READ | File::TEXT, File::BUFFERSIZE, instance);
 	if ( file == nullptr )
 	{
 		return FALSE;
