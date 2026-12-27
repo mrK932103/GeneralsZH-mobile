@@ -52,6 +52,31 @@ GameInfo *TheGameInfo = nullptr;
 static AsciiString percentEncodeMapName(const AsciiString& mapName);
 static AsciiString percentDecodeMapName(const AsciiString& encodedMapName);
 
+// Resolve a sidecar file through the same mod archive that supplied its map.
+// Empty source IDs retain the legacy merged-filesystem behavior.
+static Bool openMapSidecarFile(const AsciiString& filename, const AsciiString& sourceId, File** file)
+{
+	if (file == nullptr)
+		return FALSE;
+
+	*file = nullptr;
+	FileInstance instance = 0;
+	if (sourceId.isNotEmpty())
+	{
+		AsciiString modFolder;
+		AsciiString sourcePath = sourceId;
+		sourcePath.nextToken(&modFolder, "!");
+		if (modFolder.isEmpty() ||
+			!TheFileSystem->getFileInstanceForMod(filename, modFolder, &instance))
+		{
+			return FALSE;
+		}
+	}
+
+	*file = TheFileSystem->openFile(filename.str(), File::READ, File::BUFFERSIZE, instance);
+	return *file != nullptr;
+}
+
 // GameSlot ----------------------------------------
 
 GameSlot::GameSlot()
@@ -543,7 +568,7 @@ void GameInfo::setMap( AsciiString mapName )
 			path.truncateBy(3);
 			path.concat("tga");
 			DEBUG_LOG(("GameInfo::setMap() - Looking for '%s'", path.str()));
-			File *fp = TheFileSystem->openFile(path.str());
+			File *fp = openMapSidecarFile(path, mapData->m_fusionSourceId, &fp) ? fp : nullptr;
 			if (fp)
 			{
 				m_mapMask |= 2;
@@ -574,7 +599,7 @@ void GameInfo::setMap( AsciiString mapName )
 			}
 			newMapName.concat("/map.ini");
 			DEBUG_LOG(("GameInfo::setMap() - Looking for '%s'", newMapName.str()));
-			fp = TheFileSystem->openFile(newMapName.str());
+			fp = openMapSidecarFile(newMapName, mapData->m_fusionSourceId, &fp) ? fp : nullptr;
 			if (fp)
 			{
 				m_mapMask |= 4;
