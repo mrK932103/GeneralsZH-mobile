@@ -54,12 +54,8 @@ static AsciiString percentDecodeMapName(const AsciiString& encodedMapName);
 
 // Resolve a sidecar file through the same mod archive that supplied its map.
 // Empty source IDs retain the legacy merged-filesystem behavior.
-static Bool openMapSidecarFile(const AsciiString& filename, const AsciiString& sourceId, File** file)
+static File* openMapSidecarFile(const AsciiString& filename, const AsciiString& sourceId)
 {
-	if (file == nullptr)
-		return FALSE;
-
-	*file = nullptr;
 	FileInstance instance = 0;
 	if (sourceId.isNotEmpty())
 	{
@@ -69,12 +65,11 @@ static Bool openMapSidecarFile(const AsciiString& filename, const AsciiString& s
 		if (modFolder.isEmpty() ||
 			!TheFileSystem->getFileInstanceForMod(filename, modFolder, &instance))
 		{
-			return FALSE;
+			return nullptr;
 		}
 	}
 
-	*file = TheFileSystem->openFile(filename.str(), File::READ, File::BUFFERSIZE, instance);
-	return *file != nullptr;
+	return TheFileSystem->openFile(filename.str(), File::READ, File::BUFFERSIZE, instance);
 }
 
 // GameSlot ----------------------------------------
@@ -568,7 +563,7 @@ void GameInfo::setMap( AsciiString mapName )
 			path.truncateBy(3);
 			path.concat("tga");
 			DEBUG_LOG(("GameInfo::setMap() - Looking for '%s'", path.str()));
-			File *fp = openMapSidecarFile(path, mapData->m_fusionSourceId, &fp) ? fp : nullptr;
+			File *fp = openMapSidecarFile(path, mapData->m_fusionSourceId);
 			if (fp)
 			{
 				m_mapMask |= 2;
@@ -599,7 +594,7 @@ void GameInfo::setMap( AsciiString mapName )
 			}
 			newMapName.concat("/map.ini");
 			DEBUG_LOG(("GameInfo::setMap() - Looking for '%s'", newMapName.str()));
-			fp = openMapSidecarFile(newMapName, mapData->m_fusionSourceId, &fp) ? fp : nullptr;
+			fp = openMapSidecarFile(newMapName, mapData->m_fusionSourceId);
 			if (fp)
 			{
 				m_mapMask |= 4;
@@ -609,7 +604,7 @@ void GameInfo::setMap( AsciiString mapName )
 
 			path = GetStrFileFromMap(m_mapName);
 			DEBUG_LOG(("GameInfo::setMap() - Looking for '%s'", path.str()));
-			fp = TheFileSystem->openFile(path.str());
+			fp = openMapSidecarFile(path, mapData->m_fusionSourceId);
 			if (fp)
 			{
 				m_mapMask |= 8;
@@ -619,7 +614,7 @@ void GameInfo::setMap( AsciiString mapName )
 
 			path = GetSoloINIFromMap(m_mapName);
 			DEBUG_LOG(("GameInfo::setMap() - Looking for '%s'", path.str()));
-			fp = TheFileSystem->openFile(path.str());
+			fp = openMapSidecarFile(path, mapData->m_fusionSourceId);
 			if (fp)
 			{
 				m_mapMask |= 16;
@@ -629,7 +624,7 @@ void GameInfo::setMap( AsciiString mapName )
 
 			path = GetAssetUsageFromMap(m_mapName);
 			DEBUG_LOG(("GameInfo::setMap() - Looking for '%s'", path.str()));
-			fp = TheFileSystem->openFile(path.str());
+			fp = openMapSidecarFile(path, mapData->m_fusionSourceId);
 			if (fp)
 			{
 				m_mapMask |= 32;
@@ -639,7 +634,7 @@ void GameInfo::setMap( AsciiString mapName )
 
 			path = GetReadmeFromMap(m_mapName);
 			DEBUG_LOG(("GameInfo::setMap() - Looking for '%s'", path.str()));
-			fp = TheFileSystem->openFile(path.str());
+			fp = openMapSidecarFile(path, mapData->m_fusionSourceId);
 			if (fp)
 			{
 				m_mapMask |= 64;
