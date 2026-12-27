@@ -107,7 +107,7 @@ typedef UnsignedByte FileInstance;
 #endif
 
 
-struct FileInfo {
+enum { FILE_FOCUS_ALL = -2, FILE_FOCUS_RETAIL = -1 }; ///< Reforged-compatible file source focus.\n\nstruct FileInfo {
 
 	Int64 size() const { return (Int64)sizeHigh << 32 | sizeLow; }
 	Int64 timestamp() const { return (Int64)timestampHigh << 32 | timestampLow; }
