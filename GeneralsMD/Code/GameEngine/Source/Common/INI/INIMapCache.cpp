@@ -139,6 +139,7 @@ void INI::parseMapCacheDefinition( INI* ini )
 	AsciiString name;
 	MapMetaDataReader mdr;
 	MapMetaData md;
+	md.m_fusionSourceId = ini->getSourceId();
 
 	// read the name
 	c = ini->getNextToken(" \n\r\t");

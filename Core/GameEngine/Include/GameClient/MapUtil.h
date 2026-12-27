@@ -88,6 +88,9 @@ public:
 	Coord3DList m_supplyPositions;
 	Coord3DList m_techPositions;
 	AsciiString m_fileName;
+	// Fusion: identify the mod that supplied this map-cache entry.
+	// Empty for base-game maps and legacy map-cache files.
+	AsciiString m_fusionSourceId;
 };
 
 // TheSuperHackers @performance xezon 02/11/2025 Simplifies and improves the implementation of MapCache

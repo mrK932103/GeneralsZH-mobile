@@ -2651,12 +2651,21 @@ void GameLogic::loadMapINI( AsciiString mapName )
 	*extension = 0;
 
 
+	// Resolve the selected map's owning Fusion source from MapCache. This keeps
+	// map-specific INI files in the same mod as the map metadata instead of
+	// accidentally reading a same-named file from another enabled mod.
+	const MapMetaData *mapMetaData = TheMapCache->findMap(AsciiString(pristineMapName));
+	const AsciiString mapSourceId = mapMetaData ? mapMetaData->m_fusionSourceId : AsciiString::TheEmptyString;
+
 	char fullFledgeFilename[_MAX_PATH];
 	snprintf(fullFledgeFilename, ARRAY_SIZE(fullFledgeFilename), "%s\\map.ini", filename);
 	if (TheFileSystem->doesFileExist(fullFledgeFilename)) {
 		DEBUG_LOG(("Loading map.ini"));
 		INI ini;
-		ini.load( AsciiString(fullFledgeFilename), INI_LOAD_CREATE_OVERRIDES, nullptr );
+		if (mapSourceId.isNotEmpty())
+			ini.loadFromFusionSource( AsciiString(fullFledgeFilename), INI_LOAD_CREATE_OVERRIDES, nullptr, mapSourceId );
+		else
+			ini.load( AsciiString(fullFledgeFilename), INI_LOAD_CREATE_OVERRIDES, nullptr );
 	}
 
 	// TheSuperHackers @todo Implement ini load directory for map folder.
@@ -2666,7 +2675,10 @@ void GameLogic::loadMapINI( AsciiString mapName )
 	if (TheFileSystem->doesFileExist(fullFledgeFilename)) {
 		DEBUG_LOG(("Loading solo.ini"));
 		INI ini;
-		ini.load( AsciiString(fullFledgeFilename), INI_LOAD_CREATE_OVERRIDES, nullptr );
+		if (mapSourceId.isNotEmpty())
+			ini.loadFromFusionSource( AsciiString(fullFledgeFilename), INI_LOAD_CREATE_OVERRIDES, nullptr, mapSourceId );
+		else
+			ini.load( AsciiString(fullFledgeFilename), INI_LOAD_CREATE_OVERRIDES, nullptr );
 	}
 
 	// No error here. There could've just *not* been a map.ini file.
