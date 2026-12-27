@@ -780,3 +780,28 @@ Reference files inspected:
 - Reforged `GeneralsMD/Code/GameEngine/Source/GameLogic/Map/SidesList.cpp`
 
 Next implementation sequence must follow these reference files in order: first port the archive-root/focus model into the Android ArchiveFileSystem/FileSystem without losing Android managed-mod discovery and patch paths; then align PlayerTemplate identity to Reforged's mod-index model; then port the full SidesList script/map/team namespace logic. After that, audit the remaining runtime registries and resource loaders against Reforged call sites. Each change must cite its exact Reforged counterpart and record only actual verification.
+
+
+### Reforged file-focus foundation ported to Android (2026-12-27)
+
+Ported the first runtime part of Reforged's FILE_FOCUS design into the Android filesystem, while retaining the launcher's managed-mod folder order:
+
+- Added the compatible FILE_FOCUS_ALL = -2 and FILE_FOCUS_RETAIL = -1 values and the FileSystem::setFocus() / getFocus() API.
+- FileSystem now synchronizes focus with ArchiveFileSystem; the archive layer already had isolated per-managed-mod roots and focus-aware archive lookup.
+- Read-only openFile, doesFileExist, and getFileInfo now resolve loose files from the focused mod folder first, then that mod's isolated archive root. Retail focus reads the retail loose/archive view. Focused reads do not silently fall through to a sibling mod or the merged view.
+- Directory enumeration now follows the focused view for loose files as well as archives.
+- The filename-only existence cache is bypassed outside FILE_FOCUS_ALL, because identical virtual paths can resolve to different files under different focuses.
+
+Reference behavior: Reforged FileSystem.h (FILE_FOCUS values, setFocus, focusedLooseFile, modFolderFile) and FileSystem.cpp (setFocus, focused read paths); Reforged ArchiveFileSystem.h/.cpp (setFocus, focused archive root). Android adaptation maps focus indices to GXManagedMods::folders() from mods_active.txt, rather than Reforged's desktop -mod command-line list.
+
+Files changed:
+- Core/GameEngine/Include/Common/FileSystem.h
+- Core/GameEngine/Source/Common/System/FileSystem.cpp
+
+Commits:
+- 2bdd540f4df6ba56220ee73a7df0c33441b4de99
+- e47c0b4e3bf8d8348630dbad98a685fd2dca8b2d
+- ffacdc5ff787da94df1111ca84ce251dc9b477c3
+- be00f467596ece5de7e84a618fd08e8ccc69d9c0
+
+Verification: source-level inspection only. No compile, Android build, filesystem test, or mixed-mod runtime test has been run. This API is not yet wired into the full mod-faction load lifecycle; the next step is to port the Reforged GlobalData focus loop and align PlayerTemplate's m_modIndex with Android's managed-mod order before adapting the complete SidesList script namespace.
