@@ -36,6 +36,8 @@
 #include "Common/GameMemory.h"
 #include "Common/STLTypedefs.h"
 
+#include <vector>
+
 class DataChunkInput;
 struct DataChunkInfo;
 class DataChunkOutput;
