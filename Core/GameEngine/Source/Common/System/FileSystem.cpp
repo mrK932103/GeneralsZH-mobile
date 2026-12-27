@@ -52,6 +52,7 @@
 #include "Common/ArchiveFileSystem.h"
 #include "Common/GameAudio.h"
 #include "Common/LocalFileSystem.h"
+#include "Common/GXManagedMods.h"
 #include "Common/PerfTimer.h"
 
 #include "Lib/PathUtil.h"
@@ -112,6 +113,44 @@ FileSystem	*TheFileSystem = nullptr;
 //         Private Functions
 //----------------------------------------------------------------------------
 
+
+// Resolve Reforged-style M<n>~ source-qualified read paths to the Android
+// launcher's managed-mod order (highest priority first). Ordinary paths remain
+// on the legacy global filesystem path.
+static Bool gxSplitManagedModPath(const Char* filename, size_t* modIndex, AsciiString* bareFilename)
+{
+	if (filename == nullptr || modIndex == nullptr || bareFilename == nullptr)
+		return FALSE;
+	const Char* p = filename;
+	if (p[0] != 'M' && p[0] != 'm')
+		return FALSE;
+	++p;
+	if (*p < '0' || *p > '9')
+		return FALSE;
+	size_t index = 0;
+	while (*p >= '0' && *p <= '9')
+	{
+		const size_t digit = static_cast<size_t>(*p - '0');
+		if (index > (static_cast<size_t>(-1) - digit) / 10)
+			return FALSE;
+		index = index * 10 + digit;
+		++p;
+	}
+	if (*p != '~' || index == 0 || p[1] == '\0')
+		return FALSE;
+	*modIndex = index;
+	*bareFilename = AsciiString(p + 1);
+	return TRUE;
+}
+
+static Bool gxManagedModFolder(size_t oneBasedIndex, AsciiString* folder)
+{
+	const std::vector<std::string>& folders = GXManagedMods::folders();
+	if (folder == nullptr || oneBasedIndex == 0 || oneBasedIndex > folders.size())
+		return FALSE;
+	*folder = AsciiString(folders[oneBasedIndex - 1].c_str());
+	return TRUE;
+}
 
 //----------------------------------------------------------------------------
 //         Public Functions
@@ -177,6 +216,19 @@ File*		FileSystem::openFile( const Char *filename, Int access, size_t bufferSize
 	USE_PERF_TIMER(FileSystem)
 	File *file = nullptr;
 
+	// Source-qualified reads must not fall through to another mod's merged entry.
+	if ((access & File::CREATE) == 0)
+	{
+		size_t modIndex = 0;
+		AsciiString bareFilename;
+		if (gxSplitManagedModPath(filename, &modIndex, &bareFilename))
+		{
+			AsciiString folder;
+			return gxManagedModFolder(modIndex, &folder) && TheArchiveFileSystem != nullptr
+				? TheArchiveFileSystem->openModFile(bareFilename.str(), folder, access, instance) : nullptr;
+		}
+	}
+
 	if ( TheLocalFileSystem != nullptr )
 	{
 		if (instance != 0)
@@ -226,6 +278,15 @@ File*		FileSystem::openFile( const Char *filename, Int access, size_t bufferSize
 Bool FileSystem::doesFileExist(const Char *filename, FileInstance instance) const
 {
 	USE_PERF_TIMER(FileSystem)
+
+	size_t modIndex = 0;
+	AsciiString bareFilename;
+	if (gxSplitManagedModPath(filename, &modIndex, &bareFilename))
+	{
+		AsciiString folder;
+		return gxManagedModFolder(modIndex, &folder) && TheArchiveFileSystem != nullptr
+			? TheArchiveFileSystem->doesModFileExist(bareFilename.str(), folder, instance) : FALSE;
+	}
 
 #if ENABLE_FILESYSTEM_EXISTENCE_CACHE
 	{
@@ -306,6 +367,15 @@ Bool FileSystem::getFileInfo(const AsciiString& filename, FileInfo *fileInfo, Fi
 	USE_PERF_TIMER(FileSystem)
 
 	// TheSuperHackers @todo Add file info cache?
+
+	size_t modIndex = 0;
+	AsciiString bareFilename;
+	if (gxSplitManagedModPath(filename.str(), &modIndex, &bareFilename))
+	{
+		AsciiString folder;
+		return gxManagedModFolder(modIndex, &folder) && TheArchiveFileSystem != nullptr
+			? TheArchiveFileSystem->getModFileInfo(bareFilename, folder, fileInfo, instance) : FALSE;
+	}
 
 	if (fileInfo == nullptr) {
 		return FALSE;
