@@ -32,12 +32,33 @@
 
 #include "Lib/BaseType.h"
 #include "Common/INI.h"
+#include "Common/FileSystem.h"
+#include "Common/GXManagedMods.h"
 #include "GameClient/MapUtil.h"
 #include "GameClient/GameText.h"
 #include "GameNetwork/NetworkDefs.h"
 #include "Common/NameKeyGenerator.h"
 #include "Common/WellKnownKeys.h"
 #include "Common/QuotedPrintable.h"
+
+// Resolve the source of the map referenced by a cache entry. MapCache.ini is
+// commonly loaded from the merged filesystem, so its own INI source is empty.
+static AsciiString findMapCacheFusionSource(const AsciiString &filename)
+{
+	const std::vector<std::string> &modFolders = GXManagedMods::folders();
+	for (std::vector<std::string>::const_iterator it = modFolders.begin(); it != modFolders.end(); ++it)
+	{
+		FileInstance instance = 0;
+		if (TheFileSystem->getFileInstanceForMod(filename, AsciiString(it->c_str()), &instance) && instance == 0)
+		{
+			AsciiString sourceId;
+			sourceId.format("%s!%s", it->c_str(), filename.str());
+			return sourceId;
+		}
+	}
+
+	return AsciiString::TheEmptyString;
+}
 
 // GeneralsX @bugfix Copilot 27/04/2026 Support both POSIX and Windows separators when deriving map display names.
 static const char *findLastPathSeparator(const AsciiString& path)
@@ -145,6 +166,10 @@ void INI::parseMapCacheDefinition( INI* ini )
 	c = ini->getNextToken(" \n\r\t");
 	name.set( c );
 	name = QuotedPrintableToAsciiString(name);
+	if (md.m_fusionSourceId.isEmpty())
+	{
+		md.m_fusionSourceId = findMapCacheFusionSource(name);
+	}
 	md.m_waypoints.clear();
 
 	ini->initFromINI( &mdr, mdr.getFieldParse() );
