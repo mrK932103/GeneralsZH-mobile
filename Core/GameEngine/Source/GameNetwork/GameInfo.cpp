@@ -1341,6 +1341,21 @@ Bool ParseAsciiStringToGameInfo(GameInfo *game, AsciiString options)
 					}
 					newSlot[parsedSlot].setPlayerTemplate(resolvedTemplate);
 				}
+				else
+				{
+					// Legacy two-field peers cannot identify the faction by name.
+					// Accept their numeric index only if it already resolves to this source;
+					// otherwise reject instead of silently selecting another mod's faction.
+					const Int legacyTemplateIndex = newSlot[parsedSlot].getPlayerTemplate();
+					const PlayerTemplate *legacyFaction =
+						ThePlayerTemplateStore->getNthSelectablePlayerTemplate(legacyTemplateIndex);
+					if (legacyFaction == nullptr ||
+						legacyFaction->getFusionSourceId() != decodedSource)
+					{
+						optionsOk = FALSE;
+						break;
+					}
+				}
 				seenFusionSource[parsedSlot] = TRUE;
 				newSlot[parsedSlot].setPlayerTemplateSourceId(decodedSource);
 				entry = strtok_r(nullptr, "|", &sourcePos);
