@@ -1134,8 +1134,12 @@ Bool ParseAsciiStringToGameInfo(GameInfo *game, AsciiString options)
 	char *strPos, *keyValPair;
 	GameSlot newSlot[MAX_SLOTS];
 	Bool seenFusionSource[MAX_SLOTS];
+	Bool seenFusionFactionName[MAX_SLOTS];
 	for (Int slotIndex = 0; slotIndex < MAX_SLOTS; ++slotIndex)
+	{
 		seenFusionSource[slotIndex] = FALSE;
+		seenFusionFactionName[slotIndex] = FALSE;
+	}
 	Bool optionsOk = true;
 	AsciiString mapName;
 	Int mapContentsMask;
@@ -1340,6 +1344,7 @@ Bool ParseAsciiStringToGameInfo(GameInfo *game, AsciiString options)
 						break;
 					}
 					newSlot[parsedSlot].setPlayerTemplate(resolvedTemplate);
+					seenFusionFactionName[parsedSlot] = TRUE;
 				}
 				else
 				{
@@ -1477,7 +1482,7 @@ Bool ParseAsciiStringToGameInfo(GameInfo *game, AsciiString options)
 								break;
 							}
 							Int playerTemplate = atoi(slotValue.str());
-							if (playerTemplate < PLAYERTEMPLATE_MIN || playerTemplate >= ThePlayerTemplateStore->getSelectablePlayerTemplateCount())
+							if (playerTemplate < PLAYERTEMPLATE_MIN)
 							{
 								optionsOk = false;
 								DEBUG_LOG(("ParseAsciiStringToGameInfo - player template value is invalid, quitting"));
@@ -1609,7 +1614,7 @@ Bool ParseAsciiStringToGameInfo(GameInfo *game, AsciiString options)
 								break;
 							}
 							Int playerTemplate = atoi(slotValue.str());
-							if (playerTemplate < PLAYERTEMPLATE_MIN || playerTemplate >= ThePlayerTemplateStore->getSelectablePlayerTemplateCount())
+							if (playerTemplate < PLAYERTEMPLATE_MIN)
 							{
 								optionsOk = false;
 								DEBUG_LOG(("ParseAsciiStringToGameInfo - player template value is invalid, quitting"));
@@ -1699,6 +1704,18 @@ Bool ParseAsciiStringToGameInfo(GameInfo *game, AsciiString options)
 	}
 
 	free(buf);
+
+	// Validate after Fusion's stable (source, faction-name) identity has had a
+	// chance to replace a peer-local numeric index.
+	for (Int slotIndex = 0; slotIndex < MAX_SLOTS && optionsOk; ++slotIndex)
+	{
+		if (!newSlot[slotIndex].isOccupied())
+			continue;
+		const Int templateIndex = newSlot[slotIndex].getPlayerTemplate();
+		if (templateIndex < PLAYERTEMPLATE_MIN ||
+			templateIndex >= ThePlayerTemplateStore->getSelectablePlayerTemplateCount())
+			optionsOk = FALSE;
+	}
 
 	// TheSuperHackers @tweak The following settings are no longer
 	// a strict requirement in the Zero Hour Replay file:
