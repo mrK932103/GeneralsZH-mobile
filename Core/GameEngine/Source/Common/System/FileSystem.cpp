@@ -290,6 +290,14 @@ void FileSystem::getFileListInDirectory(const AsciiString& directory, const Asci
 	TheArchiveFileSystem->getFileListInDirectory(AsciiString::TheEmptyString, directory, searchName, filenameList, searchSubdirectories);
 }
 
+// Enumerate only BIG archive entries belonging to one managed mod. Loose files
+// are deliberately excluded: they are global overrides, not files owned by a mod.
+void FileSystem::getFileListInDirectoryForMod(const AsciiString& modFolder, const AsciiString& directory, const AsciiString& searchName, FilenameList &filenameList, Bool searchSubdirectories) const
+{
+	USE_PERF_TIMER(FileSystem)
+	TheArchiveFileSystem->getFileListInDirectoryForMod(modFolder, directory, searchName, filenameList, searchSubdirectories);
+}
+
 //============================================================================
 // FileSystem::getFileInfo
 //============================================================================

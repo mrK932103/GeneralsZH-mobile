@@ -722,3 +722,61 @@ void ArchiveFileSystem::getFileListInDirectory(const AsciiString& currentDirecto
 		it++;
 	}
 }
+
+// Enumerate files from one managed mod only. Archives are visited from highest
+// to lowest priority so a lower-priority archive cannot add a duplicate path
+// already supplied by a higher-priority archive in the same mod.
+void ArchiveFileSystem::getFileListInDirectoryForMod(const AsciiString& modFolder, const AsciiString& directory, const AsciiString& searchName, FilenameList &filenameList, Bool searchSubdirectories) const
+{
+	if (modFolder.isEmpty())
+		return;
+
+	std::string folder(modFolder.str());
+	for (size_t i = 0; i < folder.size(); ++i)
+	{
+		if (folder[i] == '\\\\')
+			folder[i] = '/';
+	}
+	while (folder.size() > 1 && folder[folder.size() - 1] == '/')
+		folder.erase(folder.size() - 1);
+	folder += '/';
+
+	FilenameList seenFiles;
+	for (std::vector<AsciiString>::const_reverse_iterator it = m_managedModArchives.rbegin(); it != m_managedModArchives.rend(); ++it)
+	{
+		ArchiveFileMap::const_iterator archiveIt = m_archiveFileMap.find(*it);
+		if (archiveIt == m_archiveFileMap.end() || archiveIt->second == nullptr)
+			continue;
+
+		AsciiString archivePath = archiveIt->second->getPath();
+		std::string normalizedArchivePath(archivePath.str());
+		for (size_t i = 0; i < normalizedArchivePath.size(); ++i)
+		{
+			if (normalizedArchivePath[i] == '\\\\')
+				normalizedArchivePath[i] = '/';
+		}
+		if (normalizedArchivePath.size() < folder.size() ||
+			AsciiString(normalizedArchivePath.c_str()).startsWithNoCase(folder.c_str()) == FALSE)
+			continue;
+
+		FilenameList archiveFiles;
+		archiveIt->second->getFileListInDirectory(AsciiString(""), directory, searchName, archiveFiles, searchSubdirectories);
+		for (FilenameList::const_iterator fileIt = archiveFiles.begin(); fileIt != archiveFiles.end(); ++fileIt)
+		{
+			Bool alreadySeen = FALSE;
+			for (FilenameList::const_iterator seenIt = seenFiles.begin(); seenIt != seenFiles.end(); ++seenIt)
+			{
+				if (seenIt->compareNoCase(*fileIt) == 0)
+				{
+					alreadySeen = TRUE;
+					break;
+				}
+			}
+			if (!alreadySeen)
+			{
+				seenFiles.push_back(*fileIt);
+				filenameList.push_back(*fileIt);
+			}
+		}
+	}
+}
