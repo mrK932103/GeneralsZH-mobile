@@ -121,8 +121,12 @@ static Bool gxSplitManagedModPath(const Char* filename, size_t* modIndex, AsciiS
 {
 	if (filename == nullptr || modIndex == nullptr || bareFilename == nullptr)
 		return FALSE;
-	const Char* p = filename;
-	if (p[0] != 'M' && p[0] != 'm')
+	const Char* base = filename;
+	for (const Char* scan = filename; *scan != '\0'; ++scan)
+		if (*scan == '/' || *scan == '\\')
+			base = scan + 1;
+	const Char* p = base;
+	if (*p != 'M' && *p != 'm')
 		return FALSE;
 	++p;
 	if (*p < '0' || *p > '9')
@@ -138,8 +142,10 @@ static Bool gxSplitManagedModPath(const Char* filename, size_t* modIndex, AsciiS
 	}
 	if (*p != '~' || index == 0 || p[1] == '\0')
 		return FALSE;
+	std::string bare(filename, static_cast<size_t>(base - filename));
+	bare += p + 1;
 	*modIndex = index;
-	*bareFilename = AsciiString(p + 1);
+	*bareFilename = AsciiString(bare.c_str());
 	return TRUE;
 }
 
