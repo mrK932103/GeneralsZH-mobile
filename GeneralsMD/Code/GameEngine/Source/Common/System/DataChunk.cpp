@@ -47,9 +47,9 @@ CachedFileInputStream::~CachedFileInputStream()
 	m_buffer=nullptr;
 }
 
-Bool CachedFileInputStream::open(AsciiString path)
+Bool CachedFileInputStream::open(AsciiString path, UnsignedByte instance)
 {
-	File *file=TheFileSystem->openFile(path.str(), File::READ | File::BINARY);
+	File *file=TheFileSystem->openFile(path.str(), File::READ | File::BINARY, File::BUFFERSIZE, instance);
 	m_size = 0;
 
 	if (file) {

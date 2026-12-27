@@ -133,23 +133,30 @@ static AsciiString findVisibleMapFusionSource(const AsciiString &filename)
 	return AsciiString::TheEmptyString;
 }
 
+static Bool resolveMapFileInstance(const AsciiString &filename, const AsciiString &sourceId, FileInstance *instance)
+{
+	*instance = 0;
+	if (sourceId.isEmpty())
+	{
+		return TRUE;
+	}
+
+	AsciiString modFolder;
+	AsciiString sourcePath = sourceId;
+	sourcePath.nextToken(&modFolder, "!");
+	return modFolder.isNotEmpty() && TheFileSystem->getFileInstanceForMod(filename, modFolder, instance);
+}
+
 static UnsignedInt calcCRC( AsciiString fname, const AsciiString &sourceId )
 {
 	CRC theCRC;
 	theCRC.clear();
 
 	FileInstance instance = 0;
-	if (sourceId.isNotEmpty())
+	if (!resolveMapFileInstance(fname, sourceId, &instance))
 	{
-		AsciiString modFolder;
-		AsciiString sourcePath = sourceId;
-		sourcePath.nextToken(&modFolder, "!");
-		if (modFolder.isEmpty() ||
-			!TheFileSystem->getFileInstanceForMod(fname, modFolder, &instance))
-		{
-			DEBUG_CRASH(("Couldn't resolve map source '%s' for '%s'", sourceId.str(), fname.str()));
-			return 0;
-		}
+		DEBUG_CRASH(("Couldn't resolve map source '%s' for '%s'", sourceId.str(), fname.str()));
+		return 0;
 	}
 
 	File *fp = TheFileSystem->openFile(fname.str(), File::READ, File::BUFFERSIZE, instance);
@@ -281,11 +288,18 @@ static Bool ParseSizeOnlyInChunk(DataChunkInput &file, DataChunkInfo *info, void
 	return ParseSizeOnly(file, info, userData);
 }
 
-static Bool loadMap( AsciiString filename )
+static Bool loadMap( AsciiString filename, const AsciiString &sourceId )
 {
+	FileInstance instance = 0;
+	if (!resolveMapFileInstance(filename, sourceId, &instance))
+	{
+		DEBUG_CRASH(("Couldn't resolve map source '%s' for '%s'", sourceId.str(), filename.str()));
+		return FALSE;
+	}
+
 	CachedFileInputStream fileStrm;
 
-	if( !fileStrm.open(filename) )
+	if( !fileStrm.open(filename, instance) )
 	{
 		return FALSE;
 	}
@@ -696,7 +710,10 @@ Bool MapCache::addMap(
 
 	DEBUG_LOG(("MapCache::addMap(): caching '%s' because '%s' was not found", fname.str(), lowerFname.str()));
 
-	loadMap(fname); // Just load for querying the data, since we aren't playing this map.
+	if (!loadMap(fname, mapSourceId))
+	{
+		return FALSE;
+	} // Just load for querying the data, since we aren't playing this map.
 
 	// The map is now loaded.  Pick out what we need.
 	MapMetaData md;
