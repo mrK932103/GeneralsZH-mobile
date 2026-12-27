@@ -222,8 +222,10 @@ static Bool gxFusionSourceContainsFile(const AsciiString &filename, const AsciiS
 		return FALSE;
 
 	const AsciiString modFolder(source.substr(0, separator).c_str());
-	FileInstance instance = 0;
-	return TheFileSystem->getFileInstanceForMod(filename, modFolder, &instance);
+	// Existence must be checked against the same isolated tree used by prepFile().
+	// The merged tree's per-path instance list is not a reliable source inventory
+	// when sibling mods contain the same relative filename.
+	return TheFileSystem->doesModFileExist(filename.str(), modFolder);
 }
 
 static Bool gxIsModSource(const AsciiString &filename)
