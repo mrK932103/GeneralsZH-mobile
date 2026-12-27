@@ -734,7 +734,7 @@ void ArchiveFileSystem::getFileListInDirectoryForMod(const AsciiString& modFolde
 	std::string folder(modFolder.str());
 	for (size_t i = 0; i < folder.size(); ++i)
 	{
-		if (folder[i] == '\\\\')
+		if (folder[i] == '\\')
 			folder[i] = '/';
 	}
 	while (folder.size() > 1 && folder[folder.size() - 1] == '/')
@@ -752,7 +752,7 @@ void ArchiveFileSystem::getFileListInDirectoryForMod(const AsciiString& modFolde
 		std::string normalizedArchivePath(archivePath.str());
 		for (size_t i = 0; i < normalizedArchivePath.size(); ++i)
 		{
-			if (normalizedArchivePath[i] == '\\\\')
+			if (normalizedArchivePath[i] == '\\')
 				normalizedArchivePath[i] = '/';
 		}
 		if (normalizedArchivePath.size() < folder.size() ||
