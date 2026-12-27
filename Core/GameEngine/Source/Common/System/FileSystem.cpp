@@ -168,8 +168,51 @@ static Bool gxManagedModFolder(size_t oneBasedIndex, AsciiString* folder)
 //============================================================================
 
 FileSystem::FileSystem()
+	: m_focus(FILE_FOCUS_ALL)
 {
+}
 
+// Reforged's FILE_FOCUS model: the selected mod's loose files and isolated
+// archive root form one file view. Android maps the zero-based focus index to
+// the launcher's mods_active.txt order (highest priority first).
+void FileSystem::setFocus(Int focus)
+{
+	const size_t modCount = GXManagedMods::folders().size();
+	if (focus != FILE_FOCUS_ALL && focus != FILE_FOCUS_RETAIL
+		&& (focus < 0 || static_cast<size_t>(focus) >= modCount))
+		return;
+
+	m_focus = focus;
+	if (TheArchiveFileSystem != nullptr)
+		TheArchiveFileSystem->setFocus(focus);
+#if ENABLE_FILESYSTEM_EXISTENCE_CACHE
+	FastCriticalSectionClass::LockClass lock(m_fileExistMutex);
+	m_fileExist.clear();
+#endif
+}
+
+AsciiString FileSystem::modFolderFile(Int mod, const AsciiString& filename) const
+{
+	const std::vector<std::string>& folders = GXManagedMods::folders();
+	if (mod < 0 || static_cast<size_t>(mod) >= folders.size())
+		return AsciiString::TheEmptyString;
+
+	AsciiString path(folders[static_cast<size_t>(mod)].c_str());
+	if (!path.endsWith("/") && !path.endsWith("\\"))
+		path.concat('/');
+	path.concat(filename);
+	return TheLocalFileSystem != nullptr && TheLocalFileSystem->doesFileExist(path.str())
+		? path : AsciiString::TheEmptyString;
+}
+
+AsciiString FileSystem::focusedLooseFile(const AsciiString& filename) const
+{
+	if (m_focus == FILE_FOCUS_RETAIL)
+		return TheLocalFileSystem != nullptr && TheLocalFileSystem->doesFileExist(filename.str())
+			? filename : AsciiString::TheEmptyString;
+	if (m_focus >= 0)
+		return modFolderFile(m_focus, filename);
+	return AsciiString::TheEmptyString;
 }
 
 //============================================================================
@@ -233,6 +276,20 @@ File*		FileSystem::openFile( const Char *filename, Int access, size_t bufferSize
 			return gxManagedModFolder(modIndex, &folder) && TheArchiveFileSystem != nullptr
 				? TheArchiveFileSystem->openModFile(bareFilename.str(), folder, access, instance) : nullptr;
 		}
+	}
+
+	const Bool readOnly = (access & (File::WRITE | File::CREATE | File::APPEND | File::TRUNCATE)) == 0;
+	if (readOnly && m_focus != FILE_FOCUS_ALL)
+	{
+		AsciiString loose = focusedLooseFile(AsciiString(filename));
+		if (loose.isNotEmpty())
+		{
+			if (instance == 0)
+				return TheLocalFileSystem->openFile(loose.str(), access, bufferSize);
+			--instance;
+		}
+		return TheArchiveFileSystem != nullptr
+			? TheArchiveFileSystem->openFile(filename, 0, instance) : nullptr;
 	}
 
 	if ( TheLocalFileSystem != nullptr )
@@ -309,6 +366,19 @@ Bool FileSystem::doesFileExist(const Char *filename, FileInstance instance) cons
 	}
 #endif
 
+	if (m_focus != FILE_FOCUS_ALL)
+	{
+		AsciiString loose = focusedLooseFile(AsciiString(filename));
+		if (loose.isNotEmpty())
+		{
+			if (instance == 0)
+				return TRUE;
+			--instance;
+		}
+		return TheArchiveFileSystem != nullptr
+			? TheArchiveFileSystem->doesFileExist(filename, instance) : FALSE;
+	}
+
 	if (TheLocalFileSystem->doesFileExist(filename))
 	{
 		if (instance == 0)
@@ -353,7 +423,24 @@ Bool FileSystem::doesFileExist(const Char *filename, FileInstance instance) cons
 void FileSystem::getFileListInDirectory(const AsciiString& directory, const AsciiString& searchName, FilenameList &filenameList, Bool searchSubdirectories) const
 {
 	USE_PERF_TIMER(FileSystem)
-	TheLocalFileSystem->getFileListInDirectory(AsciiString::TheEmptyString, directory, searchName, filenameList, searchSubdirectories);
+	if (m_focus == FILE_FOCUS_ALL)
+	{
+		TheLocalFileSystem->getFileListInDirectory(AsciiString::TheEmptyString, directory, searchName, filenameList, searchSubdirectories);
+		TheArchiveFileSystem->getFileListInDirectory(AsciiString::TheEmptyString, directory, searchName, filenameList, searchSubdirectories);
+		return;
+	}
+
+	if (m_focus == FILE_FOCUS_RETAIL)
+		TheLocalFileSystem->getFileListInDirectory(AsciiString::TheEmptyString, directory, searchName, filenameList, searchSubdirectories);
+	else
+	{
+		const std::vector<std::string>& folders = GXManagedMods::folders();
+		if (static_cast<size_t>(m_focus) < folders.size())
+		{
+			AsciiString folder(folders[static_cast<size_t>(m_focus)].c_str());
+			TheLocalFileSystem->getFileListInDirectory(folder, directory, searchName, filenameList, searchSubdirectories);
+		}
+	}
 	TheArchiveFileSystem->getFileListInDirectory(AsciiString::TheEmptyString, directory, searchName, filenameList, searchSubdirectories);
 }
 
@@ -387,6 +474,19 @@ Bool FileSystem::getFileInfo(const AsciiString& filename, FileInfo *fileInfo, Fi
 		return FALSE;
 	}
 	memset(fileInfo, 0, sizeof(*fileInfo));
+
+	if (m_focus != FILE_FOCUS_ALL)
+	{
+		AsciiString loose = focusedLooseFile(filename);
+		if (loose.isNotEmpty())
+		{
+			if (instance == 0)
+				return TheLocalFileSystem->getFileInfo(loose, fileInfo);
+			--instance;
+		}
+		return TheArchiveFileSystem != nullptr
+			? TheArchiveFileSystem->getFileInfo(filename, fileInfo, instance) : FALSE;
+	}
 
 	if (TheLocalFileSystem->getFileInfo(filename, fileInfo)) {
 		if (instance == 0) {
