@@ -77,6 +77,9 @@ public:
 	void setNameKey(NameKeyType namekey) { m_nameKey = namekey; }
 	void setFusionSourceId(const AsciiString& sourceId) { m_fusionSourceId = sourceId; }
 	const AsciiString& getFusionSourceId() const { return m_fusionSourceId; }
+	void setModIndex(Int modIndex) { m_modIndex = modIndex; }
+	Int getModIndex() const { return m_modIndex; }
+	Bool isRandomExcluded() const { return m_modIndex >= 0; }
 
 	NameKeyType getNameKey() const { DEBUG_ASSERTCRASH(m_nameKey != NAMEKEY_INVALID, ("bad namekey")); return m_nameKey; }
 	AsciiString getName() const { return KEYNAME(m_nameKey); }
