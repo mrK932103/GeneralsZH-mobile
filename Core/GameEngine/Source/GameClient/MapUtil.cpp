@@ -133,15 +133,29 @@ static AsciiString findVisibleMapFusionSource(const AsciiString &filename)
 	return AsciiString::TheEmptyString;
 }
 
-static UnsignedInt calcCRC( AsciiString fname )
+static UnsignedInt calcCRC( AsciiString fname, const AsciiString &sourceId )
 {
 	CRC theCRC;
 	theCRC.clear();
 
-	File *fp = TheFileSystem->openFile(fname.str(), File::READ);
+	FileInstance instance = 0;
+	if (sourceId.isNotEmpty())
+	{
+		AsciiString modFolder;
+		AsciiString sourcePath = sourceId;
+		sourcePath.nextToken(&modFolder, "!");
+		if (modFolder.isEmpty() ||
+			!TheFileSystem->getFileInstanceForMod(fname, modFolder, &instance))
+		{
+			DEBUG_CRASH(("Couldn't resolve map source '%s' for '%s'", sourceId.str(), fname.str()));
+			return 0;
+		}
+	}
+
+	File *fp = TheFileSystem->openFile(fname.str(), File::READ, File::BUFFERSIZE, instance);
 	if( !fp )
 	{
-		DEBUG_CRASH(("Couldn't open '%s'", fname.str()));
+		DEBUG_CRASH(("Couldn't open '%s' from source '%s'", fname.str(), sourceId.str()));
 		return 0;
 	}
 
@@ -698,7 +712,7 @@ Bool MapCache::addMap(
 	md.m_timestamp.m_lowTimeStamp = fileInfo.timestampLow;
 	md.m_supplyPositions = m_supplyPositions;
 	md.m_techPositions = m_techPositions;
-	md.m_CRC = calcCRC(fname);
+	md.m_CRC = calcCRC(fname, mapSourceId);
 
 	Bool exists = false;
 	AsciiString nameLookupTag = worldDict.getAsciiString(TheKey_mapName, &exists);
