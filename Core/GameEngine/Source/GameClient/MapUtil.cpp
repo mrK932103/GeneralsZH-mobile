@@ -33,6 +33,7 @@
 
 #include "Common/crc.h"
 #include "Common/FileSystem.h"
+#include "Common/GXManagedMods.h"
 #include "Common/LocalFileSystem.h"
 #include "Common/file.h"
 #include "Common/GlobalData.h"
@@ -111,6 +112,26 @@ static Coord3DList	m_techPositions;
 
 static Int m_mapDX = 0;
 static Int m_mapDY = 0;
+
+// Identify the mod that supplies the file currently visible through the merged
+// filesystem. Do not assign a mod source when a loose file or another archive
+// shadows that mod's copy.
+static AsciiString findVisibleMapFusionSource(const AsciiString &filename)
+{
+	const std::vector<std::string> &modFolders = GXManagedMods::folders();
+	for (std::vector<std::string>::const_iterator it = modFolders.begin(); it != modFolders.end(); ++it)
+	{
+		FileInstance instance = 0;
+		if (TheFileSystem->getFileInstanceForMod(filename, AsciiString(it->c_str()), &instance) && instance == 0)
+		{
+			AsciiString sourceId;
+			sourceId.format("%s!%s", it->c_str(), filename.str());
+			return sourceId;
+		}
+	}
+
+	return AsciiString::TheEmptyString;
+}
 
 static UnsignedInt calcCRC( AsciiString fname )
 {
@@ -609,13 +630,14 @@ Bool MapCache::addMap(
 	FileInfo &fileInfo,
 	Bool isOfficial)
 {
+	const AsciiString mapSourceId = findVisibleMapFusionSource(fname);
 	MapCache::iterator it = find(lowerFname);
 	if (it != end())
 	{
 		// Found the map in our cache. Check to see if it has changed.
 		const MapMetaData& md = it->second;
 
-		if (md.m_filesize == fileInfo.sizeLow && md.m_CRC != 0)
+		if (md.m_filesize == fileInfo.sizeLow && md.m_CRC != 0 && md.m_fusionSourceId == mapSourceId)
 		{
 			// Force a lookup so that we don't display the English localization in all builds.
 			if (md.m_nameLookupTag.isEmpty())
@@ -665,6 +687,7 @@ Bool MapCache::addMap(
 	// The map is now loaded.  Pick out what we need.
 	MapMetaData md;
 	md.m_fileName = lowerFname;
+	md.m_fusionSourceId = mapSourceId;
 	md.m_filesize = fileInfo.sizeLow;
 	md.m_isOfficial = isOfficial;
 	md.m_doesExist = TRUE;
@@ -709,7 +732,7 @@ Bool MapCache::addMap(
 		{
 			stringFileName.concat("\\map.str");
 		}
-		TheGameText->initMapStringFile(stringFileName);
+		TheGameText->initMapStringFile(stringFileName, mapSourceId);
 		md.m_displayName = TheGameText->fetch(nameLookupTag);
 		if (md.m_numPlayers >= 2)
 		{
