@@ -737,7 +737,7 @@ Verification: source-level inspection only. Network packet-size behavior, mixed-
 
 
 
-### Reforged parity audit — HTree base dependency fallback (2026-12-27)
+### W3D namespace correction — HTree base dependency fallback (2026-12-27)
 
 Compared the Android Zero Hour HTree lookup against the source-qualified runtime design. The Fusion path correctly checks the selected mod's cache key first, but the latest change had removed the fallback to the unqualified base-game hierarchy key. That made a mod-owned model unable to use a hierarchy that exists only in the base game, even though the sibling mods remain isolated under their own source-qualified keys.
 
