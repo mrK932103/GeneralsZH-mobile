@@ -55,6 +55,8 @@
 #include "GameLogic/Scripts.h"
 #include "GameLogic/SidesList.h"
 
+#include <algorithm>
+
 static const Int K_SIDES_DATA_VERSION_1 = 1;
 static const Int K_SIDES_DATA_VERSION_2 = 2;	// includes Team list.
 static const Int K_SIDES_DATA_VERSION_3 = 3;	// includes Team list.
@@ -560,13 +562,13 @@ void SidesList::loadModSkirmishScripts()
 	for (Int mod = 0; mod < (Int)mods.size(); ++mod)
 	{
 		// M<n>~ is resolved directly to the selected managed-mod root by FileSystem; no global focus switch.
+		gxClearReadModScriptData();
 		AsciiString path;
 		path.format("M%d~Data\\Scripts\\SkirmishScripts.scb", mod + 1);
 		CachedFileInputStream input;
 		if (!input.open(path))
 			continue;
 
-		gxClearReadModScriptData();
 		ChunkInputStream* stream = &input;
 		DataChunkInput file(stream);
 		file.registerParser(AsciiString("PlayerScriptsList"), AsciiString::TheEmptyString, ScriptList::ParseScriptsDataChunk);
@@ -749,7 +751,9 @@ void SidesList::prepareForMP_or_Skirmish()
 				}
 				for (i=0; i<MAX_PLAYER_COUNT; i++) {
 					static_readPlayerNames[i].clear();
+					static_readPlayerDicts[i].clear();
 				}
+				static_readModTeams.clear();
 		} else {
 #ifdef ALLOW_DEBUG_UTILS
 			fprintf(stderr, "[SKIRMISH_DIAG] FAILED to open SkirmishScripts.scb path='%s'\n", path.str());
