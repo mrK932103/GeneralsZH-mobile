@@ -3,6 +3,7 @@ plugins {
 }
 
 android {
+    // Fusion branch Android CI build marker (no runtime behavior change).
     namespace 'com.generalsx.zerohour'
     compileSdk 35
 
