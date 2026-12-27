@@ -138,12 +138,12 @@ Additional files changed:
 - `GeneralsMD/Code/GameEngine/Include/GameNetwork/GUIUtil.h`
 - `GeneralsMD/Code/GameEngine/Source/GameNetwork/GUIUtil.cpp`
 
-The LAN/GameSpy textual slot protocol still transmits numeric faction indices only and relies on identical deterministic mod selection/order across peers. Mod-owned map Skirmish-side dictionaries also still need end-to-end verification that their optional `playerFusionSource` is populated before AI side matching.
+The LAN/GameSpy textual slot protocol now supplements the legacy numeric index with a stable `(sourceId, factionName)` identity in the optional `FS=` extension. New peers resolve that pair locally; the earlier two-field form is accepted only when its numeric index already belongs to the declared source. Packet-size limits and cross-version behavior still require runtime validation. Mod-owned map Skirmish-side dictionaries still need end-to-end verification that their optional `playerFusionSource` is populated before AI side matching.
 
 
 ## Follow-up audit — lobby protocol and source-dependent runtime references
 
-The original lobby-to-player source-loss gap has been addressed in the current branch. `GameSlot` stores current and original source IDs; Skirmish snapshot versions serialize them; the LAN/GameSpy textual GameInfo protocol now adds an optional percent-encoded `FS=` slot-source extension after the legacy `S=` slot list. Parsing the old format leaves source IDs empty, preserving base-game legacy behavior. `GameLogic::startNewGame` writes the stable source to the player Dict under the declared `playerFusionSource` key. The same key is used by `Player::initFromDict` and `SidesList::addPlayerByTemplate`.
+The original lobby-to-player source-loss gap has been addressed in the current branch. `GameSlot` stores current and original source IDs; Skirmish snapshot versions serialize them; the LAN/GameSpy textual GameInfo protocol adds an optional percent-encoded `FS=` extension after the legacy `S=` slot list. The current extension carries slot index, source ID and stable faction INI name; receivers resolve by source plus faction name instead of trusting a peer-local numeric index. The older two-field extension remains guarded by a source/index ownership check. Parsing legacy messages without an FS entry preserves base-game behavior. `GameLogic::startNewGame` writes the stable source to the player Dict under the declared `playerFusionSource` key. The same key is used by `Player::initFromDict` and `SidesList::addPlayerByTemplate`.
 
 Skirmish script matching now prefers the selected source's own side template and permits a source-less base-map side as a generic fallback for a mod-owned faction. A side explicitly tagged to a different mod is not accepted as a fallback.
 
