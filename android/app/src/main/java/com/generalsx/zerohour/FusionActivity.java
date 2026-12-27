@@ -85,7 +85,7 @@ public final class FusionActivity extends Activity {
         root.addView(analyze);
 
         build = new Button(this);
-        build.setText("Сборка изолированных фракций ещё в разработке");
+        build.setText("Собрать безопасный BIG-пакет");
         build.setAllCaps(false);
         build.setEnabled(false);
         build.setOnClickListener(v -> buildPackage());
@@ -202,7 +202,8 @@ public final class FusionActivity extends Activity {
                 if (isFinishing() || isDestroyed()) return;
                 report.setText(finalOutput);
                 selectedForBuild = new ArrayList<>(selected);
-                build.setEnabled(false);
+                // Enable only the strict, non-conflicting archive overlay approved by preflight.
+                build.setEnabled(buildAllowed);
                 running = false;
                 analyze.setEnabled(true);
             });
