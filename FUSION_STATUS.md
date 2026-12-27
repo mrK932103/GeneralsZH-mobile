@@ -721,3 +721,17 @@ New source-owned ThingTemplates now copy effective final DefaultThingTemplate va
 ### ObjectReskin lifecycle fix
 
 ObjectReskin copies now restore the destination's independent Overridable state after copying final source values. Temporary overrides are explicitly re-marked for cleanup during ThingFactory::reset() in both Generals and GeneralsMD. Runtime reset/reload tests and builds remain pending.
+
+### Stable Fusion faction identity in LAN/GameSpy options (2026-12-27)
+
+The optional `FS` slot extension previously transmitted only `slot,sourceId`. The legacy slot payload still carries a peer-local numeric PlayerTemplate index, so peers that enumerate the same selected mods in different orders could resolve that index to a different faction even though the source ID was correct.
+
+The extension now transmits `slot,sourceId,factionName`. The sender verifies that the selected index currently resolves to a PlayerTemplate owned by the slot's recorded source; stale index/source pairs are rejected instead of advertised. A receiver that gets the new third field resolves the faction by the stable `(sourceId, factionName)` pair and replaces the peer-local numeric index before accepting the slot. The two-field form remains readable for compatibility with earlier Fusion builds, but it still relies on matching selector order and should not be used as proof of cross-version multiplayer compatibility.
+
+File changed:
+- `Core/GameEngine/Source/GameNetwork/GameInfo.cpp`
+
+Commit: `39e72b96353e60aed247cfceed303cc1b7a2f50c`
+
+Verification: source-level inspection only. Network packet-size behavior, mixed-version interoperability, peer load-plan agreement, native compilation, Android build, and multiplayer lockstep remain untested.
+
