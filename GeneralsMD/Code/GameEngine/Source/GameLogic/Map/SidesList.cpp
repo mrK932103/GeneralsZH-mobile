@@ -47,6 +47,7 @@
 
 #include "Common/DataChunk.h"
 #include "Common/GameState.h"
+#include "Common/GXManagedMods.h"
 #include "Common/PlayerTemplate.h"
 #include "Common/WellKnownKeys.h"
 #include "Common/Xfer.h"
@@ -422,6 +423,8 @@ SidesInfo *SidesList::findSkirmishSideInfo(AsciiString name, Int* index /*= null
 }
 
 static AsciiString static_readPlayerNames[MAX_PLAYER_COUNT];
+static Dict static_readPlayerDicts[MAX_PLAYER_COUNT];
+static TeamsInfoRec static_readModTeams;
 
 /**
 * ParsePlayersDataChunk - read players names data chunk.
@@ -443,11 +446,22 @@ static Bool ParsePlayersDataChunk(DataChunkInput &file, DataChunkInfo *info, voi
 	for (i=0; i<numNames; i++) {
 		if (i>=MAX_PLAYER_COUNT) break;
 		static_readPlayerNames[i] = file.readAsciiString();
-		if (readDicts) {
-			Dict sideDict = file.readDict();
-		}
+		static_readPlayerDicts[i].clear();
+		if (readDicts)
+			static_readPlayerDicts[i] = file.readDict();
 	}
 	DEBUG_ASSERTCRASH(file.atEndOfChunk(), ("Unexpected data left over."));
+	return true;
+}
+
+/// Keep a managed mod's ScriptTeams until its ScriptPlayers have been resolved to a faction source.
+static Bool ParseModTeamsDataChunk(DataChunkInput &file, DataChunkInfo *info, void *userData)
+{
+	while (!file.atEndOfChunk())
+	{
+		Dict teamDict = file.readDict();
+		static_readModTeams.addTeam(&teamDict);
+	}
 	return true;
 }
 
@@ -476,8 +490,156 @@ static Bool ParseTeamsDataChunk(DataChunkInput &file, DataChunkInfo *info, void 
 	return true;
 }
 
+// Reforged's M<n>~ player/team namespace, adapted to Android's managed-mod order.
+// FusionSourceId on each side dictionary remains the exact source of its PlayerTemplate.
+struct GXModScriptNames
+{
+	AsciiString prefix;
+	std::vector<AsciiString> players;
+
+	Bool ownsPlayer(const AsciiString& name) const
+	{
+		return std::find(players.begin(), players.end(), name) != players.end();
+	}
+	AsciiString player(const AsciiString& name) const
+	{
+		if (!ownsPlayer(name)) return name;
+		AsciiString result = prefix;
+		result.concat(name);
+		return result;
+	}
+	AsciiString team(const AsciiString& name) const
+	{
+		if (!name.startsWith("team") || !ownsPlayer(AsciiString(name.str() + 4))) return name;
+		AsciiString result("team");
+		result.concat(player(AsciiString(name.str() + 4)));
+		return result;
+	}
+	void parameter(Parameter* parm) const
+	{
+		if (!parm) return;
+		if (parm->getParameterType() == Parameter::SIDE)
+			parm->friend_setString(player(parm->getString()));
+		else if (parm->getParameterType() == Parameter::TEAM)
+			parm->friend_setString(team(parm->getString()));
+	}
+	void script(Script* item) const
+	{
+		for (OrCondition* clause = item->getOrCondition(); clause; clause = clause->getNextOrCondition())
+			for (Condition* condition = clause->getFirstAndCondition(); condition; condition = condition->getNext())
+				for (Int i = 0; i < condition->getNumParameters(); ++i)
+					parameter(condition->getParameter(i));
+		ScriptAction* actions[] = { item->getAction(), item->getFalseAction() };
+		for (Int list = 0; list < 2; ++list)
+			for (ScriptAction* action = actions[list]; action; action = action->getNext())
+				for (Int i = 0; i < action->getNumParameters(); ++i)
+					parameter(action->getParameter(i));
+	}
+	void scripts(ScriptList* list) const
+	{
+		if (!list) return;
+		for (Script* item = list->getScript(); item; item = item->getNext()) script(item);
+		for (ScriptGroup* group = list->getScriptGroup(); group; group = group->getNext())
+			for (Script* item = group->getScript(); item; item = item->getNext()) script(item);
+	}
+};
+
+static void gxClearReadModScriptData()
+{
+	static_readModTeams.clear();
+	for (Int i = 0; i < MAX_PLAYER_COUNT; ++i)
+	{
+		static_readPlayerNames[i].clear();
+		static_readPlayerDicts[i].clear();
+	}
+}
+
+void SidesList::loadModSkirmishScripts()
+{
+	const std::vector<std::string>& mods = GXManagedMods::folders();
+	for (Int mod = 0; mod < (Int)mods.size(); ++mod)
+	{
+		// M<n>~ is resolved directly to the selected managed-mod root by FileSystem; no global focus switch.
+		AsciiString path;
+		path.format("M%d~Data\\Scripts\\SkirmishScripts.scb", mod + 1);
+		CachedFileInputStream input;
+		if (!input.open(path))
+			continue;
+
+		gxClearReadModScriptData();
+		ChunkInputStream* stream = &input;
+		DataChunkInput file(stream);
+		file.registerParser(AsciiString("PlayerScriptsList"), AsciiString::TheEmptyString, ScriptList::ParseScriptsDataChunk);
+		file.registerParser(AsciiString("ScriptsPlayers"), AsciiString::TheEmptyString, ParsePlayersDataChunk);
+		file.registerParser(AsciiString("ScriptTeams"), AsciiString::TheEmptyString, ParseModTeamsDataChunk);
+		const Bool parsed = file.parse(this);
+		ScriptList* scripts[MAX_PLAYER_COUNT] = {};
+		const Int count = ScriptList::getReadScripts(scripts);
+
+		GXModScriptNames names;
+		names.prefix.format("M%d~", mod + 1);
+		const size_t firstSide = m_modSkirmishSides.size();
+		for (Int i = 0; i < count; ++i)
+		{
+			AsciiString faction = static_readPlayerDicts[i].getAsciiString(TheKey_playerFaction);
+			if (faction.isEmpty())
+			{
+				SidesInfo* mapSide = findSkirmishSideInfo(static_readPlayerNames[i]);
+				if (mapSide) faction = mapSide->getDict()->getAsciiString(TheKey_playerFaction);
+			}
+			const PlayerTemplate* pt = faction.isEmpty() ? nullptr :
+				ThePlayerTemplateStore->findPlayerTemplateForMod(NAMEKEY(faction), mod);
+			if (!parsed || !scripts[i] || !pt || !pt->isPlayableSide())
+			{
+				if (scripts[i]) deleteInstance(scripts[i]);
+				scripts[i] = nullptr;
+				continue;
+			}
+
+			names.players.push_back(static_readPlayerNames[i]);
+			Dict sideDict(static_readPlayerDicts[i]);
+			sideDict.setAsciiString(TheKey_playerName, names.player(static_readPlayerNames[i]));
+			sideDict.setAsciiString(TheKey_playerFaction, pt->getName());
+			sideDict.setAsciiString(TheKey_playerFusionSource, pt->getFusionSourceId());
+			sideDict.setBool(TheKey_playerIsHuman, FALSE);
+			Bool hasDisplayName = FALSE;
+			sideDict.getUnicodeString(TheKey_playerDisplayName, &hasDisplayName);
+			if (!hasDisplayName)
+			{
+				UnicodeString displayName;
+				displayName.translate(static_readPlayerNames[i]);
+				sideDict.setUnicodeString(TheKey_playerDisplayName, displayName);
+			}
+			m_modSkirmishSides.push_back(SidesInfo());
+			m_modSkirmishSides.back().init(&sideDict);
+			m_modSkirmishSides.back().setScriptList(scripts[i]);
+			scripts[i] = nullptr;
+		}
+
+		for (size_t side = firstSide; side < m_modSkirmishSides.size(); ++side)
+			names.scripts(m_modSkirmishSides[side].getScriptList());
+
+		for (Int team = 0; team < static_readModTeams.getNumTeams(); ++team)
+		{
+			Dict teamDict(*static_readModTeams.getTeamInfo(team)->getDict());
+			const AsciiString owner = teamDict.getAsciiString(TheKey_teamOwner);
+			if (!names.ownsPlayer(owner)) continue;
+			teamDict.setAsciiString(TheKey_teamOwner, names.player(owner));
+			teamDict.setAsciiString(TheKey_teamName, names.team(teamDict.getAsciiString(TheKey_teamName)));
+			m_modSkirmishTeamrec.addTeam(&teamDict);
+		}
+		for (Int i = 0; i < count; ++i)
+			if (scripts[i]) deleteInstance(scripts[i]);
+		DEBUG_LOG(("Fusion: managed mod %d SkirmishScripts: %d owned players, %d source teams%s\\n",
+			mod, (Int)(m_modSkirmishSides.size() - firstSide), static_readModTeams.getNumTeams(), parsed ? "" : " (parse error)"));
+		gxClearReadModScriptData();
+	}
+}
+
 void SidesList::prepareForMP_or_Skirmish()
 {
+	m_modSkirmishSides.clear();
+	m_modSkirmishTeamrec.clear();
 	m_skirmishTeamrec.clear();
 	Int i;
 	for (i = 0; i < getNumTeams(); i++)
@@ -516,6 +678,7 @@ void SidesList::prepareForMP_or_Skirmish()
 			gotScripts = true;
 		}
 	}
+	loadModSkirmishScripts();
 	if (!gotScripts) {
 		// GeneralsX @bugfix Copilot 22/03/2026 Load default skirmish scripts relative to the configured asset root.
 		AsciiString path = "Data\\Scripts\\SkirmishScripts.scb";
@@ -619,6 +782,7 @@ Bool SidesList::isPlayerDefaultTeam(TeamsInfo *t)
 
 void SidesList::emptySides()
 {
+	m_modSkirmishSides.clear();
 	Int i;
 
 	m_numSides = 0;
@@ -633,6 +797,7 @@ void SidesList::emptyTeams()
 {
 	m_teamrec.clear();
 	m_skirmishTeamrec.clear();
+	m_modSkirmishTeamrec.clear();
 }
 
 void SidesList::addSide(const Dict* d)
