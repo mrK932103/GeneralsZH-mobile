@@ -436,11 +436,9 @@ void INI::prepFile( AsciiString filename, INILoadType loadType )
 			throw INIException("Fusion source identity must contain a mod folder path and entry path");
 
 		const AsciiString modFolder(source.substr(0, separator).c_str());
-		FileInstance instance = 0;
-		if (!TheFileSystem->getFileInstanceForMod(filename, modFolder, &instance))
-			throw INIException("Fusion source mod does not contain the requested INI file");
-
-		file = TheFileSystem->openFile(filename.str(), File::READ, File::BUFFERSIZE, instance);
+		// Open directly from this source's isolated archive tree. A global
+		// FileInstance can point at a sibling mod's same-named INI entry.
+		file = TheFileSystem->openModFile(filename.str(), modFolder, File::READ);
 	}
 	else
 	{
