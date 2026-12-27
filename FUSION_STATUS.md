@@ -140,7 +140,7 @@ A buildable APK alone is not acceptance. Completion requires a successful Androi
 - Working branch: `claude/generals-mod-fusion`
 - Pull request: https://github.com/mrK932103/GeneralsZH-mobile/pull/1
 - PR status at last known check: open draft; not merged.
-- Latest native runtime code commit at this status update: `0e9b47c56fa0dcc6f9470c61bd8a99cf510d9273` (includes source-scoped ControlBar overrides and script action lookups; native build and mixed-mod gameplay remain unverified).
+- Latest branch commit at this status update: `4658e1e61a8a31d6a6cb1e608be5d3ddd9832aa6` (restores base-game HTree dependency fallback while keeping sibling-mod hierarchy keys isolated; compilation and runtime remain unverified).
 
 ## Latest continuation — Locomotor source registry
 
@@ -735,3 +735,23 @@ Commit: `39e72b96353e60aed247cfceed303cc1b7a2f50c`
 
 Verification: source-level inspection only. Network packet-size behavior, mixed-version interoperability, peer load-plan agreement, native compilation, Android build, and multiplayer lockstep remain untested.
 
+
+
+### Reforged parity audit — HTree base dependency fallback (2026-12-27)
+
+Compared the Android Zero Hour HTree lookup against the source-qualified runtime design. The Fusion path correctly checks the selected mod's cache key first, but the latest change had removed the fallback to the unqualified base-game hierarchy key. That made a mod-owned model unable to use a hierarchy that exists only in the base game, even though the sibling mods remain isolated under their own source-qualified keys.
+
+Restored the intended resolution order in `GeneralsMD/Code/Libraries/Source/WWVegas/WW3D2/htreemgr.cpp`:
+1. Exact selected-mod hierarchy key.
+2. Unqualified base-game hierarchy key only.
+3. Never search another selected mod's key.
+
+Commit: `4658e1e61a8a31d6a6cb1e608be5d3ddd9832aa6`.
+
+Verification: source-level review only. No compile or W3D runtime test has yet validated this fallback. The prior Android workflow run `52081665465` targeted commit `24b92c2`; it must not be treated as validation of this new commit.
+
+### Continuation audit — archive source routing
+
+Inspected the current managed-mod archive implementation and its FileSystem/INI call paths. Source-tagged INI directory enumeration uses the selected mod's isolated archive tree; single-file existence checks and `prepFile()` use the same source-local tree; source-qualified reads do not use the merged sibling-mod view. The archive resolver normalizes slash styles and checks a folder boundary when assigning archives to each managed-mod root. Loose files are deliberately excluded from the mod-owned tree and remain global overrides for legacy unqualified reads.
+
+Still unverified: archive priority among multiple BIG files in one mod folder, duplicate relative paths across sibling mods, path-case behavior, loose-file precedence expectations, missing-file behavior, and all startup INI entry points. Add runtime or focused native tests before treating the archive layer as proven. No test was run as part of this audit.
