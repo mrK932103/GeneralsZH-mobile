@@ -613,12 +613,12 @@ jobs:
           # That previously made every artifact look superseded and deleted
           # the APK immediately after upload.
           while IFS="$(printf '\t')" read -r branch run_id artifact_id; do
-            [ -z "\${branch}" ] && continue
-            if [ "\${run_id}" != "\${latest_run[$branch]:-}" ]; then
-              echo "Deleting old artifact \${artifact_id} (branch \${branch}, run \${run_id}, latest for that branch is \${latest_run[$branch]})"
-              gh api -X DELETE "repos/\${{ github.repository }}/actions/artifacts/\${artifact_id}" || true
+            [ -z "${branch}" ] && continue
+            if [ "${run_id}" != "${latest_run[$branch]:-}" ]; then
+              echo "Deleting old artifact ${artifact_id} (branch ${branch}, run ${run_id}, latest for that branch is ${latest_run[$branch]})"
+              gh api -X DELETE "repos/${{ github.repository }}/actions/artifacts/${artifact_id}" || true
             fi
-          done < <(gh api "repos/\${{ github.repository }}/actions/artifacts" --paginate \
+          done < <(gh api "repos/${{ github.repository }}/actions/artifacts" --paginate \
             --jq '.artifacts[] | [(.workflow_run.head_branch // ""), .workflow_run.id, .id] | @tsv')
 
       # Save caches even when the job failed (see the restore steps above for
