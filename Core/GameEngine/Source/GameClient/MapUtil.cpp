@@ -1271,7 +1271,7 @@ Image *getMapPreviewImage( AsciiString mapName, AsciiString sourceId )
 		for (Int i = 0; i < sourceId.getLength(); ++i)
 		{
 			const char ch = sourceId.getCharAt(i);
-			tempName.concat((ch == '\\\\' || ch == '/' || ch == ':' || ch == '!') ? '_' : ch);
+			tempName.concat((ch == '\\' || ch == '/' || ch == ':' || ch == '!') ? '_' : ch);
 		}
 	}
 
