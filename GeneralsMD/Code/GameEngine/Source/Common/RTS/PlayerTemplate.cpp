@@ -494,6 +494,20 @@ const PlayerTemplate* PlayerTemplateStore::findPlayerTemplate(NameKeyType nameke
 }
 
 //-----------------------------------------------------------------------------
+const PlayerTemplate* PlayerTemplateStore::findPlayerTemplateForMod(NameKeyType namekey, Int modIndex) const
+{
+	// A SkirmishScripts.scb belongs to a managed mod folder, not to one particular BIG archive.
+	// Match the faction by the stable folder index; keep the last definition to honour archive priority.
+	const PlayerTemplate* found = nullptr;
+	for (PlayerTemplateVector::const_iterator it = m_playerTemplates.begin(); it != m_playerTemplates.end(); ++it)
+	{
+		if ((*it).getNameKey() == namekey && (*it).getModIndex() == modIndex)
+			found = &(*it);
+	}
+	return found;
+}
+
+//-----------------------------------------------------------------------------
 const PlayerTemplate* PlayerTemplateStore::getNthPlayerTemplate(Int i) const
 {
 	if (i < 0)
