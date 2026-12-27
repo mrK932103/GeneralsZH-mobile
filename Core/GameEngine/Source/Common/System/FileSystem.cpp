@@ -352,6 +352,9 @@ Bool FileSystem::doesFileExist(const Char *filename, FileInstance instance) cons
 	}
 
 #if ENABLE_FILESYSTEM_EXISTENCE_CACHE
+	// The same virtual filename can resolve to different bytes under each focus.
+	// Keep the legacy cache only for the merged view.
+	if (m_focus == FILE_FOCUS_ALL)
 	{
 		FastCriticalSectionClass::LockClass lock(m_fileExistMutex);
 		FileExistMap::const_iterator it = m_fileExist.find(FileExistMap::key_type::temporary(filename));
